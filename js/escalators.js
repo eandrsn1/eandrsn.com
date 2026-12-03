@@ -11,10 +11,14 @@ function escRail(x,front){
   for(ci=0;ci<5;ci++){var c0=tc[Math.max(0,ci-1)],c1=tc[ci],c2=tc[ci+1],c3=tc[Math.min(5,ci+2)];for(cj=0;cj<8;cj++){var u=cj/8,u2=u*u,u3=u2*u,cr=function(a,b,c,d){return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u2+(3*b-a-3*c+d)*u3);};top.push(P(x,cr(c0[0],c1[0],c2[0],c3[0]),cr(c0[1],c1[1],c2[1],c3[1])));}}top.push(P(x,15.1,.95));
   g.fillStyle=gl;path(top,true);g.fill();st(.9,false,1.4);path(top,false);g.stroke();
   g.fillStyle=gl;path([P(x,15.1,0),P(x,16,0),P(x,16,.95),P(x,15.1,.95)],true);g.fill();st(.9,false,1.4);line(P(x,15.1,.95),P(x,16,.95));st(.55);line(P(x,15.1,0),P(x,16,0));
-  for(i=0;i<11;i++){y0=16+i*.5;y1=y0+.5;a=escFade((y0+y1)/2);if(a<=.01)break;if(D)pf=escPc(ee,(y0+y1)/2).i;
-    g.fillStyle=front?"rgba(5,5,6,"+(.5*a).toFixed(3)+")":"rgba(5,5,6,"+(.3*a).toFixed(3)+")";
-    path([P(x,y0,escZ(0,y0)),P(x,y1,escZ(0,y1)),P(x,y1,escZ(0,y1)+.95),P(x,y0,escZ(0,y0)+.95)],true);g.fill();
-    st(.9*a,false,1.4);line(P(x,y0,escZ(0,y0)+.95),P(x,y1,escZ(0,y1)+.95));st(.55*a);line(P(x,y0,escZ(0,y0)),P(x,y1,escZ(0,y1)));}
+  /* down the slope it fades into the dark smoothly: each length is shaded from how bright its top end is to how bright its bottom end is
+     (it used to be one flat brightness per half unit, so the fade went down in visible steps, Eric 3 Dec 2026). The shading runs across the
+     screen only, since the joins between lengths are upright on screen: shaded along the slope, the panel under the rail stepped at every join */
+  var gr=function(p0,p1,a0,a1,rgb){var q=g.createLinearGradient(p0[0],0,p1[0],0);q.addColorStop(0,"rgba("+rgb+","+a0.toFixed(3)+")");q.addColorStop(1,"rgba("+rgb+","+a1.toFixed(3)+")");return q;};
+  for(i=0;i<11;i++){y0=16+i*.5;y1=y0+.5;var a0=escFade(y0),a1=escFade(y1);if(a0<=.01)break;if(D)pf=escPc(ee,(y0+y1)/2).i;
+    var b0=P(x,y0,escZ(0,y0)),b1=P(x,y1,escZ(0,y1)),t0=P(x,y0,escZ(0,y0)+.95),t1=P(x,y1,escZ(0,y1)+.95),fa=front?.5:.3;
+    g.fillStyle=gr(b0,b1,fa*a0,fa*a1,"5,5,6");path([b0,b1,t1,t0],true);g.fill();
+    st(1,false,1.4);g.strokeStyle=gr(t0,t1,.9*a0,.9*a1,LINE);line(t0,t1);st(1);g.strokeStyle=gr(b0,b1,.55*a0,.55*a1,LINE);line(b0,b1);}
 }
 function escBack(t){
   var k;
