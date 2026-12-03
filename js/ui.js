@@ -54,7 +54,21 @@ cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="http"]'):null;if(!a||e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var w=null;try{w=window.open(a.href,"_blank");}catch(_){}if(w){try{w.opener=null;}catch(_){}e.preventDefault();}});
 
-/* iPhone: a panel scrolled exactly to its top or bottom hands the next swipe to the page behind it, which cannot move (overscroll-behavior:none),
-   so the panel seemed frozen until the bounce had settled (Eric, 3 Dec 2026). Each time a finger lands, the panel is kept one pixel inside its
-   ends, so the swipe always belongs to the panel. */
-[].forEach.call(document.querySelectorAll(".sheet .body"),function(b){b.addEventListener("touchstart",function(){var m=b.scrollHeight-b.clientHeight;if(m<2)return;if(b.scrollTop<=0)b.scrollTop=1;else if(b.scrollTop>=m)b.scrollTop=m-1;},{passive:true});});
+/* Touch screens: the panels are scrolled here, not by the browser. iPhone kept freezing the browser's own scrolling of a panel now and then
+   (a panel at its very top or bottom handing the swipe to the page, which cannot move; a one-pixel nudge did not cure it; Eric, 3 Dec 2026).
+   So every one-finger drag on a panel is taken over: the panel follows the finger exactly, and a flick carries on and slows like iPhone's own
+   scrolling (about 0.998 of its speed kept each millisecond). A finger landing while it still glides stops it, and that tap does not press
+   anything, as on iPhone. Nothing here runs with a mouse or trackpad. */
+if(TOUCH)[].forEach.call(document.querySelectorAll(".sheet .body"),function(b){var act=false,id=null,ly=0,lt=0,vel=0,raf=0,eat=false,sx=0,sy=0,drag=false;
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  function glide(){var prev=performance.now();stop();raf=requestAnimationFrame(function f(now){var dt=Math.min(50,now-prev);prev=now;var m=b.scrollHeight-b.clientHeight,y=b.scrollTop+vel*dt;
+    b.scrollTop=y;vel*=Math.pow(.998,dt);if(Math.abs(vel)<.015||y<=0||y>=m){raf=0;return;}raf=requestAnimationFrame(f);});}
+  function find(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===id)return e.changedTouches[i];return null;}
+  b.addEventListener("touchstart",function(e){if(e.touches.length!==1){act=false;return;}eat=!!raf;stop();var t=e.touches[0];id=t.identifier;ly=sy=t.clientY;sx=t.clientX;lt=e.timeStamp;vel=0;act=true;drag=false;},{passive:true});
+  b.addEventListener("touchmove",function(e){if(!act)return;var t=find(e);if(!t)return;e.preventDefault();
+    if(!drag&&Math.abs(t.clientY-sy)<4&&Math.abs(t.clientX-sx)<4)return;drag=true;
+    var dy=t.clientY-ly,dt=Math.max(1,e.timeStamp-lt);ly=t.clientY;lt=e.timeStamp;b.scrollTop-=dy;vel=vel*.3+(-dy/dt)*.7;},{passive:false});
+  b.addEventListener("touchend",function(e){if(!act||!find(e))return;act=false;if(drag){eat=true;if(e.timeStamp-lt>70)vel=0;if(Math.abs(vel)>.05)glide();}},{passive:true});
+  b.addEventListener("touchcancel",function(){act=false;vel=0;},{passive:true});
+  b.addEventListener("click",function(e){if(eat){eat=false;e.preventDefault();e.stopPropagation();}},true);
+});

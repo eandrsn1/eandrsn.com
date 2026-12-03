@@ -17,7 +17,7 @@ function startSound(){
   /* the browser may hold the sound (after a refresh, which goes straight in with no click; on iPhone after a call or another app): every touch,
      click or key wakes it. On phones only the END of a touch counts as a click, so pointerup, touchend and click are listened to as well. */
   var wake=function(){if(AC&&AC.state!=="running"&&!document.hidden)AC.resume();};["pointerdown","pointerup","touchend","click","keydown"].forEach(function(n){document.addEventListener(n,wake,true);});
-  try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(_){}   /* iPhone: play even with the silent switch on, like a video does */
+  asType("ambient");   /* iPhone: the site's sounds are background sound, not "now playing" media, so the music never shows in the Dynamic Island or on the lock screen with a pause button (Eric, 3 Dec 2026). The cost: with the ring switch on silent the room is silent, as in games and most sites. A film in the player switches to "playback" while it is open (work-player.js), so films still play with the switch on silent */
   /* interface sounds share one channel: a little quieter than the rest, with a short soft echo. Weather and music bypass it. */
   uiBus=AC.createGain();uiBus.gain.value=.6;uiBus.connect(master);
   var dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.17;fb.gain.value=.28;wet.gain.value=.32;lp.type="lowpass";lp.frequency.value=3200;
@@ -66,3 +66,5 @@ sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("ari
   if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
 document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else AC.resume();});
 
+/* the iPhone audio session type: "ambient" for the room, "playback" while a film is open (see startSound) */
+function asType(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(_){}}
