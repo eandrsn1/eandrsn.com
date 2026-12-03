@@ -52,7 +52,7 @@ function pbInit(){PB={};PH.clear();PLT=[];WELD=[];TPB={};clipB=null;var a=roll.a
   function mk(k,x,y,z0,h,m,stab,mu){pbMake(k,x,y,z0,h,m,mu);}
   mk("desk",13.5,14.05,0,.9,45,2.6,7);mk("mon",13.5,13.74,.9,1.2,5,.32,3.2);mk("kbd",13.5,14.33,.9,.05,.8,3,2.2);mk("mouse",14.15,14.32,.9,.04,.1,3,1.4);
   (function(){var d=roll.desk,q=[[.22,.35,.75,2.2,1],[.5,1.2,.7,3,0],null,[.34,.5,.55,3,0],[.6,.9,.32,1.6,1],[.45,.8,.4,2.5,0]][d];if(!q)return;   // cup, plant, (the cat is its own creature), horse, lava lamp, trophy: height, weight, steadiness, grip, does it roll
-    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",.3+.78,9.9+.9,0,2.94,60,1.2,6);   /* the big speaker by the left edge */
+    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",.3+.78,9.9+.9,0,2.94,60,1.2,6);PB.spk.pin=true;PB.spk.pinS=PB.spk.home;PB.spk.wA=0;PB.spk.wp=R(0,TAU);PB.spk.body.kin=true;   /* the big speaker by the left edge */
   if(a===1){mk("hh",2.95,3.05,0,1.05,3,.3,3);mk("sn",3.3,3.3,0,1,4,.55,3);mk("rt",3.78,3.25,0,1.2,5,.7,3.5);mk("ft",4.3,3.25,0,1.1,7,.8,3.5);mk("kk",3.78,3.72,0,.8,11,1.2,2.2);mk("cr",4.62,2.75,0,1.5,3,.24,3);}
   else if(a===0){mk("mic",4.15,2.85,0,1.4,2.5,.3,3);mk("wdg",3.05,3.7,0,.34,7,2,4.5);}
   else if(a===2){mk("amp",4.85,2.35,0,.62,12,1.3,4.5);}
@@ -75,7 +75,15 @@ function heavyAt(x,y){if(SB3.body&&!SB3.gone&&SB3.z<SB3.r+1&&SB3.z>-.5&&Math.hyp
 function pbSync(b,B,cl){var R9=B.R,hh=b.hh,ext=Math.abs(R9[6])*B.h[0]+Math.abs(R9[7])*B.h[1]+Math.abs(R9[8])*B.h[2],h=cl?b.pc:b;
   h.M=R9;h.o=[B.p[0]-R9[2]*hh,B.p[1]-R9[5]*hh,B.p[2]-R9[8]*hh];h.z=B.p[2]+ext<-.3?B.p[2]:0;h.free=true;if(cl)return;
   b.sx=B.p[0]-b.x;b.sy=B.p[1]-b.y;b.dz=B.p[2]-ext-b.z0;b.th=Math.acos(clamp(R9[8],-1,1));if(inPoly(B.p[0],B.p[1]))b.home=pcAt(B.p[0],B.p[1]).i;}
-function pbStep(td,dq){var i,k,b,B,pc;if(!PLT.length||!(dq>0))return;
+/* the speaker (Eric, 3 Dec 2026: "it should just not move a whole lot"): fixed to its piece of floor, it only wobbles a little on its base with
+   the shaking (a few degrees at most, eased in and out), and rides the floor wherever it goes. The moment that piece starts to give way
+   (tilting on a hinge, or dropping) it is let go and falls as an ordinary solid body, with the floor's own motion. */
+function spkPin(td,dq){var b=PB.spk;if(!b||b.gone||!b.pin)return;var B=b.body,S=PCS[b.pinS];
+  if(!S||S.st!==0||S.z<-.04){b.pin=false;B.kin=false;PH.wake(B);return;}
+  b.wA+=(clamp(gA/GRAV,0,1)*.055-b.wA)*Math.min(1,dq*2.5);var wx=b.wA*(.6*Math.sin(td*6.1+b.wp)+.4*Math.sin(td*9.7+b.wp*2)),wy=b.wA*(.6*Math.sin(td*5.3+b.wp*3)+.4*Math.sin(td*8.9+b.wp*.5));
+  var ax=S.ax+wx,ay=S.ay+wy,up=[Math.cos(ax)*Math.sin(ay),-Math.sin(ax),Math.cos(ax)*Math.cos(ay)],bs=mapPt(S,b.x,b.y,0);
+  PH.movePlate(B,[bs[0]+up[0]*b.hh,bs[1]+up[1]*b.hh,bs[2]+up[2]*b.hh],qAxAy(ax,ay),dq);}
+function pbStep(td,dq){var i,k,b,B,pc;if(!PLT.length||!(dq>0))return;spkPin(td,dq);
   for(i=0;i<9;i++){pc=PCS[i];if(pc.shP){   /* its pieces live on by themselves, each moved with its own falling body and removed only when it has gone */
       pc.sh.forEach(function(S,n){var Pn=pc.shP[n];if(!Pn)return;if(S.L.z<-60){PH.remove(Pn);pc.shP[n]=null;return;}PH.movePlate(Pn,mapPt(S.L,S.c[0],S.c[1],0),qAxAy(S.L.ax,S.L.ay),dq);});continue;}
     if(!PLT[i])continue;if(pc.z<-60&&!pc.shG){PH.remove(PLT[i]);PLT[i]=null;continue;}   /* (used to stop here for a broken slab too, leaving its pieces' plates frozen in mid-air, invisible, with whatever rested on them) */

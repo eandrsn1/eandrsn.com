@@ -226,7 +226,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   if(pod)ppl.push({x:4.3,y:8.15,type:"m",dist:0,moving:false,a:.8,seed:3});else ppl.push({x:opx,y:opy,type:"m",dist:dd*8,moving:!reduce&&DS===null&&dd>.01&&dd<.99,lean:du<.5?1:-1,dir:du<.5?1:-1,a:.8,seed:3});
   if(!pod)ppl.push({x:3.7,y:2.6,type:rnd(sess.seed*.041+13)<.5?"f":"m",act:(sbOff&&actK<.04)||DS!==null?"":"green",dist:0,moving:false,a:.8,seed:2,perf:true});   // the performer: always on their mark, lit by the softbox
   ppl.push({eric:true,x:13.5,y:15.1,type:"m",red:true,a:1,seed:1});
-  var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&spB[2]<-8))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.w*SPK.sc/2,y:spB?spB[1]:SPK.y+SPK.d*SPK.sc/2});   /* the speaker: where its body is in the collapse */
+  var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&scr3([spB[0],spB[1],spB[2]+PB.spk.hh*1.3])[1]>H+40))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.w*SPK.sc/2,y:spB?spB[1]:SPK.y+SPK.d*SPK.sc/2});   /* the speaker: where its body is in the collapse, drawn whole until all of it has left the bottom of the picture */
   ppl.sort(function(p1,p2){return (p1.x+p1.y)-(p2.x+p2.y);});
   function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
   var cx=20,cy=13.1,pi=0;

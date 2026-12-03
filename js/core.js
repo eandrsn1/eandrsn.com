@@ -17,8 +17,8 @@ function clamp(v,a,b){return v<a?a:v>b?b:v;}
 var PAL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
 var sess=(function(){var now=Date.now(),o=null;try{o=JSON.parse(localStorage.getItem("ea-session"));}catch(_){}
   if(!o||typeof o.start!=="number"||typeof o.seed!=="number"||now-o.start>=600000||now<o.start||(PAL.indexOf(o.c)<0&&o.c!=="iri")){
-    var c=RND()<1/75?"iri":PAL[(RND()*PAL.length)|0],nx=null;try{nx=sessionStorage.getItem("ea-next");sessionStorage.removeItem("ea-next");}catch(_){}
-    if(nx&&(nx==="iri"||PAL.indexOf(nx)>=0))c=nx;   // the refresh button asks for the next colour in the cycle   // 1 session in 75 is the iridescent one
+    var c=RND()<1/225?"iri":PAL[(RND()*PAL.length)|0],nx=null;try{nx=sessionStorage.getItem("ea-next");sessionStorage.removeItem("ea-next");}catch(_){}
+    if(nx&&(nx==="iri"||PAL.indexOf(nx)>=0))c=nx;   // the refresh button asks for the next colour in the cycle   // 1 session in 225 is the iridescent one (three times rarer than the first 1 in 75; Eric, 3 Dec 2026)
     o={start:now,seed:(RND()*1e6)|0,c:c};try{localStorage.setItem("ea-session",JSON.stringify(o));}catch(_){}}
   return o;})();
 /* the rare eighth colour is iridescent: it drifts through cyan, violet, pink, gold and mint, like oil on water */

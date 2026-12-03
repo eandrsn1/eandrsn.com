@@ -14,7 +14,7 @@ function counting(now){
 // the refresh button starts a brand-new session (new colour, new everything): the counter runs as always, then it goes straight in, without enter
 try{sessionStorage.removeItem("ea-skip");}catch(_){}
 var reEl=document.getElementById("re"),reGo=false;reEl.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")ding("re1");});
-reEl.addEventListener("click",function(){if(reGo)return;reGo=true;dingAt=-1;ding("re2");var cyc=PAL.concat(["iri"]);try{localStorage.removeItem("ea-session");sessionStorage.setItem("ea-next",cyc[(cyc.indexOf(sess.c)+1)%8]);}catch(_){}setTimeout(function(){location.reload();},AC&&snd.re2?330:0);});   // a beat for the click sound to be heard
+reEl.addEventListener("click",function(){if(reGo)return;reGo=true;dingAt=-1;ding("re2");var cyc=PAL.concat(["iri"]);try{localStorage.removeItem("ea-session");var nx8=cyc[(cyc.indexOf(sess.c)+1)%8];if(nx8==="iri"&&RND()>=1/3)nx8=PAL[0];sessionStorage.setItem("ea-next",nx8);   /* the cycle reaches iridescent only one time in three; otherwise it goes round to the first colour again */}catch(_){}setTimeout(function(){location.reload();},AC&&snd.re2?330:0);});   // a beat for the click sound to be heard
 if(reduce){pctEl.hidden=true;enterEl.hidden=false;}else requestAnimationFrame(counting);
 var typed="",rHold={},WXK={r:["rain",.7],t:["storm",1],s:["snow",.7],n:["aurora",1],c:["clear",0]};   // hold R, T, S or N for three seconds: rain, thunderstorm, snow, northern lights
 ["pointermove","pointerdown"].forEach(function(n){document.addEventListener(n,function(){lastInput=performance.now();},{passive:true});});
