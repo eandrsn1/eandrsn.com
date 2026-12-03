@@ -1,0 +1,167 @@
+:root{
+  /* layout: one full-screen isometric wireframe studio, always fitted to the window; a small crowd with its own errands; real buttons pinned to objects in it; work/about slide over from the right */
+  --ink:#050506;        /* plain stage black */
+  --panel:#0e0e11;      /* slide-over surface */
+  --line:#ffffff;       /* pure white wireframe */
+  --dim:rgba(255,255,255,.55);
+  --faint:rgba(255,255,255,.16);
+  --acc:255,62,136;     /* accent as r,g,b so the canvas and the glows share it; a new one is picked for each session */
+  --tally:rgb(var(--acc)); /* everything you can press */
+  --display:"Familjen Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif; /* Swedish grotesk */
+  --head:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif; /* the wordmark and the panel headings (chosen 2 Dec 2026) */
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--line);font-family:var(--mono);font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cf{z-index:5;pointer-events:none}   /* hearts that pass in front of the Instagram button */
+
+.mark{position:fixed;left:max(22px,2vmin);top:max(18px,1.65vmin);z-index:3;pointer-events:none}
+.mark h1{font-family:var(--head);font-weight:500;font-size:max(27px,2.5vmin);line-height:1;margin:0;letter-spacing:-.035em;text-transform:lowercase}
+.mark h1 span{color:var(--tally);font-weight:800}
+.mark p{margin:.65em 0 0;color:var(--dim);font-size:max(12px,1.1vmin)}
+
+body:not(.in) .mark{z-index:21}
+.load{position:fixed;inset:0;z-index:20;background:var(--ink);display:grid;place-items:center}
+.load.out{display:none}
+#pct,#enter{font:500 11.25px/1 var(--mono);letter-spacing:.12em;color:var(--tally);font-variant-numeric:tabular-nums}
+#enter{background:none;border:0;padding:12px 20px;cursor:pointer;text-transform:lowercase}
+#enter:hover,#enter:focus-visible{animation:flash .25s steps(1,end) infinite;outline:none}   /* 4 flashes a second */
+@keyframes flash{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+
+.snd{position:fixed;right:max(20px,1.85vmin);top:max(16px,1.5vmin);z-index:6;width:max(34px,3.15vmin);height:max(34px,3.15vmin);display:none;place-items:center;padding:0;background:rgba(5,5,6,.6);border:1px solid var(--faint);border-radius:6px;color:var(--dim);cursor:pointer}
+body.in .snd{display:grid}
+.re{position:fixed;left:max(20px,1.85vmin);bottom:max(18px,1.65vmin);z-index:6;display:none;padding:.73em 1.18em;background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;color:var(--tally);font:inherit;font-size:max(11px,1.02vmin);letter-spacing:.14em;cursor:pointer;box-shadow:0 0 18px rgba(var(--acc),.28);transition:background .15s,color .15s,box-shadow .15s}
+body.in .re{display:block}
+/* the destroy button: the refresh button's twin, bottom right, shown only after a minute of just watching (ui.js) */
+.re.dz,body.in .re.dz{display:none;left:auto;right:max(20px,1.85vmin)}
+body.in .re.dz.on{display:block}
+.re.dz{transition:opacity .3s ease,transform .3s ease}
+.re.dz.gone{opacity:0;transform:translateY(6px);pointer-events:none}
+.say{position:fixed;left:0;top:0;z-index:6;padding:.73em 1.18em;background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;color:var(--tally);font-size:max(11px,1.02vmin);letter-spacing:.14em;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(var(--acc),.28);opacity:0;transition:opacity .18s}
+.say.on{opacity:1}
+@keyframes reFl{0%,100%{background:rgba(5,5,6,.6);color:var(--tally);box-shadow:0 0 18px rgba(var(--acc),.28)}50%{background:var(--tally);color:var(--ink);box-shadow:0 0 52px rgba(var(--acc),.95)}}
+.re.fl2{animation:reFl .85s ease-in-out 2}
+.re.flc{animation:reFl 1.15s ease-in-out infinite}
+.pin.dead{color:rgba(255,255,255,.34);border-color:rgba(255,255,255,.3);background:#060607;box-shadow:none;transition:none}
+body.ds .pin{pointer-events:none}
+.re:hover,.re:focus-visible{background:var(--tally);color:var(--ink);box-shadow:0 0 34px rgba(var(--acc),.65);outline:none;transition:none}
+.snd svg{width:max(18px,1.65vmin);height:max(18px,1.65vmin)}
+.snd:hover,.snd:focus-visible{color:var(--tally);border-color:var(--tally);outline:none}
+.snd[aria-pressed="false"] .on,.snd[aria-pressed="true"] .off{display:none}
+
+/* hover rule for everything: a highlight comes on instantly (transition:none on the hover state) and only eases off when the pointer leaves */
+
+/* buttons pinned into the scene */
+.pin{position:fixed;left:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:.62em;
+  font:500 max(13px,1.2vmin)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  color:var(--tally);background:rgba(5,5,6,.88);border:1px solid var(--tally);border-radius:6px;
+  padding:.69em .92em .69em .77em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 0 18px rgba(var(--acc),.28);transition:background .15s,color .15s,box-shadow .15s;will-change:transform;opacity:0}
+body.in .pin{opacity:1}
+.pin svg{width:1.23em;height:1.23em;flex:none}   /* the interface grows with very large screens (max(px, vmin)); below about 1080p it is the same as before */
+.pin:hover,.pin.hot,.pin:focus-visible{background:var(--tally);color:var(--ink);box-shadow:0 0 34px rgba(var(--acc),.65);outline:none;transition:none}
+.pin:focus-visible{outline:2px solid var(--line);outline-offset:3px}
+
+/* slide-over panels */
+.scrim{position:fixed;inset:0;z-index:8;background:rgba(6,5,12,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+/* menus use pure white type; the accent carries over */
+.sheet{--line:#fff;--dim:rgba(255,255,255,.62);--faint:rgba(255,255,255,.14);color:var(--line);position:fixed;top:0;right:0;bottom:0;z-index:9;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--faint);
+  transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s;display:flex;flex-direction:column;visibility:hidden}
+.sheet.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.sheet header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--faint)}
+.sheet h2{font-family:var(--head);font-weight:500;font-size:54px;line-height:.9;margin:0;letter-spacing:-.04em;text-transform:lowercase;text-wrap:balance}
+.close{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--line);background:none;border:1px solid var(--faint);border-radius:6px;padding:9px 11px;cursor:pointer}
+.close:hover,.close:focus-visible{border-color:var(--tally);color:var(--tally);outline:none}
+.body{overflow-y:auto;padding:8px 24px 40px;flex:1}
+.group{margin:22px 0 4px;color:var(--tally);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.group::after{content:"";flex:1;height:1px;background:var(--faint)}
+ol.work{list-style:none;margin:0;padding:0}
+ol.work li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--faint)}
+.sheet.on ol.work li,.sheet.on .about-in{animation:rise .5s both cubic-bezier(.2,.8,.2,1)}
+.sheet.on ol.work li:nth-child(2){animation-delay:.04s}.sheet.on ol.work li:nth-child(3){animation-delay:.08s}
+.sheet.on ol.work li:nth-child(4){animation-delay:.12s}.sheet.on ol.work li:nth-child(5){animation-delay:.16s}
+.sheet.on ol.work li:nth-child(6){animation-delay:.2s}.sheet.on ol.work li:nth-child(7){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ol.work .n{color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+ol.work .t{font-family:var(--display);font-weight:600;font-size:23px;line-height:1.1;letter-spacing:-.02em}
+ol.work li{cursor:pointer;outline:none}
+ol.work .t{transition:color .18s,text-shadow .18s}
+ol.work li:hover .t,ol.work li:focus-visible .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55),0 0 2px rgba(255,255,255,.4);transition:none}
+/* on hover a white rounded box draws itself round the title and its subtitles, starting at once, with a soft glow (the svg is added by work-player.js).
+   Leaving, it fades out quickly while the line winds back. */
+ol.work .t{position:relative;justify-self:start}
+ol.work .t .box{position:absolute;left:-11px;top:-8px;width:calc(100% + 22px);height:calc(100% + 16px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 12px rgba(255,255,255,.3));transition:opacity .15s}
+ol.work .t .box rect{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .15s}
+ol.work li:hover .t .box,ol.work li:focus-visible .t .box{opacity:1;transition:none}
+ol.work li:hover .t .box rect,ol.work li:focus-visible .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)}
+ol.work .t small.cr{color:var(--tally);margin-top:2px}
+ol.work a.ext{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+ol.work a.ext:hover,ol.work a.ext:focus-visible{color:#fff;text-decoration-color:currentColor;outline:none;transition:none}   /* a client's or an artist's own site, opening in a new tab */
+/* an item with more than one film: its choices appear under the title while the pointer is on it (always shown on a touch screen) */
+ol.work .opts{display:flex;gap:8px;flex-wrap:wrap;max-height:0;margin-top:0;overflow:hidden;opacity:0;
+  transition:max-height .5s cubic-bezier(.2,.8,.2,1),margin-top .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+ol.work li:hover .opts,ol.work li:focus-within .opts{max-height:220px;margin-top:10px;opacity:1}
+/* the choices slide out one after another from under the title, and slide back when the pointer leaves */
+ol.work .opts button{opacity:0;transform:translateX(-16px);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,background .2s,color .2s,box-shadow .2s}
+ol.work li:hover .opts button,ol.work li:focus-within .opts button{opacity:1;transform:none}
+/* one after another on the way out; all together on the way back, in time with the row closing */
+ol.work li:hover .opts button:nth-child(2),ol.work li:focus-within .opts button:nth-child(2){transition-delay:0.05s,0.05s,0s,0s,0s}
+ol.work li:hover .opts button:nth-child(3),ol.work li:focus-within .opts button:nth-child(3){transition-delay:0.1s,0.1s,0s,0s,0s}
+ol.work li:hover .opts button:nth-child(4),ol.work li:focus-within .opts button:nth-child(4){transition-delay:0.15s,0.15s,0s,0s,0s}
+ol.work li:hover .opts button:nth-child(5),ol.work li:focus-within .opts button:nth-child(5){transition-delay:0.2s,0.2s,0s,0s,0s}
+ol.work li:hover .opts button:nth-child(6),ol.work li:focus-within .opts button:nth-child(6){transition-delay:0.25s,0.25s,0s,0s,0s}
+@media (hover:none){ol.work .opts{max-height:none;margin-top:10px;opacity:1}ol.work .opts button{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ol.work .opts,ol.work .opts button{transition:none}}
+ol.work .opts button{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tally);background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;padding:8px 11px;cursor:pointer}
+ol.work .opts button:hover,ol.work .opts button:focus-visible{background:var(--tally);color:var(--ink);box-shadow:0 0 24px rgba(var(--acc),.55);outline:none;transition:none}
+.pl-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.24);opacity:0;pointer-events:none;transition:opacity .3s}
+.pl-scrim.on{opacity:1;pointer-events:auto}
+.player{position:fixed;z-index:41;top:88px;left:4vw;right:4vw;bottom:5vh;background:#000;border:1px solid rgba(var(--acc),.5);border-radius:8px;box-shadow:0 0 60px rgba(0,0,0,.8),0 0 30px rgba(var(--acc),.18);overflow:hidden;opacity:0;transform:scale(.97);pointer-events:none;transition:opacity .3s,transform .3s}
+.player.on{opacity:1;transform:none;pointer-events:auto}
+.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .4s}
+.player.ready video{opacity:1}
+.player .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 15px/1 var(--mono);letter-spacing:.2em;color:var(--tally)}
+.player.ready .pct{display:none}
+.player .ui{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 14px;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .25s;font:400 11px/1 var(--mono);color:#fff}
+.player .x{position:absolute;top:12px;right:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font:400 11px/1 var(--mono);letter-spacing:.12em;cursor:pointer;opacity:0;transition:opacity .25s}
+.player.show .ui,.player.show .x{opacity:1;transition:none}
+.player .ui input{flex:1;accent-color:var(--tally);height:3px;cursor:pointer}
+.player .ui button{background:none;border:0;color:#fff;font:400 11px/1 var(--mono);letter-spacing:.12em;cursor:pointer;padding:4px 0;min-width:44px;text-align:left}
+@media (max-width:700px){.player{top:74px;left:10px;right:10px;bottom:16px}}
+ol.work .t small{display:block;font:400 12px/1.5 var(--mono);letter-spacing:0;color:var(--dim);margin-top:3px}
+ol.work .k{color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.about p{font-size:14px;line-height:1.7;max-width:60ch;margin:18px 0 0}
+.about p.lead{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.18;letter-spacing:-.02em;text-wrap:balance}
+dl{margin:26px 0 0;display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:13px;line-height:1.5}
+dt{color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.08em;padding-top:2px}
+dd{margin:0}
+dd a{color:var(--tally)}
+.contact{margin-top:34px;padding-top:26px;border-top:1px solid var(--faint);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.avail{flex-basis:100%;margin:0 0 6px!important;font-size:12px!important;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;gap:9px;align-items:center}
+.avail i{width:8px;height:8px;border-radius:50%;background:var(--tally);box-shadow:0 0 10px var(--tally)}
+.cta{font:600 24px/1 var(--display);letter-spacing:-.02em;color:var(--ink);background:var(--tally);padding:13px 18px;border-radius:6px;text-decoration:none}
+.cta{transition:box-shadow .18s,filter .18s}
+.cta:hover,.cta:focus-visible{box-shadow:0 0 12px rgba(var(--acc),1),0 0 38px rgba(var(--acc),.9),0 0 90px rgba(var(--acc),.55);filter:brightness(1.12);outline:none;transition:none}
+.copy{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--line);background:none;border:1px solid var(--faint);border-radius:6px;padding:12px 12px;cursor:pointer}
+.copy:hover,.copy:focus-visible{border-color:var(--tally);color:var(--tally);outline:none}
+
+@media (max-width:700px){
+  .mark h1{font-size:24px}
+  .pin{font-size:12px;padding:8px 10px 8px 9px}
+  .sheet h2{font-size:44px}
+  /* on a phone the panels come up from the bottom as a sheet, leaving a strip of the room showing above */
+  .sheet{top:auto;left:0;right:0;width:100%;height:88vh;height:88dvh;border-left:0;border-top:1px solid var(--faint);border-radius:18px 18px 0 0;transform:translateY(103%);padding-bottom:env(safe-area-inset-bottom)}
+  .sheet::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--faint)}
+  .sheet header{padding-top:26px}
+}
+/* a phone held sideways: the whole room, as on a desktop, but drawn much smaller, so the labels and buttons shrink with it and cover less of it */
+@media (max-height:500px) and (min-width:560px){
+  .pin{font-size:10px;padding:6px 8px 6px 7px;gap:6px;border-radius:5px}
+  .pin svg{width:12px;height:12px}
+  .mark h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){#enter,#enter:hover,#enter:focus-visible,.sheet.on ol.work li,.sheet.on .about-in{animation:none}.sheet,.sheet.on,.scrim{transition:none}}

@@ -1,0 +1,41 @@
+"use strict";
+/* where the films are served from: Bunny (storage zone eandrsn-video, pull zone eandrsn-video.b-cdn.net), where the files sit at the top level
+   under the same names as in video/. Empty: the video/ folder next to the page. If Bunny cannot be reached the player falls back to video/ */
+var VBASE="https://eandrsn-video.b-cdn.net/";
+function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
+/* the Work list and the video player */
+/* the work list: every title has its own small sound when the pointer reaches it; clicking opens the film in a window over the room,
+   leaving the name and the weather showing round it. It counts up to 100% on black, then plays by itself with nothing on top of the picture.
+   The controls only appear while the pointer is over it or it is paused. */
+(function(){var pl=document.getElementById("player"),sc=document.getElementById("plScrim"),v=document.getElementById("plV"),pct=document.getElementById("plPct"),bar=document.getElementById("plBar"),pp=document.getElementById("plPP"),tm=document.getElementById("plT"),raf=0,t0=0,has=false,hov=false,dragging=false,
+    HV=["confirm1","confirm2","confirm3","confirm4","confirm5","confirm6","ding","ding2"];
+  var prevG=1;
+  function fmt(x){x=Math.max(0,x|0);return ((x/60)|0)+":"+("0"+(x%60)).slice(-2);}
+  function show(){pl.classList.toggle("show",pl.classList.contains("ready")&&has&&(hov||v.paused));pp.textContent=v.paused?"Play":"Pause";}
+  function tick(){var el=(performance.now()-t0)/1000,p;if(has){var buf=0;try{if(v.buffered.length&&v.duration)buf=v.buffered.end(v.buffered.length-1)/Math.min(v.duration,12);}catch(e){}p=Math.min(el/1.4,v.readyState>=3?1:Math.min(.92,.15+buf*.8));}else p=Math.min(1,el/1.6);
+    pct.textContent=has||p<1?Math.round(p*100)+"%":"video coming soon";if(p>=1&&has){pl.classList.add("ready");v.play().catch(function(){});show();return;}if(p<1||has)raf=requestAnimationFrame(tick);}
+  function open(li){var src=li.getAttribute("data-v");has=!!src;pl.classList.remove("ready","show","vert");var ar=(li.getAttribute("data-ar")||"16x9").split("x");AR=(+ar[0]||16)/(+ar[1]||9);fit();pct.textContent="0%";bar.value=0;tm.textContent="0:00";if(has){v.src=vsrc(src);v.dataset.fb=src;v.load();}else v.removeAttribute("src");pl.classList.add("on");sc.classList.add("on");t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+    if(sgGain&&AC&&has){prevG=sgGain.gain.value||1;sgGain.gain.setTargetAtTime(.0001,AC.currentTime,.4);}}   // the room's music steps back while a film plays
+  function close(){if(!pl.classList.contains("on"))return;pl.classList.remove("on","show","ready");sc.classList.remove("on");cancelAnimationFrame(raf);try{v.pause();}catch(e){}if(sgGain&&AC&&has)sgGain.gain.setTargetAtTime(prevG,AC.currentTime,.6);}
+  Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li,i){li.addEventListener("mouseenter",function(){dingAt=-1;ding(HV[i%HV.length]);});
+    function go2(e){if(e&&e.target&&e.target.closest&&e.target.closest("a"))return;   /* a link in the line (a client's site) opens that, not the film */
+    var b=e&&e.target&&e.target.closest?e.target.closest("button[data-v]"):null;if(!b&&li.querySelector(".opts"))return;open(b||li);}   /* no sound as a film starts. An item with more than one film (Natural Cycles) opens the one whose button was clicked */
+    li.addEventListener("click",go2);li.addEventListener("keydown",function(e){if(e.key==="Enter")go2(e);});});
+  /* the window is exactly the shape of the film: as large as fits between the name at the top and the bottom edge, centred. Until the film
+     has said its size, the size written on the list item (data-ar, "1920x1080") is used, so the window does not jump when it loads */
+  var AR=16/9;function fit(){var mob=innerWidth<=700,top=mob?74:88,bot=mob?16:innerHeight*.05,side=mob?10:innerWidth*.04,aw=innerWidth-2*side,ah=Math.max(120,innerHeight-top-bot),w=aw,h=w/AR;if(h>ah){h=ah;w=h*AR;}
+    w=Math.round(w);h=Math.round(h);pl.style.width=w+"px";pl.style.height=h+"px";pl.style.left=Math.round((innerWidth-w)/2)+"px";pl.style.top=Math.round(top+(ah-h)/2)+"px";pl.style.right="auto";pl.style.bottom="auto";}
+  v.addEventListener("error",function(){var fb=v.dataset.fb;if(fb&&v.getAttribute("src")!==fb){v.src=fb;v.load();}});   /* Bunny unreachable: the copy next to the page */
+  v.addEventListener("loadedmetadata",function(){if(v.videoWidth&&v.videoHeight){AR=v.videoWidth/v.videoHeight;fit();}});window.addEventListener("resize",function(){if(pl.classList.contains("on"))fit();});
+  function fsCheck(){if(!pl.classList.contains("on")||!has)return;var land=window.innerWidth>window.innerHeight,small=Math.min(window.innerWidth,window.innerHeight)<560;
+    if(land&&small&&!document.fullscreenElement){try{if(pl.requestFullscreen)pl.requestFullscreen().catch(function(){});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();}catch(e){}}
+    else if(!land&&document.fullscreenElement){try{document.exitFullscreen();}catch(e){}}}
+  window.addEventListener("orientationchange",function(){setTimeout(fsCheck,250);});window.addEventListener("resize",fsCheck);
+  v.addEventListener("click",function(){if(v.paused)v.play();else v.pause();});v.addEventListener("play",show);v.addEventListener("pause",show);
+  v.addEventListener("timeupdate",function(){if(!dragging&&v.duration){bar.value=Math.round(v.currentTime/v.duration*1000);}tm.textContent=fmt(v.currentTime);});
+  bar.addEventListener("input",function(){dragging=true;if(v.duration)v.currentTime=bar.value/1000*v.duration;});bar.addEventListener("change",function(){dragging=false;});
+  pp.addEventListener("click",function(){if(v.paused)v.play();else v.pause();});pl.addEventListener("mouseenter",function(){hov=true;show();});pl.addEventListener("mouseleave",function(){hov=false;show();});
+  document.getElementById("plX").addEventListener("click",close);sc.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pl.classList.contains("on")){e.stopImmediatePropagation();close();}else if(e.key===" "&&pl.classList.contains("on")&&has){e.preventDefault();e.stopImmediatePropagation();if(v.paused)v.play();else v.pause();}},true);})();
+/* the box that draws itself round a work title on hover: one rounded rectangle, traced from its top-left corner (styled in style.css) */
+[].forEach.call(document.querySelectorAll("ol.work .t"),function(t){var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg"),r=document.createElementNS(ns,"rect");
+  sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");r.setAttribute("width","100%");r.setAttribute("height","100%");r.setAttribute("rx","8");r.setAttribute("pathLength","1");sv.appendChild(r);t.appendChild(sv);});

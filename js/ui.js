@@ -1,0 +1,45 @@
+"use strict";
+/* panels and routing, copy address, pointer handling, phone swipe */
+window.addEventListener("resize",function(){resize();if(reduce)draw(12);});
+
+var scrim=document.getElementById("scrim"),sheets={work:document.getElementById("work"),about:document.getElementById("about")},last=null,shown=null;
+function show(name){
+  var nw=sheets[name]?name:null;if(nw&&nw!==shown)ding(pick("open"));else if(!nw&&shown)ding(pick("close"));shown=nw;
+  for(var k in sheets){var on=k===name;sheets[k].classList.toggle("on",on);sheets[k].setAttribute("aria-hidden",on?"false":"true");}
+  scrim.classList.toggle("on",!!sheets[name]);document.getElementById("pins").inert=!!sheets[name];
+  if(sheets[name])sheets[name].querySelector(".close").focus();else if(last){last.focus();last=null;}
+}
+function route(){var h=location.hash.replace("#","");show(sheets[h]?h:null);}
+function go(name){try{if(name)location.hash=name;else history.replaceState(null,"",location.pathname+location.search);}catch(_){}show(name);}
+[].forEach.call(document.querySelectorAll("[data-open]"),function(b){b.addEventListener("click",function(){last=b;go(b.dataset.open);});});
+[].forEach.call(document.querySelectorAll("[data-close]"),function(b){b.addEventListener("click",function(){go(null);});});
+scrim.addEventListener("click",function(){go(null);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")go(null);});
+window.addEventListener("hashchange",route);
+var copyBtn=document.getElementById("copy");copyBtn.addEventListener("click",function(){var done=function(ok){copyBtn.textContent=ok?"Copied":"hello@eandrsn.com";setTimeout(function(){copyBtn.textContent="Copy address";},1600);};
+  try{navigator.clipboard.writeText("hello@eandrsn.com").then(function(){done(true);},function(){done(false);});}catch(_){done(false);}});
+resize();   /* the first route() is in loader.js: opening a panel plays a sound, and sound.js loads after this file */
+function inside(pts,x,y){var k=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])k=!k;}return k;}
+function overWhat(e){for(var k in hit)if(inside(hit[k],e.clientX,e.clientY))return k;return null;}
+function overModel(e){return Math.hypot(e.clientX-objScr[0],e.clientY-objScr[1])<1.75*s;}
+function setHot(k){if(k===hotCv)return;hotCv=k;checkWork();for(var n in pinEls)pinEls[n].classList.toggle("hot",n===k);}
+cv.addEventListener("pointermove",function(e){if(DS!==null)return;var o=overModel(e);if(o&&!overObj){respin();spinSound();userSpin();}overObj=o;var k=o?null:overWhat(e);setHot(k);
+  // over the big screen the pointer shows for a moment, then gets out of the way of the picture
+  if(k==="work"){if(!curT&&!curGone)curT=setTimeout(function(){curT=null;curGone=true;cv.style.cursor="none";},650);cv.style.cursor=curGone?"none":"pointer";}
+  else{if(curT){clearTimeout(curT);curT=null;}curGone=false;cv.style.cursor=o||k?"pointer":"";}});
+var curT=null,curGone=false;
+cv.addEventListener("pointerleave",function(){overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
+// the screen, the desk and the phone are clickable themselves, not only their labels
+// sideways swipe on phones
+cv.addEventListener("pointerdown",function(e){if(!panMode)return;panDrag=true;panMoved=0;panX=e.clientX;panV=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener("pointermove",function(e){if(!panDrag)return;var dx=e.clientX-panX;panX=e.clientX;panMoved+=Math.abs(dx);pan=clamp(pan+dx,-maxPan,maxPan);panV=panV*.6+dx*60*.4;if(reduce)draw(12);});
+["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){panDrag=false;});});
+cv.addEventListener("click",function(e){if(DS!==null)return;if(panMoved>8){panMoved=0;return;}if(popAt(e.clientX,e.clientY))return;if(overModel(e))return;var k=overWhat(e);if(k)pinEls[k].click();else secretClick(e.clientX,e.clientY);});
+cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved<=8&&overModel(e)){respin();spinSound();userSpin();}});
+
+/* the destroy button: the refresh button's twin, bottom right, there from the moment you enter. One click starts the collapse (as typing destroy
+   does) and it fades away quickly; it comes back with the page, when refresh is pressed. Never shown to someone who has asked for reduced motion. */
+(function(){var b=document.getElementById("dz");if(!b)return;if(!reduce)b.classList.add("on");
+  function go(){b.classList.add("gone");setTimeout(function(){b.classList.remove("on");},350);}
+  b.addEventListener("click",function(){go();destroy();});
+  setInterval(function(){if(DS!==null&&b.classList.contains("on")&&!b.classList.contains("gone"))go();},250);})();   /* the room is going by other means (typed): it goes too */

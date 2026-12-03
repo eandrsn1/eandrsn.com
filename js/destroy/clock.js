@@ -1,0 +1,17 @@
+"use strict";
+/* destroy: one clock and one stream of chance for the whole simulation.
+   Everything physical (slabs, props, topplers, clips, the 3D shape, people, Eric, the rope) advances in simStep(), a fixed 1/120 s at a time,
+   however fast or slowly the browser is drawing; draw() only draws. Chance inside the simulation comes from dRand, seeded per collapse (DSEED),
+   so the same seed from the same starting room gives the same collapse. Things that only decorate (smoke, grit, which recording plays) take their
+   chance from the browser instead (looseRand), so quality settings and the sound switch cannot change how the room falls.
+   To replay a collapse: localStorage "ea-preview" {"dseed":12345}. */
+var SIMH=1/120,simT=0,simAcc=0,simN=0,DSEED=0,dsSt=0,NRND=RND;
+function dRand(){dsSt=(dsSt+0x6D2B79F5)|0;var t=Math.imul(dsSt^(dsSt>>>15),1|dsSt);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;}
+function looseRand(f){return function(){var k=RND;RND=NRND;try{return f.apply(this,arguments);}finally{RND=k;}};}
+smk=looseRand(smk);puff=looseRand(puff);puffW=looseRand(puffW);gritAt=looseRand(gritAt);
+impactCracks=looseRand(impactCracks);fxBurst=looseRand(fxBurst);fxPlume=looseRand(fxPlume);webCrack=looseRand(webCrack);   /* cracks added at an impact are drawn detail: how many numbers they use depends on the cracks already there, some of which the drawing adds */
+dsNow=looseRand(dsNow);dsHit=looseRand(dsHit);dsDry=looseRand(dsDry);dsMix=looseRand(dsMix);destroySound=looseRand(destroySound);fallSound=looseRand(fallSound);dsLoad=looseRand(dsLoad);
+destroy=(function(f){return function(){if(DS!==null)return;DSEED=roll.dseed!==undefined?roll.dseed|0:(NRND()*2147483647)|0;dsSt=DSEED;var k=RND;RND=dRand;try{f();}finally{RND=k;}if(DS!==null){simT=DS;simAcc=0;simN=0;}};})(destroy);
+function simStep(){simT+=SIMH;simN++;T=simT;var k=RND;RND=dRand;try{if(!tlPause)tlClock+=SIMH*.8;SBM=mesh;SBR=pose();quake(simT);if(TOPS.phd&&!TOPS.phd.pv&&simT-DS>TOPS.phd.t0)TOPS.phd.pv=[7+((tlClock+phOff)%12)+.5,5.7];ox=bx+pan+shkX;oy=by+shkY;step(SIMH);}   /* the shake offset is set here too, so nothing in the simulation reads a value left over from the last drawn frame */finally{RND=k;}}
+/* called once per drawn frame with the time that has passed; runs as many whole steps as fit and returns the time to draw */
+function simFrame(fdt){simAcc+=Math.min(.25,Math.max(0,fdt));while(simAcc>=SIMH){simAcc-=SIMH;simStep();}return simT;}
