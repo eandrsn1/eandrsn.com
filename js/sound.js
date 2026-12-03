@@ -31,7 +31,7 @@ function startSound(){
   do{sgI=(RND()*7)|0;}while(sgI===sgLast);if(!IRI)try{localStorage.setItem("ea-song",sgI);}catch(_){}
   var sgNow=IRI?["song8",63.788]:SONGS[sgI];
   loadSnd(sgNow[0]).then(function(){var b=snd[sgNow[0]];if(!b)return;var sg=AC.createGain(),src=AC.createBufferSource();sgGain=sg;sgSrc=src;sg.gain.value=0;sg.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,1.2);src.buffer=b;src.loop=true;src.loopStart=.15;src.loopEnd=.15+sgNow[1];src.connect(sg);sg.connect(master);src.start(0,.15);});
-  loadSnd("ding");[1,2,3,4,5,6].forEach(function(n){loadSnd("confirm"+n);});loadSnd("spin3");loadSnd("spinv");["sw1","sw2","re1","re2","pop","ding2","open1","open2","open3","open4","open5","close2"].forEach(loadSnd);
+  loadSnd("ding");[1,2,3,4,5,6].forEach(function(n){loadSnd("confirm"+n);});loadSnd("spin3");loadSnd("spinv");["sw1","sw2","spkon","spkoff","re1","re2","pop","ding2","open1","open2","open3","open4","open5","close2"].forEach(loadSnd);
 }
 function setGain(name,v){var gg=gains[name];if(!gg||Math.abs(gg.v-v)<.002)return;gg.v=v;gg.node.gain.setTargetAtTime(v,AC.currentTime,1.1);}
 var want={};
