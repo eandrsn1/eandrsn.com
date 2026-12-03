@@ -53,3 +53,8 @@ cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved
    of it where a browser or a click passed on from the canvas (the phone, the pins) would not. Only if the browser blocks the new tab does the link work as normal. */
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="http"]'):null;if(!a||e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var w=null;try{w=window.open(a.href,"_blank");}catch(_){}if(w){try{w.opener=null;}catch(_){}e.preventDefault();}});
+
+/* iPhone: a panel scrolled exactly to its top or bottom hands the next swipe to the page behind it, which cannot move (overscroll-behavior:none),
+   so the panel seemed frozen until the bounce had settled (Eric, 3 Dec 2026). Each time a finger lands, the panel is kept one pixel inside its
+   ends, so the swipe always belongs to the panel. */
+[].forEach.call(document.querySelectorAll(".sheet .body"),function(b){b.addEventListener("touchstart",function(){var m=b.scrollHeight-b.clientHeight;if(m<2)return;if(b.scrollTop<=0)b.scrollTop=1;else if(b.scrollTop>=m)b.scrollTop=m-1;},{passive:true});});

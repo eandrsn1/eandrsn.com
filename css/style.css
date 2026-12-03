@@ -82,7 +82,7 @@ body.in .pin{opacity:1}
 .sheet h2{font-family:var(--head);font-weight:500;font-size:54px;line-height:.9;margin:0;letter-spacing:-.04em;text-transform:lowercase;text-wrap:balance}
 .close{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--line);background:none;border:1px solid var(--faint);border-radius:6px;padding:9px 11px;cursor:pointer}
 .close:hover,.close:focus-visible{border-color:var(--tally);color:var(--tally);outline:none}
-.body{overflow-y:auto;padding:8px 24px 40px;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}   /* the panel scrolls by itself and never drags the page with it */
+.body{overflow-y:auto;padding:8px 24px 40px;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}   /* the panel scrolls by itself and never drags the page with it */
 .group{margin:22px 0 4px;color:var(--tally);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
 .group::after{content:"";flex:1;height:1px;background:var(--faint)}
 ol.work{list-style:none;margin:0;padding:0}
