@@ -20,7 +20,7 @@ var typed="",rHold={},WXK={r:["rain",.7],t:["storm",1],s:["snow",.7],n:["aurora"
 ["pointermove","pointerdown"].forEach(function(n){document.addEventListener(n,function(){lastInput=performance.now();},{passive:true});});
 document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKey||!e.key)return;var c=e.key.toLowerCase();
   lastInput=performance.now();
-  if(c.length===1&&c!==" "){typed=(typed+c).slice(-7);if(typed.slice(-3)==="des")dsLoad();if(typed.slice(-4)==="eric")ericT=T;if(typed.slice(-5)==="moose")callMoose();if(typed.slice(-3)==="cut")cutGo();if(typed.slice(-5)==="disco")partyGo();if(typed==="destroy")destroy();}
+  if(c.length===1&&c!==" "){typed=(typed+c).slice(-7);if(typed.slice(-3)==="des")dsLoad();if(typed.slice(-4)==="eric")ericT=T;if(typed.slice(-5)==="moose")callMoose();if(typed.slice(-3)==="cut")cutGo();if(typed.slice(-5)==="disco")partyGo();if(typed.slice(-5)==="cheat"||typed.slice(-6)==="secret")cheatT();if(typed==="destroy")destroy();}
   if(c===" "&&document.body.classList.contains("in")&&!scrim.classList.contains("on")&&!(document.activeElement&&/^(BUTTON|A)$/.test(document.activeElement.tagName))){e.preventDefault();tlPause=!tlPause;}
   if(WXK[c]&&!e.repeat&&!rHold[c])rHold[c]=setTimeout(function(){rHold[c]=null;var w=WXK[c],had=skyNow.fade>0&&skyNow.kind!=="clear";wxOv={kind:w[0],amt:w[1],t0:T+(had?3:0),dur:w[0]==="clear"?1e9:R(40,110),auto:false,from:[skyNow.kind,skyNow.amt,skyNow.fade]};},3000);});
 document.addEventListener("keyup",function(e){var c=e.key?e.key.toLowerCase():"";if(rHold[c]){clearTimeout(rHold[c]);rHold[c]=null;}});
@@ -36,3 +36,9 @@ enterEl.addEventListener("click",function(){
 });
 /* open the panel named in the address (#work, #about), e.g. after a reload with a panel open. It runs here, after sound.js, because opening a panel plays a sound */
 route();
+/* the cheat sheet: a card above the refresh button listing everything you can do (Eric, 3 Dec 2026). Opened only by typing "cheat" (or "cheats")
+   or "secret"; typing it again, Escape, or a click anywhere closes it. Never on a phone or a touch screen */
+var chEl=document.getElementById("cheats"),chT=0;[].forEach.call(chEl.querySelectorAll("li"),function(li,i){li.style.setProperty("--i",i);});
+function cheatT(){if(!document.body.classList.contains("in")||innerWidth<700||matchMedia("(hover:none)").matches)return;if(chEl.classList.contains("on"))cheatX();else{clearTimeout(chT);chEl.hidden=false;chEl.scrollTop=0;void chEl.offsetWidth;chEl.classList.add("on");dingAt=-1;ding("open3");}}
+function cheatX(){if(!chEl.classList.contains("on"))return;chEl.classList.remove("on");dingAt=-1;ding("close2");clearTimeout(chT);chT=setTimeout(function(){chEl.hidden=true;},450);}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")cheatX();});document.addEventListener("pointerdown",function(e){if(chEl.classList.contains("on")&&!(e.target.closest&&e.target.closest("#cheats")))cheatX();},true);chEl.addEventListener("click",cheatX);
