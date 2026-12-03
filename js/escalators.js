@@ -15,6 +15,11 @@ function escRail(x,front){
      (it used to be one flat brightness per half unit, so the fade went down in visible steps, Eric 3 Dec 2026). The shading runs across the
      screen only, since the joins between lengths are upright on screen: shaded along the slope, the panel under the rail stepped at every join */
   var gr=function(p0,p1,a0,a1,rgb){var q=g.createLinearGradient(p0[0],0,p1[0],0);q.addColorStop(0,"rgba("+rgb+","+a0.toFixed(3)+")");q.addColorStop(1,"rgba("+rgb+","+a1.toFixed(3)+")");return q;};
+  if(!D){   /* whole: one fill and one unbroken line each, shaded with stops all the way down, so there is no join anywhere (separate lengths showed faint cuts, Eric 3 Dec 2026) */
+    var ye=21.5,ys=[],bs=[],ts=[],yy;for(yy=16;yy<=ye+1e-6;yy+=.25){ys.push(yy);bs.push(P(x,yy,escZ(0,yy)));ts.push(P(x,yy,escZ(0,yy)+.95));}
+    var xa=bs[0][0],xb=bs[bs.length-1][0],grs=function(base,rgb){var q=g.createLinearGradient(xa,0,xb,0);for(var j=0;j<ys.length;j++)q.addColorStop(clamp((bs[j][0]-xa)/(xb-xa),0,1),"rgba("+rgb+","+(base*escFade(ys[j])).toFixed(3)+")");return q;};
+    g.fillStyle=grs(front?.5:.3,"5,5,6");path(bs.concat(ts.slice().reverse()),true);g.fill();
+    st(1,false,1.4);g.strokeStyle=grs(.9,LINE);path(ts,false);g.stroke();st(1);g.strokeStyle=grs(.55,LINE);path(bs,false);g.stroke();return;}
   for(i=0;i<11;i++){y0=16+i*.5;y1=y0+.5;var a0=escFade(y0),a1=escFade(y1);if(a0<=.01)break;if(D)pf=escPc(ee,(y0+y1)/2).i;
     var b0=P(x,y0,escZ(0,y0)),b1=P(x,y1,escZ(0,y1)),t0=P(x,y0,escZ(0,y0)+.95),t1=P(x,y1,escZ(0,y1)+.95),fa=front?.5:.3;
     g.fillStyle=gr(b0,b1,fa*a0,fa*a1,"5,5,6");path([b0,b1,t1,t0],true);g.fill();
