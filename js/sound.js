@@ -2,7 +2,7 @@
 /* sound: Web Audio graph, loops, thunder, dings */
 // sound: rain loops that follow the weather, and a clap of thunder just after each lightning flash.
 // Browsers only allow audio after a click, so it all starts when you click enter.
-var AC=null,master=null,uiBus=null,wxBus=null,snd={},gains={},sndBtn=document.getElementById("snd"),sndOn=true;
+var vidOn=false,AC=null,master=null,uiBus=null,wxBus=null,snd={},gains={},sndBtn=document.getElementById("snd"),sndOn=true;
 try{sndOn=localStorage.getItem("ea-sound")!=="0";}catch(_){}
 sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");
 function loadSnd(name){return fetch(name+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(res,rej){AC.decodeAudioData(b,res,rej);});}).then(function(buf){snd[name]=buf;}).catch(function(){});}
@@ -63,6 +63,6 @@ function pick(p){var a=POOL[p],i;do{i=(RND()*a.length)|0;}while(a.length>1&&i===
 function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which&&which.indexOf("ding")<0?.3:.22;src.connect(gn);gn.connect(uiBus);src.start();}
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(pick("note"));dingEl=el;});
 sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
-  if(master)master.gain.setTargetAtTime(sndOn?1:0,AC.currentTime,.08);});
+  if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
 document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else AC.resume();});
 
