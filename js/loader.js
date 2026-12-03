@@ -38,7 +38,7 @@ enterEl.addEventListener("click",function(){
 route();
 /* the cheat sheet: a card above the refresh button listing everything you can do (Eric, 3 Dec 2026). Opened only by typing "cheat" (or "cheats")
    or "secret"; typing it again, Escape, or a click anywhere closes it. Never on a phone or a touch screen; a narrow desktop window is fine (it used to be blocked below 700 px wide) */
-var chEl=document.getElementById("cheats"),chT=0;if(chEl)[].forEach.call(chEl.querySelectorAll("li"),function(li,i){li.style.setProperty("--i",i);});
+var chEl=document.getElementById("cheats"),chT=0;if(chEl&&TOUCH){var tw9=document.createTreeWalker(chEl,NodeFilter.SHOW_TEXT),tn9;while((tn9=tw9.nextNode()))tn9.nodeValue=tapW(tn9.nodeValue);}   /* "tap" on touch devices */if(chEl)[].forEach.call(chEl.querySelectorAll("li"),function(li,i){li.style.setProperty("--i",i);});
 function cheatT(){if(!chEl||!document.body.classList.contains("in")||matchMedia("(hover:none)").matches)return;if(chEl.classList.contains("on"))cheatX();else{clearTimeout(chT);chEl.hidden=false;chEl.scrollTop=0;void chEl.offsetWidth;chEl.classList.add("on");dingAt=-1;ding("open3");}}
 function cheatX(){if(!chEl||!chEl.classList.contains("on"))return;chEl.classList.remove("on");dingAt=-1;ding("close2");clearTimeout(chT);chT=setTimeout(function(){chEl.hidden=true;},450);}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")cheatX();});document.addEventListener("pointerdown",function(e){if(chEl&&chEl.classList.contains("on")&&!(e.target.closest&&e.target.closest("#cheats")))cheatX();},true);if(chEl)chEl.addEventListener("click",cheatX);
