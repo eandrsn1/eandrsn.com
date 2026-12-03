@@ -13,7 +13,9 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}   /* no rubber-banding of the whole page on phones (it moved the browser bar and resized the room) */
+body{touch-action:manipulation}   /* no double-tap zoom */
+.pin{touch-action:none}   /* a swipe on a button moves the room (ui.js) */
 body{background:var(--ink);color:var(--line);font-family:var(--mono);font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #cf{z-index:5;pointer-events:none}   /* hearts that pass in front of the Instagram button */
@@ -76,7 +78,7 @@ body.in .pin{opacity:1}
 .sheet h2{font-family:var(--head);font-weight:500;font-size:54px;line-height:.9;margin:0;letter-spacing:-.04em;text-transform:lowercase;text-wrap:balance}
 .close{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--line);background:none;border:1px solid var(--faint);border-radius:6px;padding:9px 11px;cursor:pointer}
 .close:hover,.close:focus-visible{border-color:var(--tally);color:var(--tally);outline:none}
-.body{overflow-y:auto;padding:8px 24px 40px;flex:1}
+.body{overflow-y:auto;padding:8px 24px 40px;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}   /* the panel scrolls by itself and never drags the page with it */
 .group{margin:22px 0 4px;color:var(--tally);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
 .group::after{content:"";flex:1;height:1px;background:var(--faint)}
 ol.work{list-style:none;margin:0;padding:0}

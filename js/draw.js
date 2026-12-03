@@ -26,7 +26,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   fl(.13);if(!lite)for(i=0;i<dots.length;i++){a=P(dots[i][0],dots[i][1],0);g.fillRect(a[0]-.6,a[1]-.6,1.2,1.2);}
   st(.22);path(bot,true);g.stroke();for(i=0;i<top.length;i++)line(top[i],bot[i]);
   glow(Math.min(1,.5+bolt));st(Math.min(1,.75+bolt*.6),false,1.2+bolt*1.2);path(top,true);g.stroke();glow(0);
-  comet(t,0,top);
+  comet(t,0,top);partyFloor(t,top);
   escBack(t);esc2(false,t);
   }
   // back door
@@ -228,7 +228,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   ppl.push({eric:true,x:13.5,y:15.1,type:"m",red:true,a:1,seed:1});
   var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&spB[2]<-8))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.w*SPK.sc/2,y:spB?spB[1]:SPK.y+SPK.d*SPK.sc/2});   /* the speaker: where its body is in the collapse */
   ppl.sort(function(p1,p2){return (p1.x+p1.y)-(p2.x+p2.y);});
-  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else person(o);}
+  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
   var cx=20,cy=13.1,pi=0;
   // anyone further back than the torus is drawn first, so the torus covers them
   if(DS!==null){G(8);
@@ -278,7 +278,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   pts=[];for(i=0;i<20;i++)pts.push(F(.5+.14*Math.cos(i/20*TAU),.5+.077*Math.sin(i/20*TAU)));path(pts,true);g.stroke();
   var pc=F(.5,.5),pa=F(0,.5),pb=F(1,.5),pt2=F(.5,1);phoneHit=[pc[0],pc[1],Math.abs(pb[0]-pa[0])*.55,Math.abs(pt2[1]-pc[1])*1.05];
   var g0=g,gF=gf&&g.getTransform?gf:null,front=function(j){return rnd(j*7.7)<.5;};if(gF)gF.setTransform(g.getTransform());   /* gF: the layer in front of the Instagram button, where the browser can match its transform */
-  var hb=T-heartT;if(hb>=0&&hb<3.4&&!reduce)for(i=0;i<22;i++){g=gF&&front(i)?gF:g0;if(g!==g0)gfUsed=true;var hu2=hb/2.3-rnd(i*3.7)*.4;if(hu2<=0||hu2>=1)continue;var hq=P(25.65+(rnd(i*5.1)-.5)*1.7*(.3+hu2)+Math.sin(hu2*6+i)*.2,7.2,3.4+hu2*(1.8+rnd(i*9.3)*2.4));st(Math.sin(hu2*Math.PI)*.95,true,1.3);heart(hq[0],hq[1],(.09+hu2*.12+rnd(i)*.05)*s);g.stroke();}
+  for(var hbi=HB.length-1;hbi>=0;hbi--){if(T-HB[hbi].t>3.4)HB.splice(hbi,1);}HB.forEach(function(B){var hb=T-B.t,sd=B.sd,i;if(hb>=0&&hb<3.4&&!reduce)for(i=0;i<22;i++){g=gF&&front(i+sd)?gF:g0;if(g!==g0)gfUsed=true;var hu2=hb/2.3-rnd(i*3.7+sd)*.4;if(hu2<=0||hu2>=1)continue;var hq=P(25.65+(rnd(i*5.1+sd)-.5)*1.7*(.3+hu2)+Math.sin(hu2*6+i)*.2,7.2,3.4+hu2*(1.8+rnd(i*9.3+sd)*2.4));st(Math.sin(hu2*Math.PI)*.95,true,1.3);heart(hq[0],hq[1],(.09+hu2*.12+rnd(i)*.05)*s);g.stroke();}});
   g=g0;
   if(!reduce)for(i=0;i<4;i++){g=gF&&i%2?gF:g0;if(g!==g0)gfUsed=true;var hu=((t*.32+i*.25)%1),hp=P(25.65+Math.sin(hu*7+i*2)*.35,7.2,3.5+hu*2.4);st(Math.sin(hu*Math.PI)*.95,true,1.3);heart(hp[0],hp[1],(.1+hu*.1)*s);g.stroke();}
   g=g0;

@@ -52,7 +52,7 @@ function pbInit(){PB={};PH.clear();PLT=[];WELD=[];TPB={};clipB=null;var a=roll.a
   function mk(k,x,y,z0,h,m,stab,mu){pbMake(k,x,y,z0,h,m,mu);}
   mk("desk",13.5,14.05,0,.9,45,2.6,7);mk("mon",13.5,13.74,.9,1.2,5,.32,3.2);mk("kbd",13.5,14.33,.9,.05,.8,3,2.2);mk("mouse",14.15,14.32,.9,.04,.1,3,1.4);
   (function(){var d=roll.desk,q=[[.22,.35,.75,2.2,1],[.5,1.2,.7,3,0],null,[.34,.5,.55,3,0],[.6,.9,.32,1.6,1],[.45,.8,.4,2.5,0]][d];if(!q)return;   // cup, plant, (the cat is its own creature), horse, lava lamp, trophy: height, weight, steadiness, grip, does it roll
-    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",.3+.78,11+.9,0,2.94,60,1.2,6);   /* the big speaker by the left edge */
+    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",.3+.78,9.9+.9,0,2.94,60,1.2,6);   /* the big speaker by the left edge */
   if(a===1){mk("hh",2.95,3.05,0,1.05,3,.3,3);mk("sn",3.3,3.3,0,1,4,.55,3);mk("rt",3.78,3.25,0,1.2,5,.7,3.5);mk("ft",4.3,3.25,0,1.1,7,.8,3.5);mk("kk",3.78,3.72,0,.8,11,1.2,2.2);mk("cr",4.62,2.75,0,1.5,3,.24,3);}
   else if(a===0){mk("mic",4.15,2.85,0,1.4,2.5,.3,3);mk("wdg",3.05,3.7,0,.34,7,2,4.5);}
   else if(a===2){mk("amp",4.85,2.35,0,.62,12,1.3,4.5);}

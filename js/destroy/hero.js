@@ -16,7 +16,7 @@ var PETS=[];
 function petsInit(){PETS=[];if(roll.act===6){var da=T*.8;PETS.push({k:"dog",x:4.3+.6*Math.cos(da),y:3.7+.45*Math.sin(da),z:0,sc:1,st:"calm",t:R(.3,1),spd:5.6,dir:1,path:[],air:false,jz:0});}
   if(roll.desk===2)PETS.push({k:"cat",x:13.52,y:13.76,z:2.08,sc:.6,st:"calm",t:R(.2,.8),spd:6.6,dir:1,path:[],air:false,jz:0,vz:1.8});}
 function petsStep(td,dt){PETS.forEach(function(p){if(p.st==="gone"||p.st==="leap"||p.st==="held")return;p.moving=false;
-    if(HERO.mode==="run"&&!p.air&&p.z<=0&&!p.toHero&&PL.path.length){p.toHero=1;var pe=PL.path[PL.path.length-1];p.path=findPath(p.x,p.y,pe[0]+R(-.7,.7),pe[1]+R(-.7,.7));p.st="run";p.spd*=1.35;p.arr=1;}
+    if(HERO.mode==="run"&&!p.air&&p.z<=0&&!p.toHero&&PL.path.length){p.toHero=1;var pe=PL.path[PL.path.length-1];p.path=findPath(p.x,p.y,pe[0]+R(-.7,.7),pe[1]+R(-.7,.7),true);p.st="run";p.spd*=1.35;p.arr=1;}
     if(p.air){p.fv[2]-=GRAV*dt;p.x+=p.fv[0]*dt;p.y+=p.fv[1]*dt;p.jz+=p.fv[2]*dt;if(p.jz<-80)p.st="gone";return;}
     var pc=pcAt(p.x,p.y),i;p.pcI=pc.i;if(pc.st===2){var m=mapPt(pc,p.x,p.y,p.z);p.air=true;p.x=m[0];p.y=m[1];p.jz=m[2];p.z=0;p.fv=[R(-.6,.6),R(-.6,.6),0];return;}
     if(p.st==="calm"){if(td>p.t){p.st="startle";p.t=td+R(.5,1.1);}return;}
@@ -24,9 +24,10 @@ function petsStep(td,dt){PETS.forEach(function(p){if(p.st==="gone"||p.st==="leap
     if(p.z>0){p.vz-=GRAV*dt;p.z=Math.max(0,p.z+p.vz*dt);p.y+=2.2*dt;p.moving=true;return;}                                        // the cat coming down off the monitor, out over the desk
     if(p.st==="cower"){if(td>p.t||td>pc.tb-R(.9,1.3)){p.st="run";p.path=[];}return;}
     if(!p.path.length){var best=null;for(i=0;i<9;i++){var N=PCS[i];if(N.st===0&&td<N.tb-.3&&(!best||N.tb>best.tb))best=N;}if(!best){p.st="cower";p.t=1e9;return;}
-      if(best===pc&&p.arr){p.arr=0;p.st="cower";p.t=td+R(1,2.6);return;}p.path=findPath(p.x,p.y,best.c[0]+R(-1.3,1.3),best.c[1]+R(-1.3,1.3));p.arr=1;}
+      if(best===pc&&p.arr){p.arr=0;p.st="cower";p.t=td+R(1,2.6);return;}p.path=findPath(p.x,p.y,best.c[0]+R(-1.3,1.3),best.c[1]+R(-1.3,1.3),true);p.arr=1;if(!p.path.length){p.st="cower";p.t=td+R(.6,1.4);return;}}
     var wp=p.path[0],ex=wp[0]-p.x,ey=wp[1]-p.y,ed=Math.hypot(ex,ey);if(ed<.2){p.path.shift();return;}var mv=Math.min(ed,p.spd*dt),nx=p.x+ex/ed*mv,ny=p.y+ey/ed*mv,N2=inPoly(nx,ny)?pcAt(nx,ny):null;
-    if(!N2||N2.i>=9||N2.st!==0){p.path=[];p.st="cower";p.t=td+R(.6,1.4);return;}p.x=nx;p.y=ny;if(Math.abs(ex-ey)>.02)p.dir=(ex-ey)>=0?1:-1;p.moving=true;});}                // will not set a paw on anything that is already going
+    if(!N2||N2.i>=9||N2.st!==0){p.path=[];p.st="cower";p.t=td+R(.6,1.4);return;}
+    if(blockedAt(nx,ny,p)&&!blockedAt(p.x,p.y,p)){var sx9=!blockedAt(nx,p.y,p),sy9=!blockedAt(p.x,ny,p);if(sx9)ny=p.y;else if(sy9)nx=p.x;else{p.path=[];p.st="cower";p.t=td+R(.4,.9);return;}}   /* never through the desk, a fallen prop, anything solid: slide along it, or stop and think again */p.x=nx;p.y=ny;if(Math.abs(ex-ey)>.02)p.dir=(ex-ey)>=0?1:-1;p.moving=true;});}                // will not set a paw on anything that is already going
 var SCK=null,podUp=[false,false];
 function webCrack(u0,v0,asp,big){var L=[],n=(big?10:4)+((RND()*(big?8:3))|0),i,k,rad=[];
   for(i=0;i<n;i++){var an=i/n*TAU+R(-.25,.25),len=Math.pow(RND(),.6)*(big?1.4:.9)+.1,ln=[[u0,v0]],u=u0,v=v0,tr=0;
@@ -42,10 +43,11 @@ function mkScrCrack(){var m=RND();SCK=m<.3?null:{mode:m<.5?"early":"land",t:m<.5
   WCK=[null,null];[0,1].forEach(function(j){if(RND()<.45)WCK[j]={t:-1,L:webCrack(R(.2,.8),R(.2,.8),.8,false)};});}
 var WCK=[null,null];
 var ZM=1,ZC=[0,0];
+var PTL=["hit refresh!","the refresh button! down there!","press refresh!","refresh. please!","that button! hit it!"];   /* what he says as he points at the refresh button */
 var PL=null,LSI=6,sayEl=null,SAY=["i'm too young to die!","why aren't you helping me?!","hit refresh. please.","help!","i can't hold on!","don't just watch!","somebody do something!","is anyone there?","please. the button!","not like this!","i don't want to fall!","hello?!","my hands are slipping!","press it. press it!","help me!","please hurry!"];
 function say(h){if(!sayEl){sayEl=document.createElement("div");sayEl.className="say";document.body.appendChild(sayEl);SAY.sort(function(){return RND()-.5;});var hi9=SAY.indexOf("help!");if(hi9>0){SAY.splice(hi9,1);SAY.unshift("help!");}}var dgL=null;if(!h.sayX&&!h.dogSaid&&h.sayN>=1&&PETS.some(function(q){return q.st==="held";})){h.dogSaid=1;dgL=h.dogLine;}sayEl.textContent=h.sayX||dgL||SAY[h.sayN++%SAY.length];h.sayX=null;sayEl.classList.add("on");h.sayT=T;h.sayD=clamp(1.5+sayEl.textContent.length*.075,2.2,6);   /* long enough to read comfortably: about 0.075 s a character, never under 2.2 s */if(/refresh|button|press/.test(sayEl.textContent)){var rb7=document.getElementById("re");if(rb7&&!rb7.classList.contains("flc")){rb7.classList.remove("fl2");void rb7.offsetWidth;rb7.classList.add("fl2");}}}
 function sayPos(h){if(!sayEl)return;var scr=h.scrT&&h.sp&&(h.mode==="fall"||h.mode==="hang");   /* the scream after the rope goes: it falls with him and shakes */
-  if(!scr&&(!h.sayT||T-h.sayT>(h.sayD||4.6)||h.mode!=="hang"||ROPE.snap)){sayEl.classList.remove("on");return;}var cb=cv.getBoundingClientRect(),w=sayEl.offsetWidth,x=ZC[0]+(h.sp[0]-ZC[0])*ZM+30,y=ZC[1]+(h.sp[1]-ZC[1])*ZM+s*.5;if(h.sayL===undefined)h.sayL=ROPE.ax>W*.5;if(h.sayL)x=ZC[0]+(h.sp[0]-ZC[0])*ZM-30-w;   /* rope on the right half: bubbles always on his left, and the other way round; never flipping */if(W<700){x=clamp(ZC[0]+(h.sp[0]-ZC[0])*ZM-w/2,10,W-w-10);y=ZC[1]+(h.sp[1]-ZC[1])*ZM+s*1.9*ZM;}else x=clamp(x,10,W-w-10);   /* a narrow screen: under him, centred, always inside the screen */var jx=0,jy=0,rot=0;if(scr){if(performance.now()-h.scrR>700){sayEl.style.transition="opacity .45s";sayEl.classList.remove("on");return;}if(!h.scrP)h.scrP=[cb.left+x,cb.top+y];sayEl.style.transform="translate("+h.scrP[0].toFixed(1)+"px,"+h.scrP[1].toFixed(1)+"px)";return;}   /* the swear: stays where it appeared, does not move, 0.7 s of real time, then fades */
+  if(!scr&&(!h.sayT||T-h.sayT>(h.sayD||4.6)||h.mode!=="hang"||ROPE.snap)){sayEl.classList.remove("on");return;}var cb=cv.getBoundingClientRect(),w=sayEl.offsetWidth,x=ZC[0]+(h.sp[0]-ZC[0])*ZM+30,y=ZC[1]+(h.sp[1]-ZC[1])*ZM+s*.5;if(h.sayL===undefined)h.sayL=ROPE.ax>W*.5;if(h.sayL)x=ZC[0]+(h.sp[0]-ZC[0])*ZM-30-w;   /* rope on the right half: bubbles always on his left, and the other way round; never flipping */if(W<700){x=clamp(ZC[0]+(h.sp[0]-ZC[0])*ZM-w/2,10,W-w-10);y=ZC[1]+(h.sp[1]-ZC[1])*ZM+s*1.9*ZM;}else x=clamp(x,10,W-w-10);   /* a narrow screen: under him, centred, always inside the screen */var jx=0,jy=0,rot=0;if(scr){if(performance.now()-h.scrR>1400){sayEl.style.transition="opacity .45s";sayEl.classList.remove("on");return;}if(!h.scrP)h.scrP=[cb.left+x,cb.top+y];sayEl.style.transform="translate("+h.scrP[0].toFixed(1)+"px,"+h.scrP[1].toFixed(1)+"px)";return;}   /* the swear: stays where it appeared, does not move, 0.7 s of real time, then fades */
   sayEl.style.transform="translate("+(cb.left+x+jx).toFixed(1)+"px,"+(cb.top+y+jy).toFixed(1)+"px)"+(rot?" rotate("+rot.toFixed(1)+"deg)":"");}
 function pathLen(x,y,p){var L=0,i;for(i=0;i<p.length;i++){L+=Math.hypot(p[i][0]-x,p[i][1]-y);x=p[i][0];y=p[i][1];}return L;}
 function planRoute(){var WP=[[16.7,16.3],[11.5,15.9],[12.4,16.6],[14.2,15.4],[9.6,16.9],[17.3,14.6],[15.8,16.9]],tr,i;
@@ -139,7 +141,7 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
       if(h.act==="rest"){if(T>h.an){
           if(!dg&&tH>3.2&&(RND()<.45||(tH>11&&!h.pn))){h.act=tH>11&&!h.pn?"point":RND()<.55?"point":"wave";h.gn++;h.an=T+R(1.7,2.8);
             var rbe=document.getElementById("re"),cb=cv.getBoundingClientRect();if(rbe){var rb=rbe.getBoundingClientRect();h.pt=[rb.left+rb.width/2-cb.left,rb.top+rb.height/2-cb.top];
-              if(h.act==="point"){h.pn++;rbe.classList.remove("fl2");void rbe.offsetWidth;rbe.classList.add("fl2");}}}                         // each time he points at it, it lights up twice
+              if(h.act==="point"){h.pn++;rbe.classList.remove("fl2");void rbe.offsetWidth;rbe.classList.add("fl2");h.sayX=PTL[(h.pn-1+((RND()*PTL.length)|0))%PTL.length];say(h);}   /* whenever he points at it he says so */}}                         // each time he points at it, it lights up twice
           else if(!dg&&tH>4&&T>(h.swN||0)&&RND()<.3){h.act="swing";h.crk=Math.min(h.crk,T+.8);h.an=T+R(4.5,6.5);h.swN=T+R(9,14);h.sd=RND()<.5?1:-1;}   // tries to get the rope swinging, to reach something
           else{h.act="climb";say(h);h.goal=Math.max(r.n-12*r.lk,h.rk-(dg?R(.8,2.2):R(3,7.5))*r.lk);h.slipAt=RND()<(dg?.9:.82)?h.rk-(dg?R(.5,1.8):R(1.5,6.5))*r.lk:-9;h.cp=0;}}}
       else if(h.act==="climb"){if(T-h.sayT>(h.sayD||2.8)+.6)say(h);   /* he keeps calling out while he climbs: a new line once the last has been on screen long enough to read */
@@ -171,10 +173,10 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
     else if(p.st==="held"){p.scr=[h.sp[0]+(h.mode==="hang"?.26:.3)*s,h.sp[1]+(h.mode==="hang"?1.42:-1.05)*s+Math.sin(T*5)*.015*s];if(h.mode==="gone")p.st="gone";}});
   if(r.snap&&!h.snapR)h.snapR=performance.now();if(r.snap&&!h.scrT&&performance.now()-h.snapR>400&&sayEl){h.scrT=T;h.scrR=performance.now();h.scrP=null;sayEl.style.transition="";sayEl.textContent="fuck";sayEl.classList.add("on");}   /* 0.4 s (real time: the snap is in slow motion) after the rope goes: a quick "fuck" (UI only; real-time clock, not the simulation) */
   sayPos(h);if(r.snap&&!h.fsnd&&T-r.snap>1.1){h.fsnd=1;fallSound();}
-  /* ten seconds after he falls, someone out of sight above hauls up what is left of the rope: 3 to 5 separate pulls, each a quick heave on the top
+  /* ten seconds after he falls, someone out of sight above hauls up what is left of the rope: 1 to 5 separate pulls (the shorter the end left hanging, the fewer), each a quick heave on the top
      end with a pause after it, the rope jerking and swinging below; the last one takes it out of the picture. Silent (Eric asked for no sound on it) */
-  if(r.snap&&!r.hz&&T-r.snap>10.3){var hn=3+((RND()*3)|0),fr=[],ft=0,k8;for(k8=0;k8<hn;k8++){fr.push(R(.7,1.3));ft+=fr[k8];}
-    var hy=r.p[Math.max(0,r.cut)][1],ft2=ft-fr[hn-1],up1=Math.max(20,hy-28);   /* the first pulls bring its end up to just under the top of the picture, the last takes it out of sight */
+  if(r.snap&&!r.hz&&T-r.snap>10.3){var hy=r.p[Math.max(0,r.cut)][1],hn=hy<H*.12?1:hy<H*.25?2:hy<H*.42?3:3+((RND()*3)|0),fr=[],ft=0,k8;for(k8=0;k8<hn;k8++){fr.push(R(.7,1.3));ft+=fr[k8];}   /* fewer pulls for a short end: only one if hardly any of it hangs into the picture */
+    var ft2=ft-fr[hn-1],up1=hn>1?Math.max(20,hy-28):0;   /* the first pulls bring its end up to just under the top of the picture, the last takes it out of sight */
     r.hz={n:hn,k:0,am:fr.map(function(q,i){return i<hn-1?up1*q/ft2:Math.max(70,hy-up1+60);}),t:T,y0:r.ay,from:r.ay,to:r.ay,du:0,lastS:0};}
   if(r.hz&&r.hz.k<=r.hz.n){var Z=r.hz;if(T>=Z.t){if(Z.k<Z.n){Z.from=r.ay;Z.to=Z.from-Z.am[Z.k];Z.t0=T;Z.du=R(.42,.62);Z.t=T+Z.du+R(.55,1.2);}Z.k++;}
     if(Z.t0!==undefined){var hu=clamp((T-Z.t0)/Z.du,0,1);r.ay=Z.from+(Z.to-Z.from)*hu*hu*(3-2*hu);}}

@@ -130,7 +130,7 @@ function floorPieces(t){
     fl(.13);if(!lite)for(i=0;i<dots.length;i++)if(dots[i][2]===pc.i){a=P(dots[i][0],dots[i][1],0);g.fillRect(a[0]-.6,a[1]-.6,1.2,1.2);}
     // cracks open along the inside edges shortly before the slab lets go; the true edge of the floor is always drawn
     var cr=pc.dmg||0;
-    var cpg=clamp((pc.dmg||0)*1.05,0,1);   /* the cracks across it grow with the damage to the edges holding it (structure.js) */
+    var cpg=clamp(pc.cg||0,0,1);   /* the cracks across it grow with the damage to the edges holding it (structure.js) */
     for(k=0;k<pc.h.length;k++){var hl=pc.h[k],gp=hl.abs?clamp((td-hl.abs)/hl.dur,0,1):clamp((cpg-hl.d)/hl.g,0,1);if(gp<=0)continue;
       var Lh=gp*(hl.length-1),hn=Math.floor(Lh),fr=Lh-hn,ca9=hl.al*(hl.abs?.8:.4+.45*cpg),sp9=Math.max(1,Math.round(hl.length*.4)),pt9=[];
       for(i=0;i<=hn;i++)pt9.push(P(hl[i][0],hl[i][1],0));if(fr>0&&hn<hl.length-1)pt9.push(P(hl[hn][0]+(hl[hn+1][0]-hl[hn][0])*fr,hl[hn][1]+(hl[hn+1][1]-hl[hn][1])*fr,0));

@@ -31,9 +31,13 @@ var curT=null,curGone=false;
 cv.addEventListener("pointerleave",function(){overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
 // the screen, the desk and the phone are clickable themselves, not only their labels
 // sideways swipe on phones
-cv.addEventListener("pointerdown",function(e){if(!panMode)return;panDrag=true;panMoved=0;panX=e.clientX;panV=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-cv.addEventListener("pointermove",function(e){if(!panDrag)return;var dx=e.clientX-panX;panX=e.clientX;panUserT=performance.now();panMoved+=Math.abs(dx);pan=clamp(pan+dx,-maxPan,maxPan);panV=panV*.6+dx*60*.4;if(reduce)draw(12);});
-["pointerup","pointercancel","lostpointercapture"].forEach(function(n){cv.addEventListener(n,function(){panDrag=false;});});
+/* a swipe can start anywhere on the room, on the Work, About and Instagram buttons too (on a phone they cover a good part of it); a swipe that
+   started on a button does not then press it. Not while a panel is open: the panel scrolls itself. */
+var panId=null;
+document.addEventListener("pointerdown",function(e){if(!panMode||e.button>0||scrim.classList.contains("on"))return;var t=e.target;if(!(t===cv||(t.closest&&t.closest(".pin"))))return;panDrag=true;panMoved=0;panX=e.clientX;panV=0;panId=e.pointerId;},true);
+document.addEventListener("pointermove",function(e){if(!panDrag||e.pointerId!==panId)return;var dx=e.clientX-panX;panX=e.clientX;panUserT=performance.now();panMoved+=Math.abs(dx);pan=clamp(pan+dx,-maxPan,maxPan);panV=panV*.6+dx*60*.4;if(reduce)draw(12);},true);
+["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(e){if(e.pointerId===panId)panDrag=false;},true);});
+document.addEventListener("click",function(e){if(panMoved>8&&e.target.closest&&e.target.closest(".pin")){e.preventDefault();e.stopPropagation();panMoved=0;}},true);
 cv.addEventListener("click",function(e){if(DS!==null)return;if(panMoved>8){panMoved=0;return;}if(popAt(e.clientX,e.clientY))return;if(overModel(e))return;var k=overWhat(e);if(k)pinEls[k].click();else secretClick(e.clientX,e.clientY);});
 cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved<=8&&overModel(e)){respin();spinSound();userSpin();}});
 

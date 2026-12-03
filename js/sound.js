@@ -11,6 +11,7 @@ function loopSnd(name,L){if(!snd[name])return;var gn=AC.createGain();gn.gain.val
 function startSound(){
   var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx||AC)return;
   try{AC=new Ctx();}catch(_){AC=null;return;}
+  try{if(AC.state!=="running")AC.resume();}catch(_){}   /* some browsers make it suspended even inside the enter click: wake it right there, in the click */
   master=AC.createGain();master.gain.value=sndOn?1:0;master.connect(AC.destination);
   // after a refresh the browser may hold the sound until the first touch or key
   /* the browser may hold the sound (after a refresh, which goes straight in with no click; on iPhone after a call or another app): every touch,

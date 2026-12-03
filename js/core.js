@@ -10,7 +10,7 @@ var LINE="255,255,255",RED="255,62,136",INK="rgba(5,5,6,.9)",TAU=6.2832;
 var hot=null,hotPin=null,hotCv=null,hit={},dprCap=2,lite=false,fN=0,fT=0,fW=0,panMode=false,pan=0,maxPan=0,panV=0,panDrag=false,panMoved=0,panX=0,T=0,reveal=1,flashOn=false,hopOn=false;
 
 var floor=[[0,0],[27,0],[27,8],[30.5,8],[30.5,12],[27,12],[27,19],[4,19],[4,16],[0,16]];
-var tall=[[.3,11,2.95],[1.2,21.5,-3.6],[2.4,21.5,-2.6],[9.5,.2,5.2],[17.5,.2,5.2],[.5,.5,4],[5.5,.5,4],[.5,5.5,4],[27.9,8.3,3.5],[29.6,8.3,3.5],[13.5,.5,6.3],[13.5,15.1,3.1],[28.75,8.5,4.7],[21.7,-2.5,-.7]];
+var tall=[[.3,9.9,2.95],[1.2,21.5,-3.6],[2.4,21.5,-2.6],[9.5,.2,5.2],[17.5,.2,5.2],[.5,.5,4],[5.5,.5,4],[.5,5.5,4],[27.9,8.3,3.5],[29.6,8.3,3.5],[13.5,.5,6.3],[13.5,15.1,3.1],[28.75,8.5,4.7],[21.7,-2.5,-.7]];
 
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 // a session lasts 10 minutes from first open: same accent and same weather on refresh, new ones after that

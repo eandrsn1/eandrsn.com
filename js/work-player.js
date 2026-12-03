@@ -39,3 +39,10 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
 /* the box that draws itself round a work title on hover: one rounded rectangle, traced from its top-left corner (styled in style.css) */
 [].forEach.call(document.querySelectorAll("ol.work .t"),function(t){var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg"),r=document.createElementNS(ns,"rect");
   sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");r.setAttribute("width","100%");r.setAttribute("height","100%");r.setAttribute("rx","8");r.setAttribute("pathLength","1");sv.appendChild(r);t.appendChild(sv);});
+
+/* an item with several films (Natural Cycles, the personal projects) opens out on hover; near the bottom of the list its buttons would open
+   out of sight. While it grows, the list scrolls up with it, so every button stays in view; it never scrolls the other way. */
+Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li){if(!li.querySelector(".opts"))return;
+  function follow(){var box=li.closest(".body"),t0=performance.now();if(!box)return;
+    (function f(){var lb=li.getBoundingClientRect().bottom,bb=box.getBoundingClientRect().bottom-30;if(lb>bb)box.scrollTop+=Math.min(lb-bb,Math.max(2,(lb-bb)*.35));if(performance.now()-t0<900)requestAnimationFrame(f);})();}
+  li.addEventListener("mouseenter",follow);li.addEventListener("focusin",follow);});

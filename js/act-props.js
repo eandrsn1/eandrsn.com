@@ -51,7 +51,7 @@ function actProps(t){
 /* the speaker: a big floor-standing monitor by the left edge, facing into the room. Woofer (surround, cone, dust cap), tweeter in its
    waveguide, a bass port, a grille line round the front and a small light that is on while the music plays. Clicking it switches the music off
    or on (secrets.js); while it plays, little notes float up out of it. */
-var SPK={x:.3,y:11,sc:3,w:.52,d:.6,z:0,h:.98};   /* well inside one piece of floor: across the border of two (as it first was) it was dragged round, and left perched on one piece over the other's hole */   /* sc: its size (Eric: about three times the first one); the rest are in its own units */
+var SPK={x:.3,y:9.9,sc:3,w:.52,d:.6,z:0,h:.98};   /* well inside one piece of floor: across the border of two (as it first was) it was dragged round, and left perched on one piece over the other's hole */   /* sc: its size (Eric: about three times the first one); the rest are in its own units */
 var SPKN={list:[],next:0,n:0};   /* the speaker's notes in the air (drawing only; nothing in the simulation reads them) */
 function noteGlyph(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);st(1,true,1.2);fl(1,true);g.beginPath();g.ellipse(-.3*r,.55*r,.42*r,.3*r,-.45,0,TAU);g.fill();
   g.beginPath();g.moveTo(.08*r,.48*r);g.lineTo(.08*r,-.9*r);g.quadraticCurveTo(.5*r,-.7*r,.62*r,-.25*r);g.stroke();g.restore();}
@@ -73,7 +73,7 @@ function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn
   var c1=F(0,0),c2=F(k.d,k.h),c3=Q(0,0,k.z+k.h);spkHit=[(c1[0]+c2[0]+c3[0])/3,(c1[1]+c2[1])/2,Math.max(16,Math.abs(c2[0]-c3[0])*.7+8),Math.max(22,Math.abs(c1[1]-c3[1])*.6+8)];
   /* notes drifting up out of it: a new one about every 0.85 s while the music plays. Switching the music off only stops new ones;
      those already in the air finish rising and fade out */
-  if(!reduce){if(on&&t>=SPKN.next){SPKN.list.push({t0:t,n:SPKN.n++});SPKN.next=t+.85;}if(!on)SPKN.next=Math.max(SPKN.next,t);
+  if(!reduce){if(on&&t>=SPKN.next){SPKN.list.push({t0:t,n:SPKN.n++});SPKN.next=t+(partyK()?.28:.85);}if(!on)SPKN.next=Math.max(SPKN.next,t);
     for(i=SPKN.list.length-1;i>=0;i--){var q=SPKN.list[i],u=(t-q.t0)/4.2;if(u>=1||u<0){SPKN.list.splice(i,1);continue;}var ph=rnd(q.n*3.3)*TAU,np=Q(k.w+.05+u*.35,.3+Math.sin(u*6+ph)*.15,k.z+k.h+.04+u*.75);
       g.globalAlpha=Math.sin(u*Math.PI)*.9;noteGlyph(np[0],np[1],(.1+u*.07)*s,Math.sin(u*5+ph)*.3);}}
   g.globalAlpha=1;unclip();pf=-1;pfo=null;}

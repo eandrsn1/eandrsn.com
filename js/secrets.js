@@ -13,13 +13,14 @@ function drawFreeB(){var dt=clamp(T-fbPrev,0,.05),i,b;fbPrev=T;for(i=freeB.lengt
 var ericT=-99,sbOff=false,sbHit=null,lampOff=false,lampScr=null,phOff=0,tlNow=0,cDir=1,cHead=null,cPrevT=0,mooseHit=null,wxOv=null,wxBack=-99,spinRun=0,spinLast=0;
 /* and five more: click the phone for a burst of hearts; click the same person three times and they head for the nearest way out;
    space bar pauses the floor timeline; type "moose" and one comes up the escalator; leave the page alone for two minutes and he has a stretch */
+var HB=[],HBN=0;   /* heart bursts: every click on the phone adds one; the hearts already in the air carry on */
 var spkHit=null,musicOff=false,heartT=-99,phoneHit=null,pplHit=[],tlPause=false,tlClock=0,tlPrev=0,stretchT=-99,lastInput=performance.now();
 function poke(a){if(a.parent)a=a.parent;if(a.state!=="act"&&a.state!=="walk")return;if(a.goal&&a.goal.kind==="leave")return;a.poke=(a.poke||0)+1;if(a.poke<3)return;a.poke=0;
   var ex=[doors[0],doors[1],[21.1,1.25]],b=0,i;for(i=1;i<3;i++)if(Math.hypot(ex[i][0]-a.x,ex[i][1]-a.y)<Math.hypot(ex[b][0]-a.x,ex[b][1]-a.y))b=i;leave(a,b);}
 function callMoose(){var i,a,c=null;for(i=0;i<adults.length;i++){a=adults[i];if(a.special==="moose")return;if(!a.kids.length&&!a.keepType&&(!c||(a.state==="gone"&&c.state!=="gone")))c=a;}
   if(!c)return;if(c.state==="gone"){c.special="moose";c.viaEsc=true;c.tAct=1.2;}else{c.mooseNext=true;c.tAct=0;if(c.state==="act"||c.state==="walk")leave(c);}}
 function secretClick(x,y){
-  if(phoneHit&&Math.abs(x-phoneHit[0])<phoneHit[2]&&Math.abs(y-phoneHit[1])<phoneHit[3]){heartT=T;return true;}
+  if(phoneHit&&Math.abs(x-phoneHit[0])<phoneHit[2]&&Math.abs(y-phoneHit[1])<phoneHit[3]){heartT=T;HB.push({t:T,sd:HBN++*17.3});if(HB.length>14)HB.shift();return true;}
   if(spkHit&&DS===null&&Math.abs(x-spkHit[0])<spkHit[2]&&Math.abs(y-spkHit[1])<spkHit[3]){musicOff=!musicOff;if(sgGain&&AC)sgGain.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,.25);dingAt=-1;ding("sw2");return true;}   /* the speaker: the music off, or back on */
   for(var pi2=pplHit.length-1;pi2>=0;pi2--){var ph2=pplHit[pi2];if(Math.abs(x-ph2[0])<.32*ph2[3]&&y<ph2[1]+.1*ph2[3]&&y>ph2[1]-1.75*ph2[3]){poke(ph2[2]);return true;}}
   if(cLight&&Math.hypot(x-cLight[0],y-cLight[1])<16){cDir=-cDir;return true;}
@@ -41,3 +42,16 @@ function cutUI(now){if(cutA<0||!cutEl)return;var e=now-cutA;if(DS!==null)e=1e9;
   if(e>=CUTH&&!cutAct){cutAct=true;cutSay("action!");}
   if(e>CUTH+1500){cutEl.classList.remove("on");cutA=-1;return;}
   if(!ericHead)return;var cb=cv.getBoundingClientRect(),w=cutEl.offsetWidth;cutEl.style.transform="translate("+(cb.left+Math.max(8,ericHead[0]-w-22)).toFixed(1)+"px,"+(cb.top+ericHead[1]-cutEl.offsetHeight*.5).toFixed(1)+"px)";}
+
+/* type "disco": a dance party. For about ten seconds coloured spots sweep the floor, everyone in the room bounces (not Eric: he stays at his desk)
+   on the beat, and the speaker throws out notes three times as fast. Not during destroy, not with reduced motion. Drawing only: nobody's
+   path or plan changes. Added 3 Dec 2026, the second secret for Eric to find. */
+var partyT=-99,PARTY=10,PCOL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
+function partyGo(){if(DS!==null||reduce||!document.body.classList.contains("in"))return;partyT=T;}
+function partyK(){var e=T-partyT;return DS!==null||e<0||e>PARTY?0:Math.min(1,e/.6,(PARTY-e)/1.2);}
+function partyHop(o){var k=partyK();if(!k||o.eric)return 0;var ph=(o.seed||0)*.37+(o.x||0)*.11,b=Math.abs(Math.sin((T-partyT)*Math.PI*2.1+ph));return k*b*b*(o.kid?.16:.2);}
+function partyFloor(t,top){var k=partyK();if(!k)return;var e=T-partyT,i;g.save();path(top,true);g.clip();g.globalCompositeOperation="lighter";
+  for(i=0;i<9;i++){var a=e*(.5+.07*i)+i*2.1,x=15.25+Math.cos(a)*(6+i%3*3)+Math.sin(e*.9+i)*2,y=9.5+Math.sin(a*1.3+i)*(4+i%2*2.5),c=P(x,y,0),r=s*(2.3+.5*Math.sin(e*2.1*Math.PI+i)),gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r);
+    var col=PCOL[i%7],al=.62*k*(.6+.4*Math.abs(Math.sin(e*Math.PI*2.1+i)));gr.addColorStop(0,"rgba("+col+","+al+")");gr.addColorStop(1,"rgba("+col+",0)");g.fillStyle=gr;
+    g.setTransform(dpr,0,0,dpr*.58,0,c[1]*dpr*.42);g.beginPath();g.arc(c[0],c[1],r,0,TAU);g.fill();g.setTransform(dpr,0,0,dpr,0,0);}
+  g.restore();}

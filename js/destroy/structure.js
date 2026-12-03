@@ -88,7 +88,8 @@ function strStep(td,dq){if(!STR)return;var S=STR.S,i,k,jj,s0,dyn=QDYN(td);if(td>
   /* how the cracks show: each edge opens from its starting end as its damage grows */
   for(k=0;k<STR.J.length;k++){jj=STR.J[k];var pr=clamp((jj.D-.18)/.78,0,1);jj.segs.forEach(function(q){var p2=PCS[q.i];if(p2.rv&&p2.rv[q.k]>1e8&&pr>=q.f)p2.rv[q.k]=td;});}
   /* how far gone each slab looks: the share of what held it that has cracked or gone, scaled so that it reads 1 at the moment it lets go */
-  for(i=0;i<9;i++){s0=S[i];var ok=s0.rimLen>0&&s0.rimD<1?s0.rimLen*(1-s0.rimD):0;s0.sup.forEach(function(j2){if(!j2.failed)ok+=j2.len*(1-j2.D);});PCS[i].dmg=PCS[i].st?1:clamp((1-ok/Math.max(.05,s0.len0))/.5,0,1);}}
+  for(i=0;i<9;i++){s0=S[i];var ok=s0.rimLen>0&&s0.rimD<1?s0.rimLen*(1-s0.rimD):0;s0.sup.forEach(function(j2){if(!j2.failed)ok+=j2.len*(1-j2.D);});PCS[i].dmg=PCS[i].st?1:clamp((1-ok/Math.max(.05,s0.len0))/.5,0,1);}
+  for(i=0;i<9;i++){var pq=PCS[i],cg0=pq.cg||0;pq.cg=cg0+clamp((pq.dmg||0)*1.05-cg0,0,(pq.st?1.2:.42)*dq);}}   /* cg: how far the cracks across the slab have spread. It follows the damage but never faster than about 2.4 s from nothing to all of them, so they creep across the floor instead of appearing at once (faster once the slab is actually going) */
 function holdUntil(i,td){var gT=STR.gT;if(i===LSI)return gT;var t=td+.2;if(PL.leave&&PL.leave[i]!==undefined)t=Math.max(t,gT-3.08+PL.leave[i]+.35);if(PL.wl&&PL.wl[i]!==undefined)t=Math.max(t,gT+PL.wl[i]+.85);return t;}
 /* run this slab's edges forward in coarse steps with the load as it is now and the quake growing as it will, until less than half holds */
 function forecast(i,td){var s0=STR.S[i],sup=[],k,need=s0.len0*.5,dyn0=QDYN(td);
