@@ -42,13 +42,24 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
   bar.addEventListener("input",function(){dragging=true;if(v.duration)v.currentTime=bar.value/1000*v.duration;});bar.addEventListener("change",function(){dragging=false;});
   pp.addEventListener("click",function(){if(v.paused)v.play();else v.pause();});pl.addEventListener("mouseenter",function(){hov=true;show();});pl.addEventListener("mouseleave",function(){hov=false;show();});
   document.getElementById("plX").addEventListener("click",close);sc.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pl.classList.contains("on")){e.stopImmediatePropagation();close();}else if(e.key===" "&&pl.classList.contains("on")&&has){e.preventDefault();e.stopImmediatePropagation();if(v.paused)v.play();else v.pause();}},true);})();
-/* the box that draws itself round a work title on hover: one rounded rectangle, traced from its top-left corner (styled in style.css) */
-[].forEach.call(document.querySelectorAll("ol.work .t"),function(t){var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg"),r=document.createElementNS(ns,"rect");
-  sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");r.setAttribute("width","100%");r.setAttribute("height","100%");r.setAttribute("rx","8");sv.appendChild(r);t.appendChild(sv);
-  /* the line is one dash exactly as long as the outline, with a longer gap, measured in real pixels (not pathLength, which Safari ignores on a rect: there the
-     "hidden" line showed as a grey dotted outline before the white one drew in). Measured again whenever the box changes size (the film buttons opening) */
-  var fit=function(){var w=sv.clientWidth||sv.getBoundingClientRect().width,h=sv.clientHeight||sv.getBoundingClientRect().height,rr=Math.min(8,w/2,h/2),L=Math.max(1,2*(w+h)-8*rr+2*Math.PI*rr)+2;sv.style.setProperty("--L",L.toFixed(1)+"px");r.style.strokeDasharray=L.toFixed(1)+"px "+(L*2).toFixed(1)+"px";};
-  fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(t);});
+/* the box that draws itself round a work title on hover: one rounded rectangle, traced from its top-left corner (styled in style.css). The line is
+   built point by point up to how far it has drawn, so nothing exists ahead of it. (A dashed stroke was used before: Safari showed the not-yet-drawn
+   part as a grey outline, with pathLength and with lengths in px alike.) Draws in 0.8 s on hover or focus, takes itself back in 0.15 s on leaving. */
+[].forEach.call(document.querySelectorAll("ol.work li"),function(li){var t=li.querySelector(".t");if(!t)return;var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg"),pa=document.createElementNS(ns,"path");
+  sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");sv.appendChild(pa);t.appendChild(sv);
+  var pts=[],cum=[],L=1,k=0,k0=0,goal=0,t0=0,raf=0,hov=false,foc=false;
+  function build(){var w=sv.clientWidth||sv.getBoundingClientRect().width,h=sv.clientHeight||sv.getBoundingClientRect().height,r=Math.min(8,w/2,h/2),n=10,q,a;pts=[];
+    function arc(cx,cy,a0){for(q=0;q<=n;q++){a=a0+q/n*Math.PI/2;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}}
+    pts.push([r,0]);arc(w-r,r,-Math.PI/2);arc(w-r,h-r,0);arc(r,h-r,Math.PI/2);arc(r,r,Math.PI);
+    cum=[0];for(q=1;q<pts.length;q++)cum.push(cum[q-1]+Math.hypot(pts[q][0]-pts[q-1][0],pts[q][1]-pts[q-1][1]));L=cum[cum.length-1]||1;paint();}
+  function paint(){if(k<=0){pa.setAttribute("d","");sv.style.opacity="0";return;}sv.style.opacity="1";var d=k*L,o="M"+pts[0][0].toFixed(1)+" "+pts[0][1].toFixed(1),q;
+    for(q=1;q<pts.length;q++){if(cum[q]<=d){o+="L"+pts[q][0].toFixed(1)+" "+pts[q][1].toFixed(1);continue;}var f=(d-cum[q-1])/((cum[q]-cum[q-1])||1);o+="L"+(pts[q-1][0]+(pts[q][0]-pts[q-1][0])*f).toFixed(1)+" "+(pts[q-1][1]+(pts[q][1]-pts[q-1][1])*f).toFixed(1);break;}
+    pa.setAttribute("d",o);}
+  function tick(now){var dur=goal?.8:.15,u=Math.min(1,(now-t0)/1000/dur),e=goal?1-Math.pow(1-u,3):u;k=k0+(goal-k0)*e;paint();raf=u<1?requestAnimationFrame(tick):0;}
+  function set(){var g=hov||foc?1:0;if(g===goal)return;goal=g;k0=k;t0=performance.now();if(g){k0=0;k=0;}if(!raf)raf=requestAnimationFrame(tick);}
+  if(window.matchMedia&&matchMedia("(hover:hover)").matches){li.addEventListener("mouseenter",function(){hov=true;set();});li.addEventListener("mouseleave",function(){hov=false;set();});}
+  li.addEventListener("focus",function(){foc=li.matches(":focus-visible");set();});li.addEventListener("blur",function(){foc=false;set();});
+  build();if(window.ResizeObserver)new ResizeObserver(build).observe(t);});
 
 /* an item with several films (Natural Cycles, the personal projects) opens out on hover; near the bottom of the list its buttons would open
    out of sight. While it grows, the list scrolls up with it, so every button stays in view; it never scrolls the other way. */

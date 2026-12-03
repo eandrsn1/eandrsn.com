@@ -100,10 +100,8 @@ ol.work li:focus-visible .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55
 /* on hover a white rounded box draws itself round the title and its subtitles, starting at once, with a soft glow (the svg is added by work-player.js).
    Leaving, it fades out quickly while the line winds back. */
 ol.work .t{position:relative;justify-self:start}
-ol.work .t .box{position:absolute;left:-11px;top:-8px;width:calc(100% + 22px);height:calc(100% + 16px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 12px rgba(255,255,255,.3));transition:opacity .15s}
-ol.work .t .box rect{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:var(--L,4000px) 9000px;stroke-dashoffset:var(--L,4000px);transition:stroke-dashoffset .15s}
-ol.work li:focus-visible .t .box{opacity:1;transition:none} @media (hover:hover){ol.work li:hover .t .box{opacity:1;transition:none}}
-ol.work li:focus-visible .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)} @media (hover:hover){ol.work li:hover .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)}}
+ol.work .t .box{position:absolute;left:-11px;top:-8px;width:calc(100% + 22px);height:calc(100% + 16px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 12px rgba(255,255,255,.3))}
+ol.work .t .box path{fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}   /* drawn by work-player.js */
 ol.work .t small.cr{color:var(--tally);margin-top:2px}
 ol.work a.ext{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
 ol.work a.ext:hover,ol.work a.ext:focus-visible{color:#fff;text-decoration-color:currentColor;outline:none;transition:none}   /* a client's or an artist's own site, opening in a new tab */
