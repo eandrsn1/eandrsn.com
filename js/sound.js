@@ -13,7 +13,10 @@ function startSound(){
   try{AC=new Ctx();}catch(_){AC=null;return;}
   master=AC.createGain();master.gain.value=sndOn?1:0;master.connect(AC.destination);
   // after a refresh the browser may hold the sound until the first touch or key
-  if(AC.state!=="running"){var wake=function(){if(AC.state!=="running")AC.resume();};document.addEventListener("pointerdown",wake);document.addEventListener("keydown",wake);}
+  /* the browser may hold the sound (after a refresh, which goes straight in with no click; on iPhone after a call or another app): every touch,
+     click or key wakes it. On phones only the END of a touch counts as a click, so pointerup, touchend and click are listened to as well. */
+  var wake=function(){if(AC&&AC.state!=="running"&&!document.hidden)AC.resume();};["pointerdown","pointerup","touchend","click","keydown"].forEach(function(n){document.addEventListener(n,wake,true);});
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(_){}   /* iPhone: play even with the silent switch on, like a video does */
   /* interface sounds share one channel: a little quieter than the rest, with a short soft echo. Weather and music bypass it. */
   uiBus=AC.createGain();uiBus.gain.value=.6;uiBus.connect(master);
   var dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.17;fb.gain.value=.28;wet.gain.value=.32;lp.type="lowpass";lp.frequency.value=3200;

@@ -28,7 +28,7 @@ RED=IRI?iriAt(0):sess.c;document.documentElement.style.setProperty("--acc",RED);
 // other things rolled once per session, independently of the colour:
 // the act being filmed (1 of 7), the thing on the desk (1 of 7), a moose (1 session in 100), and, 1 session in 1000, a whale in the sky. Balloons are separate: about 1 in 20 of the people who come up the escalator carries one.
 function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
-var roll={act:Math.floor(rnd(sess.seed*.013+11)*8),desk:Math.floor(rnd(sess.seed*.017+23)*7),
+var roll={act:(function(u){return u<.05?6:[0,1,2,3,4,5,7][Math.min(6,Math.floor((u-.05)/.95*7))];})(rnd(sess.seed*.013+11)),   /* the dog and handler (6) is rare: 1 session in 20; the other seven acts share the rest evenly */desk:Math.floor(rnd(sess.seed*.017+23)*7),
   visitor:rnd(sess.seed*.011+37)<.01?"moose":null,whale:rnd(sess.seed*.023+53)<.001,sky:rnd(sess.seed*.031+71)<.002?"aurora":null,tl:Math.floor(rnd(sess.seed*.029+41)*7)};
 try{var pv=JSON.parse(localStorage.getItem("ea-preview"));if(pv)for(var pk in pv)roll[pk]=pv[pk];}catch(_){}
 if(location.hash==="#podcast")roll.act=7;   // a link straight to the two-chair conversation

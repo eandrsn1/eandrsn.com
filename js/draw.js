@@ -65,7 +65,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   st(.35);for(i=0;i<4;i++){var mb=[(sbB[i][0]+sbB[(i+1)%4][0])/2,(sbB[i][1]+sbB[(i+1)%4][1])/2],mf=[(sbF[i][0]+sbF[(i+1)%4][0])/2,(sbF[i][1]+sbF[(i+1)%4][1])/2];line(mb,mf);}
   if(!sbDark){glow(.8);st(.95,false,1.2);line(sbF[0],sbF[3]);line(sbF[2],sbF[3]);glow(0);}pfN();
 
-  drawSpeaker(t);
+  /* the speaker is drawn with the people, sorted by depth like them (below), so nobody walking behind it shows through it */
   // big screen (WORK)
   G(2);gx=1.5;if(DS!==null){tp=[13.5,.5,-tA("scr")*TOPS.scr.sg,0];bOn(FB.scr);}
   var hw=hot==="work",ph=0,playing=null;if(!tlPause&&DS===null)tlClock+=clamp(t-tlPrev,0,.1)*.8;tlPrev=t;   /* during destroy the playhead is moved by the simulation (clock.js), because where it stands decides where its pane falls */
@@ -226,18 +226,20 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   if(pod)ppl.push({x:4.3,y:8.15,type:"m",dist:0,moving:false,a:.8,seed:3});else ppl.push({x:opx,y:opy,type:"m",dist:dd*8,moving:!reduce&&DS===null&&dd>.01&&dd<.99,lean:du<.5?1:-1,dir:du<.5?1:-1,a:.8,seed:3});
   if(!pod)ppl.push({x:3.7,y:2.6,type:rnd(sess.seed*.041+13)<.5?"f":"m",act:(sbOff&&actK<.04)||DS!==null?"":"green",dist:0,moving:false,a:.8,seed:2,perf:true});   // the performer: always on their mark, lit by the softbox
   ppl.push({eric:true,x:13.5,y:15.1,type:"m",red:true,a:1,seed:1});
+  var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&spB[2]<-8))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.w*SPK.sc/2,y:spB?spB[1]:SPK.y+SPK.d*SPK.sc/2});   /* the speaker: where its body is in the collapse */
   ppl.sort(function(p1,p2){return (p1.x+p1.y)-(p2.x+p2.y);});
+  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else person(o);}
   var cx=20,cy=13.1,pi=0;
   // anyone further back than the torus is drawn first, so the torus covers them
   if(DS!==null){G(8);
     if(scrLate){var sth=TOPS.scr.sg>0?TOPS.scr.ang:0,yl=.5+5.2*Math.sin(sth)+.2;for(i=0;i<ppl.length;i++){var pu=ppl[i],po=pu.src?(pu.src.parent||pu.src):null;if(sth>.3&&pu.x>9.3&&pu.x<17.7&&pu.y>.5&&pu.y<yl&&po&&!po.air&&po.pin&&po.hitBy===TOPS.scr){person(pu);pu.dn=true;}}scrDraw();}}
-  G(8);zo=0;for(i=0;i<ppl.length;i++)if(ppl[i].y<0&&!ppl[i].dn)person(ppl[i]);g.globalAlpha=1;esc2(true,t);unclip();pf=-1;
+  G(8);zo=0;for(i=0;i<ppl.length;i++)if(ppl[i].y<0&&!ppl[i].dn)drawP(ppl[i]);g.globalAlpha=1;esc2(true,t);unclip();pf=-1;
   /* the playhead is a pane of frosted glass: whoever walks behind it is drawn first, then the pane over them, blurred and dimmed where it covers them */
-  if(DS===null){var bh=false,px0=ph+phG[0],py0=phG[1];G(8);zo=0;for(i=0;i<ppl.length;i++){var pq=ppl[i];if(!pq.dn&&!(pq.y<0)&&pq.x<px0-.05&&pq.x>px0-6&&pq.y>2.2+py0&&pq.y<7.45+py0){person(pq);pq.dn=true;bh=true;}}g.globalAlpha=1;unclip();pf=-1;
+  if(DS===null){var bh=false,px0=ph+phG[0],py0=phG[1];G(8);zo=0;for(i=0;i<ppl.length;i++){var pq=ppl[i];if(!pq.dn&&!pq.spk&&!(pq.y<0)&&pq.x<px0-.05&&pq.x>px0-6&&pq.y>2.2+py0&&pq.y<7.45+py0){person(pq);pq.dn=true;bh=true;}}g.globalAlpha=1;unclip();pf=-1;
     gx=phG[0];gy=phG[1];var pnl=[P(ph,2.5,0),P(ph,7.15,0),P(ph,7.15,PHH),P(ph,2.5,PHH)];gx=gy=0;g.save();path(pnl,true);g.clip();
     if(bh&&!lite&&g.filter!==undefined){g.setTransform(1,0,0,1,0,0);g.filter="blur("+(2.2*dpr).toFixed(1)+"px)";g.drawImage(cv,0,0);g.filter="none";g.setTransform(dpr,0,0,dpr,0,0);}
     g.fillStyle="rgba(5,5,6,.42)";g.fillRect(0,0,W,H);fl(.07,true);g.fillRect(0,0,W,H);g.restore();st(1,true,1.6);path(pnl,true);g.stroke();}
-  G(8);zo=0;for(;pi<ppl.length&&ppl[pi].x+ppl[pi].y<cx+cy+4.6;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)person(ppl[pi]);
+  G(8);zo=0;for(;pi<ppl.length&&ppl[pi].x+ppl[pi].y<cx+cy+4.6;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)drawP(ppl[pi]);
   g.globalAlpha=1;escFront();unclip();pf=-1;comet(t,1);if(DS!==null)PS(0);actProps(DS===null?actT:t);unclip();pf=-1;
   if(wLate[0]||wLate[1]){var wo=wLate[0]&&wLate[1]&&TOPS.w2.ang>TOPS.w1.ang?[1,0]:[0,1];if(wLate[wo[0]])wallDraw(wo[0]);if(wLate[wo[1]])wallDraw(wo[1]);}
 
@@ -282,7 +284,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   g=g0;
 
   // everyone in front of the torus
-  G(8);zo=0;for(;pi<ppl.length;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)person(ppl[pi]);
+  G(8);zo=0;for(;pi<ppl.length;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)drawP(ppl[pi]);
   drawPops();if(DS!==null){drawPins(false);gx=gy=0;drawFreeB();}
   if(DS!==null){unclip();pf=-1;heroDraw();pf=7;bOn(FB.d1);tp=[7,19,tA("d1")*TOPS.d1.sg,0];}
   // front door (drawn last: it stands in front of the floor)
