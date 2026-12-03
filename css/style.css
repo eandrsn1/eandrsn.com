@@ -96,31 +96,31 @@ ol.work .n{color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
 ol.work .t{font-family:var(--display);font-weight:600;font-size:23px;line-height:1.1;letter-spacing:-.02em}
 ol.work li{cursor:pointer;outline:none}
 ol.work .t{transition:color .18s,text-shadow .18s}
-ol.work li:hover .t,ol.work li:focus-visible .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55),0 0 2px rgba(255,255,255,.4);transition:none}
+ol.work li:focus-visible .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55),0 0 2px rgba(255,255,255,.4);transition:none} @media (hover:hover){ol.work li:hover .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55),0 0 2px rgba(255,255,255,.4);transition:none}}
 /* on hover a white rounded box draws itself round the title and its subtitles, starting at once, with a soft glow (the svg is added by work-player.js).
    Leaving, it fades out quickly while the line winds back. */
 ol.work .t{position:relative;justify-self:start}
 ol.work .t .box{position:absolute;left:-11px;top:-8px;width:calc(100% + 22px);height:calc(100% + 16px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 12px rgba(255,255,255,.3));transition:opacity .15s}
 ol.work .t .box rect{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .15s}
-ol.work li:hover .t .box,ol.work li:focus-visible .t .box{opacity:1;transition:none}
-ol.work li:hover .t .box rect,ol.work li:focus-visible .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)}
+ol.work li:focus-visible .t .box{opacity:1;transition:none} @media (hover:hover){ol.work li:hover .t .box{opacity:1;transition:none}}
+ol.work li:focus-visible .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)} @media (hover:hover){ol.work li:hover .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)}}
 ol.work .t small.cr{color:var(--tally);margin-top:2px}
 ol.work a.ext{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
 ol.work a.ext:hover,ol.work a.ext:focus-visible{color:#fff;text-decoration-color:currentColor;outline:none;transition:none}   /* a client's or an artist's own site, opening in a new tab */
 /* an item with more than one film: its choices appear under the title while the pointer is on it (always shown on a touch screen) */
 ol.work .opts{display:flex;gap:8px;flex-wrap:wrap;max-height:0;margin-top:0;overflow:hidden;opacity:0;
   transition:max-height .45s cubic-bezier(.45,0,.2,1),margin-top .45s cubic-bezier(.45,0,.2,1),opacity .35s ease}   /* an even ease both ways, to the row's real height (--oh, set by work-player.js): it used to close from 220px, so it hung and then snapped shut (Eric, 3 Dec 2026) */
-ol.work li:hover .opts,ol.work li:focus-within .opts{max-height:var(--oh,220px);margin-top:10px;opacity:1}
+ol.work li:focus-within .opts{max-height:var(--oh,220px);margin-top:10px;opacity:1} @media (hover:hover){ol.work li:hover .opts{max-height:var(--oh,220px);margin-top:10px;opacity:1}}
 /* the choices slide out one after another from under the title, and slide back when the pointer leaves */
 ol.work .opts button{opacity:0;transform:translateX(-16px);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,background .2s,color .2s,box-shadow .2s}
-ol.work li:hover .opts button,ol.work li:focus-within .opts button{opacity:1;transform:none}
+ol.work li:focus-within .opts button{opacity:1;transform:none} @media (hover:hover){ol.work li:hover .opts button{opacity:1;transform:none}}
 /* one after another on the way out; all together on the way back, in time with the row closing */
-ol.work li:hover .opts button:nth-child(2),ol.work li:focus-within .opts button:nth-child(2){transition-delay:0.05s,0.05s,0s,0s,0s}
-ol.work li:hover .opts button:nth-child(3),ol.work li:focus-within .opts button:nth-child(3){transition-delay:0.1s,0.1s,0s,0s,0s}
-ol.work li:hover .opts button:nth-child(4),ol.work li:focus-within .opts button:nth-child(4){transition-delay:0.15s,0.15s,0s,0s,0s}
-ol.work li:hover .opts button:nth-child(5),ol.work li:focus-within .opts button:nth-child(5){transition-delay:0.2s,0.2s,0s,0s,0s}
-ol.work li:hover .opts button:nth-child(6),ol.work li:focus-within .opts button:nth-child(6){transition-delay:0.25s,0.25s,0s,0s,0s}
-@media (hover:none){ol.work .opts{max-height:none;margin-top:10px;opacity:1}ol.work .opts button{opacity:1;transform:none}}
+ol.work li:focus-within .opts button:nth-child(2){transition-delay:0.05s,0.05s,0s,0s,0s} @media (hover:hover){ol.work li:hover .opts button:nth-child(2){transition-delay:0.05s,0.05s,0s,0s,0s}}
+ol.work li:focus-within .opts button:nth-child(3){transition-delay:0.1s,0.1s,0s,0s,0s} @media (hover:hover){ol.work li:hover .opts button:nth-child(3){transition-delay:0.1s,0.1s,0s,0s,0s}}
+ol.work li:focus-within .opts button:nth-child(4){transition-delay:0.15s,0.15s,0s,0s,0s} @media (hover:hover){ol.work li:hover .opts button:nth-child(4){transition-delay:0.15s,0.15s,0s,0s,0s}}
+ol.work li:focus-within .opts button:nth-child(5){transition-delay:0.2s,0.2s,0s,0s,0s} @media (hover:hover){ol.work li:hover .opts button:nth-child(5){transition-delay:0.2s,0.2s,0s,0s,0s}}
+ol.work li:focus-within .opts button:nth-child(6){transition-delay:0.25s,0.25s,0s,0s,0s} @media (hover:hover){ol.work li:hover .opts button:nth-child(6){transition-delay:0.25s,0.25s,0s,0s,0s}}
+/* on touch screens: no hover effects in the Work list (they fired as a finger landed to scroll), and the film buttons are always open */ @media (hover:none){ol.work .opts{max-height:none!important;margin-top:10px;opacity:1}ol.work .opts button{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ol.work .opts,ol.work .opts button{transition:none}}
 ol.work .opts button{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tally);background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;padding:8px 11px;cursor:pointer}
 ol.work .opts button:hover,ol.work .opts button:focus-visible{background:var(--tally);color:var(--ink);box-shadow:0 0 24px rgba(var(--acc),.55);outline:none;transition:none}

@@ -49,7 +49,7 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
 /* an item with several films (Natural Cycles, the personal projects) opens out on hover; near the bottom of the list its buttons would open
    out of sight. While it grows, the list scrolls up with it, so every button stays in view; it never scrolls the other way. */
 Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li){if(!li.querySelector(".opts"))return;
-  function follow(){var box=li.closest(".body"),t0=performance.now();if(!box)return;
+  function follow(){var box=li.closest(".body"),t0=performance.now();if(!box||TOUCH)return;   /* not on touch screens: the buttons are always open there, and nudging the list fought a finger scrolling it */
     (function f(){var lb=li.getBoundingClientRect().bottom,bb=box.getBoundingClientRect().bottom-30;if(lb>bb)box.scrollTop+=Math.min(lb-bb,Math.max(2,(lb-bb)*.35));if(performance.now()-t0<900)requestAnimationFrame(f);})();}
   var o=li.querySelector(".opts");function oh(){o.style.setProperty("--oh",o.scrollHeight+"px");}   /* the row's real height, so it opens and closes evenly */
   oh();window.addEventListener("resize",oh);

@@ -142,8 +142,9 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
           else if(!dg&&tH>4&&T>(h.swN||0)&&RND()<.3){h.act="swing";h.crk=Math.min(h.crk,T+.8);h.an=T+R(4.5,6.5);h.swN=T+R(9,14);h.sd=RND()<.5?1:-1;}   // tries to get the rope swinging, to reach something
           else{h.act="climb";say(h);h.goal=Math.max(r.n-12*r.lk,h.rk-(dg?R(.8,2.2):R(3,7.5))*r.lk);h.slipAt=RND()<(dg?.9:.82)?h.rk-(dg?R(.5,1.8):R(1.5,6.5))*r.lk:-9;h.cp=0;}}}
       else if(h.act==="climb"){if(T-h.sayT>(h.sayD||2.8)+.6)say(h);   /* he keeps calling out while he climbs: a new line once the last has been on screen long enough to read */
-        var cpi=Math.floor(h.cp+.75);h.cp+=dt*(dg?.75:1.25);if(Math.floor(h.cp+.75)>cpi)dsDry(   /* once a cycle, as the leading hand reaches the top and closes on the rope (sin(cp·2π) = 1) */
-          "glove"+(1+((RND()*4)|0)),R(.15,.22)*.7,R(.92,1.1));var pl=Math.max(0,Math.sin(h.cp*TAU));h.rk-=dt*2.3*r.lk*pl*pl*(dg?.5:1);r.q[hi][1]-=pl*1.2*dt*dt*60;r.q[hi][0]+=Math.cos(h.cp*Math.PI)*1.1*dt*dt*60;   // each pull tugs the rope
+        var gq=dg?1:2,cpi=Math.floor(h.cp*gq+(dg?.75:.5));h.cp+=dt*(dg?.75:.625);if(Math.floor(h.cp*gq+(dg?.75:.5))>cpi)dsDry(   /* one grab sound each time a hand reaches the top and closes on the rope: the right at sin(cp·2π) = 1, the left at -1, so they alternate.
+            Holding the dog only one hand climbs: one grab a cycle. (Eric, 3 Dec 2026: the hands used to go twice as fast as the grabs, which only the right hand had) */
+          "glove"+(1+((RND()*4)|0)),R(.15,.22)*.7,R(.92,1.1));var sn=Math.sin(h.cp*TAU),pl=dg?Math.max(0,sn):Math.abs(sn);h.rk-=dt*(dg?2.3:1.15)*r.lk*pl*pl*(dg?.5:1);   /* he pulls on both hands now, at half the hand speed: the same overall speed up the rope */r.q[hi][1]-=pl*1.2*dt*dt*60;r.q[hi][0]+=Math.cos(h.cp*Math.PI)*1.1*dt*dt*60;   // each pull tugs the rope
         if(h.rk<=h.slipAt){h.act="slip";h.sv=0;h.stop=RND()<.24?r.n-1:Math.min(r.n-1,h.rk+R(.5,3.2)*r.lk);}
         else if(h.rk<=h.goal){h.act="rest";h.an=T+(dg?R(1.8,3.4):R(.5,1.5));}}
       else if(h.act==="swing"){var svx=(r.p[hi][0]-r.q[hi][0])/(dt*60),off=r.p[hi][0]-r.ax;if(Math.abs(svx)>.1)h.sd=svx>0?1:-1;r.q[hi][0]-=h.sd*.95*dt*dt*60;h.dir=h.sd;h.kv=svx;   // throws his weight with the swing, every pass a little wider
