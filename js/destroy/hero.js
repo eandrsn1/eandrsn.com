@@ -16,7 +16,9 @@ var PETS=[];
 function petsInit(){PETS=[];if(roll.act===6){var da=T*.8;PETS.push({k:"dog",x:4.3+.6*Math.cos(da),y:3.7+.45*Math.sin(da),z:0,sc:1,st:"calm",t:R(.3,1),spd:5.6,dir:1,path:[],air:false,jz:0});}
   if(roll.desk===2)PETS.push({k:"cat",x:13.52,y:13.76,z:2.08,sc:.6,st:"calm",t:R(.2,.8),spd:6.6,dir:1,path:[],air:false,jz:0,vz:1.8});}
 function petsStep(td,dt){PETS.forEach(function(p){if(p.st==="gone"||p.st==="leap"||p.st==="held")return;p.moving=false;
-    if(HERO.mode==="run"&&!p.air&&p.z<=0&&!p.toHero&&PL.path.length){p.toHero=1;var pe=PL.path[PL.path.length-1];p.path=findPath(p.x,p.y,pe[0]+R(-.7,.7),pe[1]+R(-.7,.7),true);p.st="run";p.spd*=1.35;p.arr=1;}
+    if(HERO.mode==="run"&&!p.air&&p.z<=0&&PL.path.length){if(!p.fast){p.fast=1;p.spd*=1.35;}
+      if(HERO.pick&&!HERO.pkOff){if(td>(p.rp||0)){p.rp=td+.25;p.path=findPath(p.x,p.y,HERO.x,HERO.y,true);p.st="run";p.arr=1;p.toHero=1;}}   /* he is coming for it: it runs to him */
+      else if(p.toHero!==2){p.toHero=2;var pe=PL.path[PL.path.length-1];p.path=findPath(p.x,p.y,pe[0]+R(-.7,.7),pe[1]+R(-.7,.7),true);p.st="run";p.arr=1;}}
     if(p.air){p.fv[2]-=GRAV*dt;p.x+=p.fv[0]*dt;p.y+=p.fv[1]*dt;p.jz+=p.fv[2]*dt;if(p.jz<-80)p.st="gone";return;}
     var pc=pcAt(p.x,p.y),i;p.pcI=pc.i;if(pc.st===2){var m=mapPt(pc,p.x,p.y,p.z);p.air=true;p.x=m[0];p.y=m[1];p.jz=m[2];p.z=0;p.fv=[R(-.6,.6),R(-.6,.6),0];return;}
     if(p.st==="calm"){if(td>p.t){p.st="startle";p.t=td+R(.5,1.1);}return;}
@@ -71,7 +73,7 @@ function planRoute(){var WP=[[16.7,16.3],[11.5,15.9],[12.4,16.6],[14.2,15.4],[9.
    screen. That is the only time it moves by itself: once you swipe, it is yours. The rope, the leap and the fall are worked out in screen
    space, so whatever moves the view moves them with it (panShift); nothing jumps. Desktop never pans. */
 function panShift(dp){if(!dp)return;var h=HERO,i;if(ROPE){ROPE.ax+=dp;for(i=0;i<ROPE.p.length;i++){ROPE.p[i][0]+=dp;ROPE.q[i][0]+=dp;}}if(h.s0)h.s0[0]+=dp;if(h.sp&&(h.mode==="fall"||h.mode==="gone"))h.sp[0]+=dp;if(h.cap)h.cap.x+=dp;
-  PETS.forEach(function(q){if(q.scr)q.scr[0]+=dp;if(q.s0)q.s0[0]+=dp;});ZC[0]+=dp;}
+  PETS.forEach(function(q){if(q.scr)q.scr[0]+=dp;if(q.s0)q.s0[0]+=dp;if(q.pk0)q.pk0[0]+=dp;});ZC[0]+=dp;}
 var dsPanLast=0,panUserT=-1e9,dsPanR=0;
 function dsPan(dt){if(!panMode||DS===null||!ROPE){dsPanLast=pan;return;}panShift(pan-dsPanLast);dsPanLast=pan;}   /* the view never moves by itself in the collapse (Eric, 3 Dec 2026: "it literally should not change the camera perspective whatsoever"); only a swipe moves it, and the rope and the rest move with the room */
 function heroInit(gT){RPW=PL.rp.slice();
@@ -110,14 +112,17 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
       if(td>h.next&&!home){var W7=WP.filter(function(q){return pcAt(q[0],q[1]).i===7;});if(!W7.length)W7=[[14.2,15.4]];h.wp=(h.wp+1+((RND()*3)|0))%W7.length;var wp7=findPath(h.x,h.y,W7[h.wp][0],W7[h.wp][1]);if(okPath(wp7))h.path=wp7;else h.next=td+.5;}}
     /* the rope comes down. A beat to see it, then he drops whatever he was doing and runs for it, flat out, with each piece of floor going behind him,
        to a take-off point a long jump short of the rope. */
-    if(r.on&&td>h.gT-3.3+.22){var d0=Math.hypot(PL.S0[0]-h.x,PL.S0[1]-h.y);h.mode="run";h.dsS="flee";h.spd=Math.min(7.2,PL.spd*(1+d0/Math.max(6,pathLen(PL.S0[0],PL.S0[1],PL.path))));h.runT=T;h.landT=T;
+    if(r.on&&td>h.gT-3.3+.22){var d0=Math.hypot(PL.S0[0]-h.x,PL.S0[1]-h.y);h.mode="run";h.pick=PETS.some(function(q){return q.st!=="gone"&&!q.air;})&&RND()<.7;   /* usually (Eric, 3 Dec 2026) he scoops the dog (or cat) up off the floor on his way and jumps with it under his arm; otherwise it leaps and he catches it in the air */h.dsS="flee";h.spd=Math.min(7.2,PL.spd*(1+d0/Math.max(6,pathLen(PL.S0[0],PL.S0[1],PL.path))));h.runT=T;h.landT=T;
       h.path=(d0>.5?findPath(h.x,h.y,PL.S0[0],PL.S0[1]):[]).concat(PL.path.map(function(q){return q.slice();}));}}
   else if(h.mode==="run"){if(h.trip&&!h.stT&&T-h.runT>h.trip&&td<h.gT-1.3&&pathLen(h.x,h.y,h.path)>PL.L*.42)h.stT=T;var stum=h.stT&&T-h.stT<.34;h.dsS=stum?"brace":"flee";if(stum&&!h.landT2){h.landT2=1;h.landT=T;}   // sometimes his footing goes for a moment
-    var rem9=pathLen(h.x,h.y,h.path),sprint=rem9<PL.L*.35,need9=rem9/Math.max(.06,h.gT-.12-td-(h.trip&&!h.stT&&!sprint?.34:0));
+    var rem9=pathLen(h.x,h.y,h.path),sprint=rem9<PL.L*.35;
+    if(h.pick&&!h.pkT&&!h.pkOff){if(rem9<PL.L*.22)h.pkOff=1;else{var pp=PETS.filter(function(q){return q.st!=="gone"&&q.st!=="held"&&q.st!=="leap"&&!q.air&&q.z<=0&&Math.hypot(q.x-h.x,q.y-h.y)<.85;})[0];
+      if(pp){h.pkT=T;h.landT=T;pp.st="held";pp.pkT=T;pp.pk0=scr3(mapPt(pcAt(pp.x,pp.y),pp.x,pp.y,0));}}}   /* close enough: he stops, crouches and scoops it up (0.42 s), then runs on with it */
+    var pk=h.pkT&&T-h.pkT<.42,need9=rem9/Math.max(.06,h.gT-.12-td-(h.trip&&!h.stT&&!sprint?.34:0)-(pk?.42-(T-h.pkT):0));if(pk)h.dsS="brace";
     /* his pace is set by what is left to cover and the time left to cover it, so whatever holds him up he still reaches the take-off point at a full sprint,
        running straight at the rope, and never has to jump from anywhere else */
-    var done=stum?false:runPath(h,dt,clamp(sprint?need9:need9*.8833,3.4,10.5)),pc=pcAt(h.x,h.y);h.spr=sprint;h.pcI=pc.i;h.dir=(h.vx-h.vy)>=0?1:-1;
-    if(done||td>h.gT+.3){PETS.forEach(function(p){if(p.st!=="gone"&&p.st!=="calm"&&!p.air&&p.z<=0&&Math.hypot(p.x-h.x,p.y-h.y)<10){p.st="leap";p.lt=T;p.s0=scr3(mapPt(pcAt(p.x,p.y),p.x,p.y,0));p.scr=p.s0.slice();}});
+    if(pk){h.vx=h.vy=0;}var done=stum||pk?false:runPath(h,dt,clamp(sprint?need9:need9*.8833,3.4,10.5)),pc=pcAt(h.x,h.y);h.spr=sprint;h.pcI=pc.i;h.dir=(h.vx-h.vy)>=0?1:-1;
+    if(done||td>h.gT+.3){PETS.forEach(function(p){if(p.st!=="gone"&&p.st!=="calm"&&p.st!=="held"&&!p.air&&p.z<=0&&Math.hypot(p.x-h.x,p.y-h.y)<10){p.st="leap";p.lt=T;p.s0=scr3(mapPt(pcAt(p.x,p.y),p.x,p.y,0));p.scr=p.s0.slice();}});
       if(AC){var wJ=AC.currentTime+.14,pJ=panOf(RPW[0],RPW[1]);dsHit("jump",wJ,.85,pJ,1);dsHit("boom",wJ,.9,pJ,1);dsHit("bighit",wJ,.95,pJ,1);}h.mode="leap";h.dsS="jump";h.lt=T;h.s0=scr3(mapPt(pc,h.x,h.y,0));h.sp=h.s0;
       /* the leap is a real projectile: his speed off the run carries him across, gravity alone shapes the arc. tf is how long it really takes;
          it is shown slowed down to .92 s, but its shape and the speed he arrives with are the real ones */
@@ -167,8 +172,8 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
       h.cap={x:h.sp[0],y:h.sp[1]+.2*s,vx:R(-30,30)+(r.p[hi][0]-r.q[hi][0])*20/(dt*60),vy:-R(30,70),a:0,w:R(-3,3),sd:R(0,9)};h.mode="fall";h.dsS="loose";h.looseT=T;h.spin=R(1.1,1.9)*(RND()<.5?-1:1);h.sp=[h.sp[0],h.sp[1]+2.12*s*1.04];r.att=false;}}
   var zt=1,zp=h.sp&&(h.mode==="leap"||h.mode==="hang"||h.mode==="fall")?h.sp:scr3(mapPt(pcAt(h.x,h.y),h.x,h.y,1));
   if(ZM<1.003&&zt>1){ZC=[zp[0],zp[1]];}else if(zt>1){ZC[0]+=(zp[0]-ZC[0])*Math.min(1,dt*4);ZC[1]+=(zp[1]-ZC[1])*Math.min(1,dt*4);}ZM+=(zt-ZM)*Math.min(1,dt*(zt>ZM?9:3));
-  PETS.forEach(function(p){if(!h.sp)return;if(p.st==="leap"){var pu=clamp((T-p.lt)/.6,0,1),tx=h.sp[0]+.28*s,ty=h.sp[1]-1.05*s;p.dir=tx>=p.s0[0]?1:-1;p.scr=[p.s0[0]+(tx-p.s0[0])*pu*pu,p.s0[1]+(ty-p.s0[1])*pu-Math.sin(pu*Math.PI)*1.1*s*(1-pu*.5)];if(pu>=1)p.st="held";}   // it is dropping away under him when his arm closes round it
-    else if(p.st==="held"){p.scr=[h.sp[0]+(h.mode==="hang"?.26:.3)*s,h.sp[1]+(h.mode==="hang"?1.42:-1.05)*s+Math.sin(T*5)*.015*s];if(h.mode==="gone")p.st="gone";}});
+  PETS.forEach(function(p){var hsp=h.sp;if(p.st==="held"&&(h.mode==="run"||h.mode==="stand"))hsp=scr3(mapPt(pcAt(h.x,h.y),h.x,h.y,0));if(!hsp)return;if(p.st==="leap"){var pu=clamp((T-p.lt)/.6,0,1),tx=h.sp[0]+.28*s,ty=h.sp[1]-1.05*s;p.dir=tx>=p.s0[0]?1:-1;p.scr=[p.s0[0]+(tx-p.s0[0])*pu*pu,p.s0[1]+(ty-p.s0[1])*pu-Math.sin(pu*Math.PI)*1.1*s*(1-pu*.5)];if(pu>=1)p.st="held";}   // it is dropping away under him when his arm closes round it
+    else if(p.st==="held"){var low=!p.pk0?0:h.mode==="run"||h.mode==="stand"?1:h.mode==="leap"?1-ease(h.lu||0):0,hcx=hsp[0]+(h.mode==="hang"?.26:.3+.06*low)*s,hcy=hsp[1]+(h.mode==="hang"?1.42:-1.05+.43*low)*s+Math.sin(T*5)*.015*s;   /* picked up off the floor: carried under his arm at the hip while he runs */if(p.pk0&&T-p.pkT<.42){var pq=ease(clamp((T-p.pkT)/.42,0,1));hcx=p.pk0[0]+(hcx-p.pk0[0])*pq;hcy=p.pk0[1]+(hcy-p.pk0[1])*pq;}p.scr=[hcx,hcy];   /* lifted from the floor up under his arm */if(h.mode==="gone")p.st="gone";}});
   if(r.snap&&!h.snapR)h.snapR=performance.now();if(r.snap&&!h.scrT&&performance.now()-h.snapR>400&&sayEl){h.scrT=T;h.scrR=performance.now();h.scrP=null;sayEl.style.transition="opacity .45s ease-out";sayEl.textContent="f**k";sayEl.classList.add("on");}   /* 0.4 s (real time: the snap is in slow motion) after the rope goes: a quick "fuck" (UI only; real-time clock, not the simulation) */
   sayPos(h);if(r.snap&&!h.fsnd&&T-r.snap>1.1){h.fsnd=1;fallSound();}
   /* ten seconds after he falls, someone out of sight above hauls up what is left of the rope: 1 to 5 separate pulls (the shorter the end left hanging, the fewer), each a quick heave on the top

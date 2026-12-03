@@ -44,7 +44,11 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
   document.getElementById("plX").addEventListener("click",close);sc.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pl.classList.contains("on")){e.stopImmediatePropagation();close();}else if(e.key===" "&&pl.classList.contains("on")&&has){e.preventDefault();e.stopImmediatePropagation();if(v.paused)v.play();else v.pause();}},true);})();
 /* the box that draws itself round a work title on hover: one rounded rectangle, traced from its top-left corner (styled in style.css) */
 [].forEach.call(document.querySelectorAll("ol.work .t"),function(t){var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg"),r=document.createElementNS(ns,"rect");
-  sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");r.setAttribute("width","100%");r.setAttribute("height","100%");r.setAttribute("rx","8");r.setAttribute("pathLength","1");sv.appendChild(r);t.appendChild(sv);});
+  sv.setAttribute("class","box");sv.setAttribute("aria-hidden","true");r.setAttribute("width","100%");r.setAttribute("height","100%");r.setAttribute("rx","8");sv.appendChild(r);t.appendChild(sv);
+  /* the line is one dash exactly as long as the outline, with a longer gap, measured in real pixels (not pathLength, which Safari ignores on a rect: there the
+     "hidden" line showed as a grey dotted outline before the white one drew in). Measured again whenever the box changes size (the film buttons opening) */
+  var fit=function(){var w=sv.clientWidth||sv.getBoundingClientRect().width,h=sv.clientHeight||sv.getBoundingClientRect().height,rr=Math.min(8,w/2,h/2),L=Math.max(1,2*(w+h)-8*rr+2*Math.PI*rr)+2;sv.style.setProperty("--L",L.toFixed(1)+"px");r.style.strokeDasharray=L.toFixed(1)+"px "+(L*2).toFixed(1)+"px";};
+  fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(t);});
 
 /* an item with several films (Natural Cycles, the personal projects) opens out on hover; near the bottom of the list its buttons would open
    out of sight. While it grows, the list scrolls up with it, so every button stays in view; it never scrolls the other way. */

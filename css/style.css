@@ -101,7 +101,7 @@ ol.work li:focus-visible .t{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.55
    Leaving, it fades out quickly while the line winds back. */
 ol.work .t{position:relative;justify-self:start}
 ol.work .t .box{position:absolute;left:-11px;top:-8px;width:calc(100% + 22px);height:calc(100% + 16px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.7)) drop-shadow(0 0 12px rgba(255,255,255,.3));transition:opacity .15s}
-ol.work .t .box rect{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .15s}
+ol.work .t .box rect{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:var(--L,4000px) 9000px;stroke-dashoffset:var(--L,4000px);transition:stroke-dashoffset .15s}
 ol.work li:focus-visible .t .box{opacity:1;transition:none} @media (hover:hover){ol.work li:hover .t .box{opacity:1;transition:none}}
 ol.work li:focus-visible .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)} @media (hover:hover){ol.work li:hover .t .box rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.3,.6,.3,1)}}
 ol.work .t small.cr{color:var(--tally);margin-top:2px}
