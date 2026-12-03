@@ -40,7 +40,7 @@ function need(name){if(want[name])return;want[name]=1;loadSnd(name);}
 function soundFrame(){if(!AC)return;partyTick();var k=skyNow.kind,f=skyNow.fade;
   if(k==="rain")needLoop("rain",100);
   if(k==="storm"){needLoop("storm-rain",28);need("thunder1");need("thunder2");need("thunder3");}
-  setGain("rain",k==="rain"?f*f*(.1+.24*skyNow.amt):0);setGain("storm-rain",k==="storm"?f*f*.46:0);}
+  setGain("rain",k==="rain"?f*f*(.075+.18*skyNow.amt):0);setGain("storm-rain",k==="storm"?f*f*.35:0);   /* rain a quarter quieter (Eric, 3 Dec 2026) */}
 // each recording's first crack falls at a known moment (hit). Sound is slower than light, so the crack is timed to land
 // 1.8 to 4.5 seconds after the flash, as for a storm roughly half a mile to a mile off; the nearer the strike, the louder.
 var THUNDER=[{n:"thunder1",hit:1.5},{n:"thunder2",hit:.38},{n:"thunder3",hit:.81}];
@@ -60,7 +60,7 @@ function popSound(){var b=snd.pop;if(!AC||!b||AC.state!=="running")return;
   var src=AC.createBufferSource();src.buffer=b;src.playbackRate.value=R(.94,1.06);src.connect(popBus);src.start();}
 var POOL={note:["ding","ding2"],open:["open1","open2","open3","open4","open5"],close:["close2"]},lastPick={};
 function pick(p){var a=POOL[p],i;do{i=(RND()*a.length)|0;}while(a.length>1&&i===lastPick[p]);lastPick[p]=i;return a[i];}
-function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which&&which.indexOf("ding")<0?.3:.22;src.connect(gn);gn.connect(uiBus);src.start();}
+function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which==="close2"?.2:which&&which.indexOf("ding")<0?.3:.22;   /* the panel-closing sound, also on every film in the Work list, a third quieter (Eric, 3 Dec 2026) */src.connect(gn);gn.connect(uiBus);src.start();}
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(pick("note"));dingEl=el;});
 sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
   if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
