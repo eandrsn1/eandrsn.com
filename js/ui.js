@@ -45,6 +45,7 @@ cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved
    does) and it fades away quickly; it comes back with the page, when refresh is pressed. Never shown to someone who has asked for reduced motion. */
 (function(){var b=document.getElementById("dz");if(!b)return;if(!reduce)b.classList.add("on");
   function go(){b.classList.add("gone");setTimeout(function(){b.classList.remove("on");},350);}
+  b.addEventListener("pointerenter",function(){dsLoad();});   /* the collapse sounds start loading as the pointer reaches the button (typing destroy was removed, Eric 3 Dec 2026: the button is the only way in) */
   b.addEventListener("click",function(){go();destroy();});
   setInterval(function(){if(DS!==null&&b.classList.contains("on")&&!b.classList.contains("gone"))go();},250);})();   /* the room is going by other means (typed): it goes too */
 
