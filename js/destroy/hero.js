@@ -73,10 +73,7 @@ function planRoute(){var WP=[[16.7,16.3],[11.5,15.9],[12.4,16.6],[14.2,15.4],[9.
 function panShift(dp){if(!dp)return;var h=HERO,i;if(ROPE){ROPE.ax+=dp;for(i=0;i<ROPE.p.length;i++){ROPE.p[i][0]+=dp;ROPE.q[i][0]+=dp;}}if(h.s0)h.s0[0]+=dp;if(h.sp&&(h.mode==="fall"||h.mode==="gone"))h.sp[0]+=dp;if(h.cap)h.cap.x+=dp;
   PETS.forEach(function(q){if(q.scr)q.scr[0]+=dp;if(q.s0)q.s0[0]+=dp;});ZC[0]+=dp;}
 var dsPanLast=0,panUserT=-1e9,dsPanR=0;
-function dsPan(dt){if(!panMode||DS===null||!ROPE){dsPanLast=pan;return;}panShift(pan-dsPanLast);dsPanLast=pan;   /* a swipe moved the room: the rope and the rest move with it */
-  if(!dsPanR)dsPanR=performance.now();if(panDrag||panUserT>dsPanR)return;   /* once you have swiped during the collapse the view is yours: it never moves by itself again */
-  var h=HERO,rx=(RPW[0]-RPW[1])*CX*s,ex=(h.x-h.y)*CX*s,late=h.mode==="leap"||h.mode==="hang"||h.mode==="fall"||h.mode==="gone",
-  aim=rx,tgt=clamp(W/2-bx-aim,-maxPan-W*.3,maxPan+W*.3),np=pan+(tgt-pan)*Math.min(1,dt*(late?2.4:1.4));if(Math.abs(panV)>4)return;panShift(np-pan);pan=np;dsPanLast=pan;}
+function dsPan(dt){if(!panMode||DS===null||!ROPE){dsPanLast=pan;return;}panShift(pan-dsPanLast);dsPanLast=pan;}   /* the view never moves by itself in the collapse (Eric, 3 Dec 2026: "it literally should not change the camera perspective whatsoever"); only a swipe moves it, and the rope and the rest move with the room */
 function heroInit(gT){RPW=PL.rp.slice();
   var h=HERO,n=46,i,ax=bx+pan+(RPW[0]-RPW[1])*CX*s,endY=by+(RPW[0]+RPW[1])*SY*s-3.1*s,   /* the end hangs well above head height: he has to jump up for it */
     ay=-40;h.mode="sit";h.up=false;h.x=14.2;h.y=15.35;h.gT=gT;h.scrT=0;h.snapR=0;h.dogSaid=0;h.dogLine=["you're really gonna let this dog fall?!","puppy's life hangs in the balance!","at least save the dog!"][(RND()*3)|0];   /* one of the three, if he ends up holding the dog */h.t0=gT-1.25;h.flc=0;h.stT=0;h.sndS=0;h.sayT=0;h.sayN=0;h.homed=0;h.fsnd=0;h.cap=null;h.pops=0;
@@ -146,14 +143,14 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
           else{h.act="climb";say(h);h.goal=Math.max(r.n-12*r.lk,h.rk-(dg?R(.8,2.2):R(3,7.5))*r.lk);h.slipAt=RND()<(dg?.9:.82)?h.rk-(dg?R(.5,1.8):R(1.5,6.5))*r.lk:-9;h.cp=0;}}}
       else if(h.act==="climb"){if(T-h.sayT>(h.sayD||2.8)+.6)say(h);   /* he keeps calling out while he climbs: a new line once the last has been on screen long enough to read */
         var cpi=Math.floor(h.cp+.75);h.cp+=dt*(dg?.75:1.25);if(Math.floor(h.cp+.75)>cpi)dsDry(   /* once a cycle, as the leading hand reaches the top and closes on the rope (sin(cp·2π) = 1) */
-          "glove"+(1+((RND()*4)|0)),R(.15,.22),R(.92,1.1));var pl=Math.max(0,Math.sin(h.cp*TAU));h.rk-=dt*2.3*r.lk*pl*pl*(dg?.5:1);r.q[hi][1]-=pl*1.2*dt*dt*60;r.q[hi][0]+=Math.cos(h.cp*Math.PI)*1.1*dt*dt*60;   // each pull tugs the rope
+          "glove"+(1+((RND()*4)|0)),R(.15,.22)*.7,R(.92,1.1));var pl=Math.max(0,Math.sin(h.cp*TAU));h.rk-=dt*2.3*r.lk*pl*pl*(dg?.5:1);r.q[hi][1]-=pl*1.2*dt*dt*60;r.q[hi][0]+=Math.cos(h.cp*Math.PI)*1.1*dt*dt*60;   // each pull tugs the rope
         if(h.rk<=h.slipAt){h.act="slip";h.sv=0;h.stop=RND()<.24?r.n-1:Math.min(r.n-1,h.rk+R(.5,3.2)*r.lk);}
         else if(h.rk<=h.goal){h.act="rest";h.an=T+(dg?R(1.8,3.4):R(.5,1.5));}}
       else if(h.act==="swing"){var svx=(r.p[hi][0]-r.q[hi][0])/(dt*60),off=r.p[hi][0]-r.ax;if(Math.abs(svx)>.1)h.sd=svx>0?1:-1;r.q[hi][0]-=h.sd*.95*dt*dt*60;h.dir=h.sd;h.kv=svx;   // throws his weight with the swing, every pass a little wider
         var wide=clamp((Math.abs(off)-1.2*s)/(2.6*s),0,1);h.rk=Math.min(r.n-1,h.rk+dt*wide*r.lk*(.5+.9*Math.abs(Math.sin(T*5))));                         // the wider it goes the less he can hold: his hands creep down
         if(Math.abs(off)>3.9*s||T>h.an||(wide>.5&&RND()<dt*.5)){h.act="slip";h.sv=2*r.lk;h.stop=RND()<.3?r.n-1:Math.min(r.n-1,h.rk+R(1,4)*r.lk);}}
       else if(h.act==="slip"){h.sv+=10*r.lk*dt;h.rk+=h.sv*dt;
-        if(h.rk>=h.stop){h.rk=h.stop;hi=clamp(Math.round(h.rk),1,r.n-1);r.q[hi][1]-=Math.min(1.3,h.sv/r.lk*.25)*dt*60;r.q[hi][0]+=R(-.5,.5)*dt*60;h.act="rest";h.an=T+R(.9,2);dsDry("glove"+(1+((RND()*4)|0)),.22,1);}}   // caught himself: the jolt runs up the rope
+        if(h.rk>=h.stop){h.rk=h.stop;hi=clamp(Math.round(h.rk),1,r.n-1);r.q[hi][1]-=Math.min(1.3,h.sv/r.lk*.25)*dt*60;r.q[hi][0]+=R(-.5,.5)*dt*60;h.act="rest";h.an=T+R(.9,2);dsDry("glove"+(1+((RND()*4)|0)),.22*.7,1);}}   // caught himself: the jolt runs up the rope
       else if(T>h.an){h.act="rest";h.an=T+R(.3,.9);}
       var fT=h.act==="wave"||h.act==="point"||(h.act==="rest"&&tH>5)?1:0;h.face+=(fT-h.face)*Math.min(1,dt*7);
       if(tH>h.snapT-1.7&&!r.fray){r.fray=T;h.sayX=["i'm slipping!","oh f**k!","no no no!","it's going!","not now. not now!"][(RND()*5)|0];say(h);dsNow("tight",.5,RPW[0],RPW[1],.85);dsNow("creak"+(1+((RND()*3)|0)),.45,RPW[0],RPW[1],1.15);}   // the strands start to part
