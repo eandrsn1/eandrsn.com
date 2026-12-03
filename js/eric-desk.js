@@ -24,7 +24,7 @@ function drawEric(o){
   if(hup)g.globalAlpha=0;
   var cyc=t%13,side=Math.floor(t/13)%2?1:-1,a=reduce?0:side*.8*(cyc<1?ease(cyc):cyc<3?1:cyc<4?1-ease(cyc-3):0);a=a*(1-turn)+2.3*turn;
   var hp=P(11.7,13+ly,1.63),hr=.19*k,dx=Math.sin(a),dy=-Math.cos(a),fx=(dx-dy)*CX,fy=(dx+dy)*SY,fn=Math.hypot(fx,fy);fx/=fn;fy/=fn;
-  var hx=hp[0]+fx*hr*.15,hy=hp[1]+nod;
+  var hx=hp[0]+fx*hr*.15,hy=hp[1]+nod;ericHead=[hx,hy-hr*1.4];   /* for the "cut!" bubble (UI only) */
   g.fillStyle=INK;st(ac?1:.85,ac,ac?1.6:1.25);g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill();g.stroke();
   // the cap: a full crown that sits down over the head, a button on top, and a proper curved peak out in front
   var cy2=hy-hr*.2,ba=Math.atan2(fy,fx),px2=hx+fx*hr*1.22,py2=cy2+hr*.12+fy*hr*.62;

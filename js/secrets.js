@@ -29,3 +29,15 @@ function secretClick(x,y){
   var X=(x-ox)/(CX*s),Y=(y-oy)/(SY*s),lx=(X+Y)/2-.5,ly=(Y-X)/2-.9;
   if(lx>=7&&lx<=19&&ly>=2.5&&ly<=7.15){phOff=(((lx-7-tlNow)%12)+12)%12;return true;}
   return false;}
+
+/* type "cut": Eric calls cut from his desk and the whole room freezes like a film set (people mid-step, rain and snow hanging in the air,
+   the performer mid-move); about three seconds later he calls "action!" and everything carries on. The clock is held in loop() (cutHold),
+   so nothing is skipped or jumps. Not during destroy, not with reduced motion. */
+var cutA=-1,cutP=0,cutAct=false,cutEl=null,ericHead=null,CUTH=3300;
+function cutGo(){if(DS!==null||reduce||cutA>=0||!document.body.classList.contains("in"))return;cutA=performance.now();cutAct=false;cutSay("cut!");}
+function cutSay(s){if(!cutEl){cutEl=document.createElement("div");cutEl.className="say";document.body.appendChild(cutEl);}cutEl.textContent=s;cutEl.classList.add("on");}
+function cutHold(now){var h=cutA>=0&&DS===null&&cutP?Math.max(0,Math.min(now,cutA+CUTH)-Math.max(cutP,cutA)):0;cutP=now;return h;}   /* exactly the part of this frame that falls inside the hold, so even throttled frames freeze cleanly */
+function cutUI(now){if(cutA<0||!cutEl)return;var e=now-cutA;if(DS!==null)e=1e9;
+  if(e>=CUTH&&!cutAct){cutAct=true;cutSay("action!");}
+  if(e>CUTH+1500){cutEl.classList.remove("on");cutA=-1;return;}
+  if(!ericHead)return;var cb=cv.getBoundingClientRect(),w=cutEl.offsetWidth;cutEl.style.transform="translate("+(cb.left+Math.max(8,ericHead[0]-w-22)).toFixed(1)+"px,"+(cb.top+ericHead[1]-cutEl.offsetHeight*.5).toFixed(1)+"px)";}
