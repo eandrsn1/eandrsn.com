@@ -25,8 +25,12 @@ document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKe
   if(WXK[c]&&!e.repeat&&!rHold[c])rHold[c]=setTimeout(function(){rHold[c]=null;var w=WXK[c],had=skyNow.fade>0&&skyNow.kind!=="clear";wxOv={kind:w[0],amt:w[1],t0:T+(had?3:0),dur:w[0]==="clear"?1e9:R(40,110),auto:false,from:[skyNow.kind,skyNow.amt,skyNow.fade]};},3000);});
 document.addEventListener("keyup",function(e){var c=e.key?e.key.toLowerCase():"";if(rHold[c]){clearTimeout(rHold[c]);rHold[c]=null;}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&!enterEl.hidden&&!loadEl.classList.contains("out")){e.preventDefault();enterEl.click();}});
+/* the click sound on enter: fetched while the counter runs, so it can play the moment the click builds the sound (Eric, 3 Dec 2026; first click of the Epidemic "User Interface, Click, Button, Press" variations) */
+var enterBytes=null;fetch("enter.mp3").then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){enterBytes=b;}).catch(function(){});
+function enterClick(){if(!AC||!uiBus||!enterBytes)return;AC.decodeAudioData(enterBytes.slice(0),function(buf){var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=buf;gn.gain.value=.5;src.connect(gn);gn.connect(uiBus);src.start();},function(){});}
 enterEl.addEventListener("click",function(){
   loadEl.classList.add("out");document.body.classList.add("in");startSound();
+  enterClick();
   t0=performance.now();lastT=0;resize();
   if(reduce)draw(12);else requestAnimationFrame(loop);
 });
