@@ -30,6 +30,10 @@ body:not(.in) .mark{z-index:21}
 .load.out{display:none}
 #pct,#enter{font:500 11.25px/1 var(--mono);letter-spacing:.12em;color:var(--tally);font-variant-numeric:tabular-nums}
 #enter{background:none;border:0;padding:12px 20px;cursor:pointer;text-transform:lowercase}
+#pct{transition:opacity .3s ease}
+#pct.fade{opacity:0}
+#enter.pop{animation:enterPop .34s cubic-bezier(.2,.8,.3,1.4) both}   /* 100% fades away, then enter pops in */
+@keyframes enterPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 #enter:hover,#enter:focus-visible{animation:flash .25s steps(1,end) infinite;outline:none}   /* 4 flashes a second */
 @keyframes flash{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
 

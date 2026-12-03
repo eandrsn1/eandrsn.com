@@ -9,7 +9,7 @@ function counting(now){
   if(!fontsIn&&p>92)p=92;
   pctEl.textContent=p+"%";
   if(p<100){requestAnimationFrame(counting);return;}
-  setTimeout(function(){pctEl.hidden=true;enterEl.hidden=false;},350);   /* always: 0-100%, then you click enter (every visit and every refresh; Eric, 3 Dec 2026). It is also the click the browser needs before it allows sound */
+  setTimeout(function(){pctEl.classList.add("fade");setTimeout(function(){pctEl.hidden=true;enterEl.hidden=false;enterEl.classList.add("pop");},300);},250);   /* 100% fades away, then enter pops in (Eric, 3 Dec 2026) */   /* always: 0-100%, then you click enter (every visit and every refresh; Eric, 3 Dec 2026). It is also the click the browser needs before it allows sound */
 }
 // the refresh button starts a brand-new session (new colour, new everything): the counter runs as always, then it goes straight in, without enter
 try{sessionStorage.removeItem("ea-skip");}catch(_){}
@@ -42,3 +42,4 @@ var chEl=document.getElementById("cheats"),chT=0;[].forEach.call(chEl.querySelec
 function cheatT(){if(!document.body.classList.contains("in")||innerWidth<700||matchMedia("(hover:none)").matches)return;if(chEl.classList.contains("on"))cheatX();else{clearTimeout(chT);chEl.hidden=false;chEl.scrollTop=0;void chEl.offsetWidth;chEl.classList.add("on");dingAt=-1;ding("open3");}}
 function cheatX(){if(!chEl.classList.contains("on"))return;chEl.classList.remove("on");dingAt=-1;ding("close2");clearTimeout(chT);chT=setTimeout(function(){chEl.hidden=true;},450);}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")cheatX();});document.addEventListener("pointerdown",function(e){if(chEl.classList.contains("on")&&!(e.target.closest&&e.target.closest("#cheats")))cheatX();},true);chEl.addEventListener("click",cheatX);
+enterEl.addEventListener("animationend",function(e){if(e.animationName==="enterPop")enterEl.classList.remove("pop");});   /* so the hover flash works afterwards */
