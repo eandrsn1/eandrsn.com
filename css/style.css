@@ -182,8 +182,6 @@ dd a{color:var(--tally)}
 .cheats li::before{content:"";position:absolute;left:0;top:.62em;width:.42em;height:.42em;border-radius:50%;background:var(--tally);box-shadow:0 0 8px rgba(var(--acc),.7)}
 .cheats li b{font-weight:500;color:var(--tally)}
 .cheats.on li{opacity:1;transform:none}
-.cheats .ch-r{margin:.9em 0 0;color:rgba(255,255,255,.45);font-size:.92em;opacity:0;transition:opacity .4s ease .7s}
-.cheats.on .ch-r{opacity:1}
-.cheats:not(.on) li,.cheats:not(.on) .ch-r{transition-delay:0s;transition-duration:.15s}
-@media (hover:none),(max-width:699px){.cheats{display:none!important}}
-@media (prefers-reduced-motion:reduce){.cheats,.cheats li,.cheats .ch-r{transition:none}}
+.cheats:not(.on) li{transition-delay:0s;transition-duration:.15s}
+@media (hover:none){.cheats{display:none!important}}
+@media (prefers-reduced-motion:reduce){.cheats,.cheats li{transition:none}}
