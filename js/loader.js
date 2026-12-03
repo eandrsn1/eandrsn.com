@@ -9,14 +9,13 @@ function counting(now){
   if(!fontsIn&&p>92)p=92;
   pctEl.textContent=p+"%";
   if(p<100){requestAnimationFrame(counting);return;}
-  setTimeout(function(){pctEl.hidden=true;enterEl.hidden=false;},350);
+  setTimeout(function(){pctEl.hidden=true;if(skip)enterEl.click();else enterEl.hidden=false;},350);   /* after refresh it goes straight in; on a first visit you click enter */
 }
-// the refresh button starts a brand-new session (new colour, new everything) and comes straight back in, without the counter
+// the refresh button starts a brand-new session (new colour, new everything): the counter runs as always, then it goes straight in, without enter
 var skip=false;try{skip=sessionStorage.getItem("ea-skip")==="1";sessionStorage.removeItem("ea-skip");}catch(_){}
 var reEl=document.getElementById("re"),reGo=false;reEl.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")ding("re1");});
 reEl.addEventListener("click",function(){if(reGo)return;reGo=true;dingAt=-1;ding("re2");var cyc=PAL.concat(["iri"]);try{localStorage.removeItem("ea-session");sessionStorage.setItem("ea-skip","1");sessionStorage.setItem("ea-next",cyc[(cyc.indexOf(sess.c)+1)%8]);}catch(_){}setTimeout(function(){location.reload();},AC&&snd.re2?330:0);});   // a beat for the click sound to be heard
-if(skip){pctEl.hidden=true;setTimeout(function(){enterEl.click();},60);}
-else if(reduce){pctEl.hidden=true;enterEl.hidden=false;}else requestAnimationFrame(counting);
+if(reduce){pctEl.hidden=true;if(skip)setTimeout(function(){enterEl.click();},60);else enterEl.hidden=false;}else requestAnimationFrame(counting);
 var typed="",rHold={},WXK={r:["rain",.7],t:["storm",1],s:["snow",.7],n:["aurora",1],c:["clear",0]};   // hold R, T, S or N for three seconds: rain, thunderstorm, snow, northern lights
 ["pointermove","pointerdown"].forEach(function(n){document.addEventListener(n,function(){lastInput=performance.now();},{passive:true});});
 document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKey||!e.key)return;var c=e.key.toLowerCase();

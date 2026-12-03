@@ -123,7 +123,7 @@ function quake(t){
 }
 function floorPieces(t){
   var td=t-DS,ord=[0,1,2,3,4,5,6,7,8].sort(function(a,b){return (PCS[a].c[0]+PCS[a].c[1])-(PCS[b].c[0]+PCS[b].c[1]);}),n,i,k,pc,tp,bt,a;
-  for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60)continue;PS(pc.i);
+  for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60&&!(pc.shG&&pc.sh.some(function(S){return S.L&&S.L.z>-60;})))continue;PS(pc.i);   /* a broken slab is drawn while any of its pieces is still in view */
     tp=pc.j.map(function(q){return P(q[0],q[1],0);});bt=pc.j.map(function(q){return P(q[0],q[1],-.45);});
     g.shadowBlur=0;var shd=pc.st===2&&pc.sh;if(shd&&pc.t2===undefined)pc.t2=td;
     if(!shd){g.fillStyle="#050506";path(bt,true);g.fill();path(tp,true);g.fill();fl(.025);g.fill();

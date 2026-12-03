@@ -51,7 +51,7 @@ function actProps(t){
 /* the speaker: a big floor-standing monitor by the left edge, facing into the room. Woofer (surround, cone, dust cap), tweeter in its
    waveguide, a bass port, a grille line round the front and a small light that is on while the music plays. Clicking it switches the music off
    or on (secrets.js); while it plays, little notes float up out of it. */
-var SPK={x:.3,y:8.9,sc:3,w:.52,d:.6,z:0,h:.98};   /* sc: its size (Eric: about three times the first one); the rest are in its own units */
+var SPK={x:.3,y:11,sc:3,w:.52,d:.6,z:0,h:.98};   /* well inside one piece of floor: across the border of two (as it first was) it was dragged round, and left perched on one piece over the other's hole */   /* sc: its size (Eric: about three times the first one); the rest are in its own units */
 var SPKN={list:[],next:0,n:0};   /* the speaker's notes in the air (drawing only; nothing in the simulation reads them) */
 function noteGlyph(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);st(1,true,1.2);fl(1,true);g.beginPath();g.ellipse(-.3*r,.55*r,.42*r,.3*r,-.45,0,TAU);g.fill();
   g.beginPath();g.moveTo(.08*r,.48*r);g.lineTo(.08*r,-.9*r);g.quadraticCurveTo(.5*r,-.7*r,.62*r,-.25*r);g.stroke();g.restore();}
