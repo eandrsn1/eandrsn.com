@@ -3,7 +3,7 @@
    Which scene a clip shows is shuffled every time the timeline loops (scrPick, called from draw.js), so the screen re-edits itself: a different
    run of scenes in a different order each pass (Eric, 3 Dec 2026). People in them are the same stick figures as on the floor (scrFig).
    u runs 0..1 left to right, v 0..1 bottom to top; one unit of v is 1/A of one unit of u on screen, so a circle needs A (1.86) times the radius in v. */
-var SCN=["pong","pod","star","idk","aipac","liq","inf","house","nc","news","book","candy","gig","tree","glue","reel"];
+var SCN=["pong","pod","star","idk","aipac","liq","inf","house","nc","news","book","candy","gig","tree","glue"];
 var scrPerm={p:null,a:null,b:null};
 function scrPermOf(p){var a=SCN.map(function(_,i){return i;}),i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(rnd(sess.seed*.0007+p*13.71+i*1.37)*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* the k-th video clip of pass p (of M video clips a pass): the same shuffled run for the whole pass, and never the scene the last pass ended on */
@@ -81,7 +81,7 @@ function shot(m,d,U,red){
     var bt=d%.5,pb=Math.exp(-bt*9),R0=.2*(1+.12*pb),ra=d*.8,rb=d*.47,ph2=(1+Math.sqrt(5))/2,VV=[];
     [[-1,ph2,0],[1,ph2,0],[-1,-ph2,0],[1,-ph2,0],[0,-1,ph2],[0,1,ph2],[0,-1,-ph2],[0,1,-ph2],[ph2,0,-1],[ph2,0,1],[-ph2,0,-1],[-ph2,0,1]].forEach(function(p){var x1=p[0]*Math.cos(ra)+p[2]*Math.sin(ra),z1=-p[0]*Math.sin(ra)+p[2]*Math.cos(ra),y1=p[1]*Math.cos(rb)-z1*Math.sin(rb),z2=p[1]*Math.sin(rb)+z1*Math.cos(rb);VV.push([.5+x1/1.9*R0/A,.52+y1/1.9*R0,z2]);});
     for(i=0;i<12;i++)for(j=i+1;j<12;j++){var dx=VV[i],dy=VV[j];var dd=Math.hypot((dx[0]-dy[0])*A,dx[1]-dy[1],(dx[2]-dy[2])*R0/1.9);if(Math.abs(dd-2*R0/1.9)<.02){st((dx[2]+dy[2]>0?.95:.35)*(.75+.25*pb),red,dx[2]+dy[2]>0?1.5:1);L(dx[0],dx[1],dy[0],dy[1]);}}
-    if(pb>.05){st(.5*pb,red,1.2);path(C(.5,.52,R0*1.25/A*(2-pb),30),true);g.stroke();}
+    if(pb>.05){st(.5*pb,red,1.2);path(C(.5,.52,Math.min(.44,R0*1.25*(2-pb))/A,30),true);g.stroke();}
     for(i=0;i<44;i++){var gq=(d*.55+rnd(i*3+1))%1,ga=rnd(i*3+2)*TAU,gs2=.25+.3*rnd(i*7+5),gu=.5+Math.cos(ga)*gs2*gq/A*1.4,gv=.52+Math.sin(ga)*gs2*gq-.35*gq*gq;if(gv<.03||gu<.02||gu>.98)continue;var tw2=.5+.5*Math.sin(d*17+i*2.3);star4(gu,gv,.012+.02*tw2*(1-gq),(1-gq)*(.35+.65*tw2));}
 
   }else if(m==="aipac"){ // Track AIPAC: a chart that draws itself in, its points light up, the last one is picked out
@@ -121,7 +121,7 @@ function shot(m,d,U,red){
     var segs=[[.36,.12,.64,.12],[.64,.12,.64,.48],[.64,.48,.36,.48],[.36,.48,.36,.12],[.33,.46,.5,.74],[.5,.74,.67,.46],[.57,.62,.57,.72],[.57,.72,.61,.72],[.61,.72,.61,.55],[.46,.12,.46,.3],[.46,.3,.53,.3],[.53,.3,.53,.12],[.39,.33,.44,.33],[.44,.33,.44,.42],[.44,.42,.39,.42],[.39,.42,.39,.33],[.56,.33,.61,.33],[.61,.33,.61,.42],[.61,.42,.56,.42],[.56,.42,.56,.33]];
     st(.35,red);L(.02,.12,.98,.12);st(.95,red,1.5);var dr=d/1.3*segs.length;for(i=0;i<segs.length;i++){var sf=clamp(dr-i,0,1);if(sf<=0)break;var sg=segs[i];L(sg[0],sg[1],sg[0]+(sg[2]-sg[0])*sf,sg[1]+(sg[3]-sg[1])*sf);}
     var lit=sm(1.4,1.7,d);if(lit>0){fl(.55*lit,red);PG([[.39,.33],[.44,.33],[.44,.42],[.39,.42]],true);g.fill();PG([[.56,.33],[.61,.33],[.61,.42],[.56,.42]],true);g.fill();}
-    if(d>1.3)for(i=0;i<5;i++){var smq=((d-1.3)*.4+i/5)%1;st(.5*(1-smq)*sm(1.3,1.8,d),red);path(C(.59+.04*Math.sin(smq*5+i)+smq*.06,.76+smq*.22,.012+smq*.025),true);g.stroke();}
+    if(d>1.3)for(i=0;i<5;i++){var smq=((d-1.3)*.4+i/5)%1;st(.5*(1-smq)*sm(1.3,1.8,d),red);path(C(.59+.04*Math.sin(smq*5+i)+smq*.06,.76+smq*.15,.012+smq*.02),true);g.stroke();}
     var wv2=d>1.8?Math.sin((d-1.8)*7)*sm(1.8,2.1,d):0;
     fig(.78,.12,.32,{rh:[.82+.025*wv2,.4+.015*Math.abs(wv2)],re:[.815,.34],lh:[.845,.22]});fig(.87,.12,.3,{f:1,lh:[.84,.22],rh:[.91,.2]});
     st(.6,red);L(.2,.12,.2,.3);path(C(.2,.34,.05,12),true);ink();g.fill();g.stroke();
@@ -155,7 +155,7 @@ function shot(m,d,U,red){
 
   }else if(m==="candy"){ // Bubs Candy: sweets tumble into a bowl; the taster beside it picks one out and eats it
     st(.35,red);L(.02,.1,.98,.1);
-    for(i=0;i<6;i++){q=(d*.5+i/6)%1;u=.5+.05*Math.sin(i*2.7)+(1-q)*(rnd(i+5)-.5)*.5;v=.95-q*.68;if(v<.28)continue;a=d*4+i;var cs=Math.cos(a),sn=Math.sin(a),cr2=.024;st(.9,red,1.2);fl(.3,red);path(C(u,v,cr2,10),true);g.fill();g.stroke();
+    for(i=0;i<6;i++){q=(d*.5+i/6)%1;u=.5+.05*Math.sin(i*2.7)+(1-q)*(rnd(i+5)-.5)*.5;v=.86-q*.6;if(v<.28)continue;   /* starts low enough that a whole sweet, wrapper ends and all, is inside the screen */a=d*4+i;var cs=Math.cos(a),sn=Math.sin(a),cr2=.024;st(.9,red,1.2);fl(.3,red);path(C(u,v,cr2,10),true);g.fill();g.stroke();
       [-1,1].forEach(function(sd){PG([[u+sd*cr2*cs,v+sd*cr2*A*sn],[u+sd*(.05*cs)-.016*sn,v+sd*.05*A*sn+.016*A*cs],[u+sd*(.05*cs)+.016*sn,v+sd*.05*A*sn-.016*A*cs]],true);g.stroke();});}
     for(i=0;i<5;i++)dot(.44+i*.03,.25+.008*Math.sin(i*3),.018,.5);
     st(.95,red,1.5);ink();path(E(.5,.26,.1,.15,24,Math.PI,TAU),true);g.fill();g.stroke();L(.4,.26,.6,.26);
@@ -190,19 +190,6 @@ function shot(m,d,U,red){
     fig(.5+swg,fv3,.6,{lean:-swg*.85,lh:[.475,.86],rh:[.525,.86],le:[.45-.02*pull,.78+.04*pull],re:[.55+.02*pull,.78+.04*pull],lf:[.5+swg*1.1-.02,fv3+.01*Math.sin(d*4)],rf:[.5+swg*1.1+.025,fv3-.01*Math.sin(d*4)]});
     st(.25,red);for(i=0;i<3;i++){var cq3=(d*1.4+i/3)%1;L(.44-cq3*.04,.9,.42-cq3*.07,.9+cq3*.02);L(.56+cq3*.04,.9,.58+cq3*.07,.9+cq3*.02);}
 
-  }else if(m==="reel"){ // Showreel: the clapperboard snaps, then a strip of film runs past with a different little scene in every frame
-    var rq=d%4.4;
-    if(rq<1){var cl=1-sm(.25,.42,rq),op=cl*.55;st(.95,red,1.6);ink();PG([[.34,.2],[.66,.2],[.66,.56],[.34,.56]],true);g.fill();g.stroke();
-      var hx=.34,hy=.57,ca=Math.cos(op),sa=Math.sin(op),ap=function(t,o){return [hx+t*ca-o*sa/A,hy+t*sa*A+o*ca];};   /* the arm turns about its hinge on the left */
-      fl(.2,red);PG([ap(0,0),ap(.32,0),ap(.32,.06),ap(0,.06)],true);g.fill();g.stroke();
-      for(i=0;i<4;i++){L(ap(.02+i*.08,0)[0],ap(.02+i*.08,0)[1],ap(.06+i*.08,.06)[0],ap(.06+i*.08,.06)[1]);}
-      for(i=0;i<4;i++){var b0=[.36+i*.08,.5],b1=[.4+i*.08,.56];L(b0[0],b0[1],b1[0],b1[1]);}
-      st(.4,red);L(.37,.44,.63,.44);L(.37,.34,.63,.34);L(.5,.2,.5,.44);var sn2=Math.exp(-Math.max(0,rq-.42)*10)*(rq>.42?1:0);if(sn2>.02){st(sn2,red,1.4);for(i=0;i<8;i++){a=i/8*TAU;L(.5+.2*Math.cos(a)/A,.6+.2*Math.sin(a),.5+.28*Math.cos(a)/A,.6+.28*Math.sin(a));}}}
-    else{var off=((rq-1)*.22)%.25;st(.9,red,1.4);L(0,.24,1,.24);L(0,.76,1,.76);
-      for(i=-1;i<6;i++){var fx=i*.25-off+.03;st(.9,red,1.2);PG([[fx,.3],[fx+.19,.3],[fx+.19,.7],[fx,.7]],true);g.stroke();
-        for(j=0;j<3;j++){fl(.5,red);PG([[fx+.02+j*.07,.26],[fx+.05+j*.07,.26],[fx+.05+j*.07,.28],[fx+.02+j*.07,.28]],true);g.fill();PG([[fx+.02+j*.07,.72],[fx+.05+j*.07,.72],[fx+.05+j*.07,.74],[fx+.02+j*.07,.74]],true);g.fill();}
-        var ic=((i+Math.floor((rq-1)*.22/.25))%4+4)%4,cxu=fx+.095;st(.8,red,1.2);
-        if(ic===0){path(C(cxu,.5,.05,14),true);g.stroke();}else if(ic===1){PG([[cxu-.03,.42],[cxu+.04,.5],[cxu-.03,.58]],true);fl(.4,red);g.fill();g.stroke();}
-        else if(ic===2){fig(cxu,.36,.26,{rh:[cxu+.05,.58]});}else{for(j=0;j<3;j++)L(cxu-.06,.42+j*.06,cxu+.06,.46+j*.06*.8);}}}
+
   }
 }
