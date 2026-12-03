@@ -31,9 +31,9 @@ var curT=null,curGone=false;
 cv.addEventListener("pointerleave",function(){overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
 // the screen, the desk and the phone are clickable themselves, not only their labels
 // sideways swipe on phones
-cv.addEventListener("pointerdown",function(e){if(!panMode)return;panDrag=true;panMoved=0;panX=e.clientX;panV=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener("pointerdown",function(e){if(!panMode||DS!==null)return;panDrag=true;panMoved=0;panX=e.clientX;panV=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener("pointermove",function(e){if(!panDrag)return;var dx=e.clientX-panX;panX=e.clientX;panMoved+=Math.abs(dx);pan=clamp(pan+dx,-maxPan,maxPan);panV=panV*.6+dx*60*.4;if(reduce)draw(12);});
-["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){panDrag=false;});});
+["pointerup","pointercancel","lostpointercapture"].forEach(function(n){cv.addEventListener(n,function(){panDrag=false;});});
 cv.addEventListener("click",function(e){if(DS!==null)return;if(panMoved>8){panMoved=0;return;}if(popAt(e.clientX,e.clientY))return;if(overModel(e))return;var k=overWhat(e);if(k)pinEls[k].click();else secretClick(e.clientX,e.clientY);});
 cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved<=8&&overModel(e)){respin();spinSound();userSpin();}});
 
