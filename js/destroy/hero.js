@@ -67,16 +67,16 @@ function planRoute(){var WP=[[16.7,16.3],[11.5,15.9],[12.4,16.6],[14.2,15.4],[9.
       for(k=1;k<=n;k++){var px=x+ex*k/n,py=y+ey*k/n,pc=pcAt(px,py);cum+=el/n;t+=el/n/(cum>L*.65?spd*1.5:spd);if(pc.i>=9||!inPoly(px,py)){okp=false;break;}leave[pc.i]=t;last=pc.i;}x=path[i][0];y=path[i][1];}
     if(!okp||last!==LS.i)continue;delete leave[LS.i];return {LS:LS.i,rp:rp,S0:S0,path:path,spd:spd,L:L,trip:trip,leave:leave,wl:wl,wpath:wpath};}
   var c6=PCS[6].c,pth=findPath(14.2,15.4,c6[0],c6[1]+1.8);return {LS:6,rp:[c6[0],c6[1]],S0:[14.2,15.4],path:pth,spd:clamp(pathLen(14.2,15.4,pth)*.8833/2.96,3,7),L:pathLen(14.2,15.4,pth),trip:false,leave:{7:.5},wl:{7:-3},wpath:[]};}
-/* phones (the sideways swipe view): during destroy the view follows him by itself so he and his bubbles are always on screen: first the middle
-   of him and the rope, and from the leap on the rope itself, in the middle. You can still swipe; it follows again 3 s after the last swipe. The rope, the leap and the
-   fall are worked out in screen space, so whatever the view moves is moved with it (panShift); nothing jumps. Desktop never pans. */
+/* phones (the sideways swipe view): as the collapse starts the view eases over to put the rope in the middle, so he and his bubbles will be on
+   screen. That is the only time it moves by itself: once you swipe, it is yours. The rope, the leap and the fall are worked out in screen
+   space, so whatever moves the view moves them with it (panShift); nothing jumps. Desktop never pans. */
 function panShift(dp){if(!dp)return;var h=HERO,i;if(ROPE){ROPE.ax+=dp;for(i=0;i<ROPE.p.length;i++){ROPE.p[i][0]+=dp;ROPE.q[i][0]+=dp;}}if(h.s0)h.s0[0]+=dp;if(h.sp&&(h.mode==="fall"||h.mode==="gone"))h.sp[0]+=dp;if(h.cap)h.cap.x+=dp;
   PETS.forEach(function(q){if(q.scr)q.scr[0]+=dp;if(q.s0)q.s0[0]+=dp;});ZC[0]+=dp;}
-var dsPanLast=0,panUserT=-1e9;
+var dsPanLast=0,panUserT=-1e9,dsPanR=0;
 function dsPan(dt){if(!panMode||DS===null||!ROPE){dsPanLast=pan;return;}panShift(pan-dsPanLast);dsPanLast=pan;   /* a swipe moved the room: the rope and the rest move with it */
-  if(panDrag||performance.now()-panUserT<3000)return;   /* swiping is always allowed; the view only goes back to him 3 s after the last swipe */
+  if(!dsPanR)dsPanR=performance.now();if(panDrag||panUserT>dsPanR)return;   /* once you have swiped during the collapse the view is yours: it never moves by itself again */
   var h=HERO,rx=(RPW[0]-RPW[1])*CX*s,ex=(h.x-h.y)*CX*s,late=h.mode==="leap"||h.mode==="hang"||h.mode==="fall"||h.mode==="gone",
-  aim=late?rx:(rx+ex)*.5,tgt=clamp(W/2-bx-aim,-maxPan-W*.3,maxPan+W*.3),np=pan+(tgt-pan)*Math.min(1,dt*(late?2.4:1.4));if(Math.abs(panV)>4)return;panShift(np-pan);pan=np;dsPanLast=pan;}
+  aim=rx,tgt=clamp(W/2-bx-aim,-maxPan-W*.3,maxPan+W*.3),np=pan+(tgt-pan)*Math.min(1,dt*(late?2.4:1.4));if(Math.abs(panV)>4)return;panShift(np-pan);pan=np;dsPanLast=pan;}
 function heroInit(gT){RPW=PL.rp.slice();
   var h=HERO,n=46,i,ax=bx+pan+(RPW[0]-RPW[1])*CX*s,endY=by+(RPW[0]+RPW[1])*SY*s-3.1*s,   /* the end hangs well above head height: he has to jump up for it */
     ay=-40;h.mode="sit";h.up=false;h.x=14.2;h.y=15.35;h.gT=gT;h.scrT=0;h.snapR=0;h.dogSaid=0;h.dogLine=["you're really gonna let this dog fall?!","puppy's life hangs in the balance!","at least save the dog!"][(RND()*3)|0];   /* one of the three, if he ends up holding the dog */h.t0=gT-1.25;h.flc=0;h.stT=0;h.sndS=0;h.sayT=0;h.sayN=0;h.homed=0;h.fsnd=0;h.cap=null;h.pops=0;

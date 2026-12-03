@@ -38,7 +38,7 @@ function tpSync(){var k,b,B,o;for(k in TPB){b=TPB[k];if(b.gone)continue;B=b.body
     /* it has landed when what it was doing is suddenly stopped: that is the moment for the crash, the dust and the cracks (quake does those) */
     if(!b.landed&&th>.5&&b.wPrev>.4&&wn<b.wPrev*.55){b.landed=true;o.land=1;o.av=b.wPrev;o.max=0;}b.wPrev=wn;o.th=th;if(!b.landed)o.av=wn;
     var f=FB[k];if(f){var R9=B.R,R0=b.R0,M=[],r,c;for(r=0;r<3;r++)for(c=0;c<3;c++)M[r*3+c]=R9[r*3]*R0[c*3]+R9[r*3+1]*R0[c*3+1]+R9[r*3+2]*R0[c*3+2];   /* body attitude times the inverse of its resting attitude */
-      f.M=M;f.o=B.p;f.c=[b.c3[0],b.c3[1]];f.cz=b.c3[2];f.free=true;f.z=B.p[2]+B.rad<-.3?B.p[2]:0;}
+      f.body=B;f.M=M;f.o=B.p;f.c=[b.c3[0],b.c3[1]];f.cz=b.c3[2];f.free=true;f.z=B.p[2]+B.rad<-.3?B.p[2]:0;}
     if(B.p[2]<-60){PH.remove(B);b.gone=true;if(f)f.z=-99;}}}
 function qAxAy(ax,ay){var cx=Math.cos(ax/2),sx=Math.sin(ax/2),cy=Math.cos(ay/2),sy=Math.sin(ay/2);return [cy*cx,cy*sx,sy*cx,-sy*sx];}   /* a slab's attitude (about x, then about y) as the solver wants it */
 function unmapPt(pc,w){var X=w[0]-pc.c[0]-pc.ox,Y=w[1]-pc.c[1]-pc.oy,Z=w[2]-pc.z-pc.cz,cb=Math.cos(pc.ay),sb=Math.sin(pc.ay),ca=Math.cos(pc.ax),sa=Math.sin(pc.ax),X1=X*cb-Z*sb,Z2=X*sb+Z*cb;return [pc.c[0]+X1,pc.c[1]+Y*ca+Z2*sa,pc.cz-Y*sa+Z2*ca];}   /* mapPt backwards */
@@ -72,7 +72,7 @@ var gA=0,gDq=0;
 function shake(B){var A=gA,dq=gDq;if(B.kin)return;if(B.sleep){var hz=B.h?B.h[2]:B.r,hw=B.h?Math.min(B.h[0],B.h[1]):B.r;if(A>.45*Math.sqrt(B.mu*FLOORMU)*GRAV||A>GRAV*hw/hz*.8)PH.wake(B);else return;}B.v[0]-=gAcc[0]*dq;B.v[1]-=gAcc[1]*dq;B.v[2]-=gAcc[2]*dq;}
 /* is there something too heavy to shove aside standing at this spot? (the desk, an armchair) */
 function heavyAt(x,y){if(SB3.body&&!SB3.gone&&SB3.z<SB3.r+1&&SB3.z>-.5&&Math.hypot(x-SB3.x,y-SB3.y)<SB3.r*.85)return true;for(var k in PB){var b=PB[k],B=b.body;if(b.gone||b.m<30||B.p[2]-b.hh>1||B.p[2]+b.hh<-.2)continue;var dx=x-B.p[0],dy=y-B.p[1],R9=B.R,lx=R9[0]*dx+R9[3]*dy,ly=R9[1]*dx+R9[4]*dy;if(Math.abs(lx)<B.h[0]+.18&&Math.abs(ly)<B.h[1]+.18)return true;}return false;}
-function pbSync(b,B,cl){var R9=B.R,hh=b.hh,ext=Math.abs(R9[6])*B.h[0]+Math.abs(R9[7])*B.h[1]+Math.abs(R9[8])*B.h[2],h=cl?b.pc:b;
+function pbSync(b,B,cl){var R9=B.R,hh=b.hh,ext=Math.abs(R9[6])*B.h[0]+Math.abs(R9[7])*B.h[1]+Math.abs(R9[8])*B.h[2],h=cl?b.pc:b;if(cl)h.body=B;
   h.M=R9;h.o=[B.p[0]-R9[2]*hh,B.p[1]-R9[5]*hh,B.p[2]-R9[8]*hh];h.z=B.p[2]+ext<-.3?B.p[2]:0;h.free=true;if(cl)return;
   b.sx=B.p[0]-b.x;b.sy=B.p[1]-b.y;b.dz=B.p[2]-ext-b.z0;b.th=Math.acos(clamp(R9[8],-1,1));if(inPoly(B.p[0],B.p[1]))b.home=pcAt(B.p[0],B.p[1]).i;}
 /* the speaker (Eric, 3 Dec 2026: "it should just not move a whole lot"): fixed to its piece of floor, it only wobbles a little on its base with

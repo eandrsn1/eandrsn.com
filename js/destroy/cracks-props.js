@@ -40,11 +40,34 @@ function pbOn(k){if(DS!==null&&PB[k])bOn(PB[k]);}
    whatever floor is still up hides it. So a thing that is on its way down is drawn clipped to everywhere the standing floor is not. */
 var clipOn=false;
 function unclip(){if(clipOn){g.restore();clipOn=false;}}
-function holeClip(){unclip();var sv=[pf,pfo,tp,gx,gy,zo,rc,ym],i,k,pc,a;g.save();g.beginPath();g.rect(-80,-80,W+160,H+160);pfo=null;tp=null;gx=gy=0;zo=0;rc=null;ym=null;
-  for(i=0;i<9;i++){pc=PCS[i];if(pc.st===2||(pc.st===1&&pc.th>.5))continue;pf=i;for(k=0;k<pc.j.length;k++){a=P(pc.j[k][0],pc.j[k][1],0);if(k)g.lineTo(a[0],a[1]);else g.moveTo(a[0],a[1]);}g.closePath();}
-  pf=sv[0];pfo=sv[1];tp=sv[2];gx=sv[3];gy=sv[4];zo=sv[5];rc=sv[6];ym=sv[7];g.clip("evenodd");clipOn=true;}
+/* holeClip(hull): the same, but whatever lies inside hull (the outline on screen of the part of a thing still above the floor) is never hidden.
+   The clip is one path under the nonzero rule: the screen (+1), each piece of standing floor traced the other way round (-1, so it cuts a hole)
+   and the hull traced like the screen (+1, so it shows through the holes as well as outside them). Without this, a thing half through a hole
+   was either drawn whole, its lower part showing through the floor, or hidden whole, vanishing while half of it was still in sight. */
+function stands(pc){return !(pc.st===2||(pc.st===1&&pc.th>.5));}
+function holeClip(hull){unclip();var sv=[pf,pfo,tp,gx,gy,zo,rc,ym],i,k,pc,a,q,ar;g.save();g.beginPath();g.rect(-80,-80,W+160,H+160);pfo=null;tp=null;gx=gy=0;zo=0;rc=null;ym=null;
+  for(i=0;i<9;i++){pc=PCS[i];if(!stands(pc))continue;pf=i;q=[];for(k=0;k<pc.j.length;k++)q.push(P(pc.j[k][0],pc.j[k][1],0));ar=0;for(k=0;k<q.length;k++){a=q[(k+1)%q.length];ar+=q[k][0]*a[1]-a[0]*q[k][1];}if(ar>0)q.reverse();
+    for(k=0;k<q.length;k++){if(k)g.lineTo(q[k][0],q[k][1]);else g.moveTo(q[k][0],q[k][1]);}g.closePath();}
+  if(hull&&hull.length>2){ar=0;for(k=0;k<hull.length;k++){a=hull[(k+1)%hull.length];ar+=hull[k][0]*a[1]-a[0]*hull[k][1];}if(ar<0)hull=hull.slice().reverse();for(k=0;k<hull.length;k++){if(k)g.lineTo(hull[k][0],hull[k][1]);else g.moveTo(hull[k][0],hull[k][1]);}g.closePath();}
+  pf=sv[0];pfo=sv[1];tp=sv[2];gx=sv[3];gy=sv[4];zo=sv[5];rc=sv[6];ym=sv[7];g.clip("nonzero");clipOn=true;}
+/* the floor's height under a point, where that floor is still standing (0 where there is none): the level below which a thing is out of sight */
+function floorZ(x,y){if(!inPoly(x,y))return 0;var pc=pcAt(x,y);if(!pc||pc.i>=9||!stands(pc))return 0;return Math.min(0,mapPt(pc,x,y,0)[2]);}
+/* clip for a thing given its corners in the world: wholly above the floor, no clip; wholly below, hidden wherever floor stands; across it,
+   hidden only below the floor. The part above is found exactly: the corners above it plus the points where its edges cross it */
+var BXE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function clipCorners(cs,cx,cy){var zf=floorZ(cx,cy)-.08,lo=1e9,hi=-1e9,i,pts=[];for(i=0;i<8;i++){lo=Math.min(lo,cs[i][2]);hi=Math.max(hi,cs[i][2]);}
+  if(lo>=zf){unclip();return;}if(hi<=zf){holeClip();return;}
+  for(i=0;i<8;i++)if(cs[i][2]>=zf)pts.push(scr3(cs[i]));
+  BXE.forEach(function(e){var a=cs[e[0]],b=cs[e[1]];if((a[2]-zf)*(b[2]-zf)<0){var u=(zf-a[2])/(b[2]-a[2]);pts.push(scr3([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,zf]));}});
+  holeClip(hullOf(pts));}
+function hullOf(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});if(p.length<3)return p;function cr(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}
+  var lo=[],up=[],i;for(i=0;i<p.length;i++){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p[i])<=0)lo.pop();lo.push(p[i]);}
+  for(i=p.length-1;i>=0;i--){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p[i])<=0)up.pop();up.push(p[i]);}lo.pop();up.pop();return lo.concat(up);}
+function boxCorners(B){var R=B.R,h=B.h,out=[],sx,sy,sz;[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].forEach(function(c){sx=c[0]*h[0];sy=c[1]*h[1];sz=c[2]*h[2];
+  out.push([B.p[0]+R[0]*sx+R[1]*sy+R[2]*sz,B.p[1]+R[3]*sx+R[4]*sy+R[5]*sz,B.p[2]+R[6]*sx+R[7]*sy+R[8]*sz]);});return out;}
+function spanCorners(x,y,z0,z1,r){return [[x-r,y-r,z0],[x+r,y-r,z0],[x+r,y+r,z0],[x-r,y+r,z0],[x-r,y-r,z1],[x+r,y-r,z1],[x+r,y+r,z1],[x-r,y+r,z1]];}
 function slabGone(){return DS!==null&&pf>=0&&PCS[pf]&&PCS[pf].st===2&&PCS[pf].z<-.5;}
-function bOn(b,loose){unclip();pfo=b;if(b&&(b.free||loose)?b.z<-.5:slabGone())holeClip();}
+function bOn(b,loose){unclip();pfo=b;if(b&&(b.free||loose)){var B=b.body;if(B&&B.h&&B.R&&!b.gone){var sv=[pf,pfo];clipCorners(boxCorners(B),B.p[0],B.p[1]);pf=sv[0];pfo=sv[1];}else if(b.z<-.5)holeClip();}else if(slabGone())holeClip();}   /* a solid body: clipped exactly at the floor (clipCorners) */
 function pfN(){unclip();pfo=null;if(slabGone())holeClip();}
 function PS(i){unclip();pf=i;if(slabGone())holeClip();}
 var FB={};

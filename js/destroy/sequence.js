@@ -121,6 +121,16 @@ function quake(t){
   else if(QK===5){var lu=Math.exp(-((t*.55)%1)*6);shkX=((rnd(Math.floor(t*90))-.5)*.9+lu*Math.sin(t*23)*2.6)*amp;shkY=(rnd(Math.floor(t*90)+9)-.5)*.9*amp;}   // a fine hard buzz, with sudden lurches
   else{shkX=jx*amp;shkY=jy*amp;}
 }
+/* the cracks across a slab. Drawn with the floor, and drawn again over whatever lies flat on the floor (the timeline's tracks and clips):
+   a crack runs through what is laid on the floor, it is not hidden by it. Things standing on the floor (people, furniture) still cover them */
+function crackLines(pc,td,cpg){var k,i;
+  for(k=0;k<pc.h.length;k++){var hl=pc.h[k],gp=hl.abs?clamp((td-hl.abs)/hl.dur,0,1):clamp((cpg-hl.d)/hl.g,0,1);if(gp<=0)continue;
+      var Lh=gp*(hl.length-1),hn=Math.floor(Lh),fr=Lh-hn,ca9=hl.al*(hl.abs?.8:.4+.45*cpg),sp9=Math.max(1,Math.round(hl.length*.4)),pt9=[];
+      for(i=0;i<=hn;i++)pt9.push(P(hl[i][0],hl[i][1],0));if(fr>0&&hn<hl.length-1)pt9.push(P(hl[hn][0]+(hl[hn+1][0]-hl[hn][0])*fr,hl[hn][1]+(hl[hn+1][1]-hl[hn][1])*fr,0));
+      // wide and open where it started, a hairline at the tip
+      var h1=pt9.slice(0,sp9+1),h2=pt9.slice(sp9);if(h1.length>1){if(hl.w>1){g.strokeStyle="rgba(0,0,0,.9)";g.lineWidth=hl.w*(1.3+gp);path(h1,false);g.stroke();}st(ca9,false,hl.w*(.7+.4*gp));path(h1,false);g.stroke();}
+      if(h2.length>1){st(ca9*.7,false,Math.max(.5,hl.w*.45));path(h2,false);g.stroke();}}}
+function crackOverlay(){if(DS===null)return;var td=T-DS,n,pc;for(n=0;n<9;n++){pc=PCS[n];if(pc.st===2||!pc.h||!(pc.cg>0||pc.h.some(function(l){return l.abs&&td>l.abs;})))continue;PS(pc.i);gx=gy=0;zo=0;tp=null;g.globalAlpha=1;g.save();path([P(9.6,2.9,0),P(18.4,2.9,0),P(18.4,8.6,0),P(9.6,8.6,0)],true);g.clip();crackLines(pc,td,clamp(pc.cg||0,0,1));g.restore();}unclip();pf=-1;}   /* only over the floor timeline's footprint: elsewhere what stands on the floor must keep covering them */
 function floorPieces(t){
   var td=t-DS,ord=[0,1,2,3,4,5,6,7,8].sort(function(a,b){return (PCS[a].c[0]+PCS[a].c[1])-(PCS[b].c[0]+PCS[b].c[1]);}),n,i,k,pc,tp,bt,a;
   for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60&&!(pc.shG&&pc.sh.some(function(S){return S.L&&S.L.z>-60;})))continue;PS(pc.i);   /* a broken slab is drawn while any of its pieces is still in view */
@@ -131,12 +141,7 @@ function floorPieces(t){
     // cracks open along the inside edges shortly before the slab lets go; the true edge of the floor is always drawn
     var cr=pc.dmg||0;
     var cpg=clamp(pc.cg||0,0,1);   /* the cracks across it grow with the damage to the edges holding it (structure.js) */
-    for(k=0;k<pc.h.length;k++){var hl=pc.h[k],gp=hl.abs?clamp((td-hl.abs)/hl.dur,0,1):clamp((cpg-hl.d)/hl.g,0,1);if(gp<=0)continue;
-      var Lh=gp*(hl.length-1),hn=Math.floor(Lh),fr=Lh-hn,ca9=hl.al*(hl.abs?.8:.4+.45*cpg),sp9=Math.max(1,Math.round(hl.length*.4)),pt9=[];
-      for(i=0;i<=hn;i++)pt9.push(P(hl[i][0],hl[i][1],0));if(fr>0&&hn<hl.length-1)pt9.push(P(hl[hn][0]+(hl[hn+1][0]-hl[hn][0])*fr,hl[hn][1]+(hl[hn+1][1]-hl[hn][1])*fr,0));
-      // wide and open where it started, a hairline at the tip
-      var h1=pt9.slice(0,sp9+1),h2=pt9.slice(sp9);if(h1.length>1){if(hl.w>1){g.strokeStyle="rgba(0,0,0,.9)";g.lineWidth=hl.w*(1.3+gp);path(h1,false);g.stroke();}st(ca9,false,hl.w*(.7+.4*gp));path(h1,false);g.stroke();}
-      if(h2.length>1){st(ca9*.7,false,Math.max(.5,hl.w*.45));path(h2,false);g.stroke();}}}
+    crackLines(pc,td,cpg);}
     // the moment it lets go: chips fly from the torn edges and dust hangs where the break was
     if(td>pc.tb&&!pc.done)pc.done=true;   /* the dust and chips of a slab letting go come from the structure (strGone), at the moment it goes */
     if(shd){shards(pc,td);continue;}

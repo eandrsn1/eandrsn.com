@@ -21,7 +21,8 @@ function person(o){
   }
   var shY=y0-(kid?1.25:1.32)*k-bob+seat,hipY=y0-(fem?.52:.78)*k-bob+seat,hr=(kid?.24:.18)*k,hx=x+ln*1.4,hdY=shY-hr-.1*k,shW=(fem?.17:.23)*k,hipW=(fem?.31:.13)*k,lw=(fem?.09:.07)*k;
   var al=reveal*(o.alpha===undefined?1:o.alpha);if(al<=.01)return;g.globalAlpha=al;if(o.src&&al>.5)pplHit.push([x,y0,o.src,k]);
-  var hadClip=clipOn;if(DS!==null&&!o.hero&&!clipOn){var ow3=o.src?(o.src.parent||o.src):null;if(ow3&&ow3.air&&ow3.jz<-.7&&ow3!==HERO)holeClip();else if(pcOwn>=0&&PCS[pcOwn]&&PCS[pcOwn].st===2&&PCS[pcOwn].z<-.5)holeClip();}
+  var hadClip=clipOn;if(DS!==null&&!o.hero&&!clipOn){var ow3=o.src?(o.src.parent||o.src):null;var z09=null,hz9=1.8*(o.scale||1)*(o.kid?.7:1);if(ow3&&ow3.air&&ow3!==HERO)z09=ow3.jz||0;else if(pcOwn>=0&&PCS[pcOwn]&&!stands(PCS[pcOwn]))z09=mapPt(PCS[pcOwn],o.x,o.y,0)[2];   /* falling, or on floor that has gone: clipped exactly at the standing floor, like everything else (cracks-props.js) */
+    if(z09!==null&&z09<-.02){var sv9=[pf,pfo];clipCorners(spanCorners(o.x,o.y,z09,z09+hz9,.32),o.x,o.y);pf=sv9[0];pfo=sv9[1];}}
   var slR=0;if(upP&&!(o.hero&&HERO.sp&&(HERO.mode==="leap"||HERO.mode==="hang"||HERO.mode==="fall"))&&o.dsS!=="loose"){slR=clamp(Math.atan2(upP[0]-p[0],p[1]-upP[1])*.8,-.24,.24);if(Math.abs(slR)<.035||o.hero)slR=0;else{g.save();g.translate(p[0],p[1]);g.rotate(slR);g.translate(-p[0],-p[1]);}}
   var fell=false,cl=null;
   if(DS!==null){var dS=o.dsS,own2=o.src?(o.src.parent||o.src):null,fdr=own2&&own2.fdr&&!o.kid?own2.fdr:(rnd((o.seed||0)*7.7+3)<.5?-1:1),ft=-1;

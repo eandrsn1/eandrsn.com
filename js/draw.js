@@ -108,6 +108,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   path([P(ph,2.5,0),P(ph,7.15,0),P(ph,7.15,PHH),P(ph,2.5,PHH)],true);g.stroke();fl(.1,true);g.fill();glow(0);
   fl(1,true);path([P(ph-.2,2.5,PHH+.18),P(ph+.2,2.5,PHH+.18),P(ph,2.5,PHH)],true);g.fill();tp=null;var phG=[gx,gy];   /* the timeline section's offset, so the frosted layer below sits exactly on this pane */
 
+  crackOverlay();   /* cracks over the timeline and anything else lying on the floor (destroy/sequence.js) */
   // the camera. For one performer it rides a curved track round them, kept to the right so the softbox never drifts into shot.
   // For the two-chair conversation there is no track: two locked-off cameras, one on each speaker.
   G(4);
@@ -248,7 +249,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   st(.16);for(i=0;i<=6;i++)line(P(17+i,10.8,0),P(17+i,15.6,0));for(i=0;i<=4;i++)line(P(17,10.8+i*1.2,0),P(23,10.8+i*1.2,0));
   var u=reduce?1:clamp((t-spin.t0)/1.15,0,1),hop=u<1?Math.sin(u*Math.PI):0,rt=pose();hopOn=hop>.25;SBM=mesh;SBR=rt;var sbA=DS!==null&&SB3.on;if(sbA)rt=[rt[0]+SB3.rx,rt[1]+SB3.ry,rt[2]];
   var cz=2.3+hop*.7,Rr=1.2,c1x=Math.cos(rt[0]),s1x=Math.sin(rt[0]),c1y=Math.cos(rt[1]),s1y=Math.sin(rt[1]),c1z=Math.cos(rt[2]),s1z=Math.sin(rt[2]);
-  if(sbA){gx=gy=0;cx=SB3.x;cy=SB3.y;cz=SB3.z;if(SB3.free){pfo=IDP;if(SB3.z<-.5)holeClip();}else pf=-1;}
+  if(sbA){gx=gy=0;cx=SB3.x;cy=SB3.y;cz=SB3.z;if(SB3.free){pfo=IDP;clipCorners(spanCorners(SB3.x,SB3.y,SB3.z-SB3.r,SB3.z+SB3.r,SB3.r*.8),SB3.x,SB3.y);pfo=IDP;}else pf=-1;}
   objScr=P(cx,cy,2.3);
   if(!sbA&&!(DS!==null&&T-DS>3)){var e0=P(cx,cy,0),sq=1-hop*.3,rf2=DS!==null?1-sm(1.6,3,T-DS):1;g.globalAlpha*=rf2;fl(.06);g.beginPath();g.ellipse(e0[0],e0[1],Rr*CX*s*sq,Rr*SY*s*sq,0,0,TAU);g.fill();st(.3);g.stroke();if(rf2>0)g.globalAlpha/=rf2;}
   var SM=sbA?SB3.M:null,tv=mesh.v.map(function(p){var x=p[0],y=p[1]*c1x-p[2]*s1x,z=p[1]*s1x+p[2]*c1x,x2=x*c1y+z*s1y,z2=-x*s1y+z*c1y,x3=x2*c1z-y*s1z,y3=x2*s1z+y*c1z;
