@@ -105,8 +105,8 @@ ol.work a.ext{color:inherit;text-decoration:underline;text-decoration-color:rgba
 ol.work a.ext:hover,ol.work a.ext:focus-visible{color:#fff;text-decoration-color:currentColor;outline:none;transition:none}   /* a client's or an artist's own site, opening in a new tab */
 /* an item with more than one film: its choices appear under the title while the pointer is on it (always shown on a touch screen) */
 ol.work .opts{display:flex;gap:8px;flex-wrap:wrap;max-height:0;margin-top:0;overflow:hidden;opacity:0;
-  transition:max-height .5s cubic-bezier(.2,.8,.2,1),margin-top .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
-ol.work li:hover .opts,ol.work li:focus-within .opts{max-height:220px;margin-top:10px;opacity:1}
+  transition:max-height .45s cubic-bezier(.45,0,.2,1),margin-top .45s cubic-bezier(.45,0,.2,1),opacity .35s ease}   /* an even ease both ways, to the row's real height (--oh, set by work-player.js): it used to close from 220px, so it hung and then snapped shut (Eric, 3 Dec 2026) */
+ol.work li:hover .opts,ol.work li:focus-within .opts{max-height:var(--oh,220px);margin-top:10px;opacity:1}
 /* the choices slide out one after another from under the title, and slide back when the pointer leaves */
 ol.work .opts button{opacity:0;transform:translateX(-16px);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,background .2s,color .2s,box-shadow .2s}
 ol.work li:hover .opts button,ol.work li:focus-within .opts button{opacity:1;transform:none}

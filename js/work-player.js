@@ -18,7 +18,7 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
   var q=0,lastF=0;
   function tick(){var now=performance.now(),el=(now-t0)/1000-.3,dt=Math.min(.25,(now-(lastF||now))/1000),p;lastF=now;if(el<0){pct.textContent="0%";raf=requestAnimationFrame(tick);return;}
     if(has){var buf=0;try{if(v.buffered.length&&v.duration)buf=v.buffered.end(v.buffered.length-1)/Math.min(v.duration,12);}catch(e){}var tg=v.readyState>=3?1:Math.min(.9,Math.max(buf*.9,.9*(1-Math.exp(-el/3))));q=Math.min(tg,q+dt/1.4);p=q;}else p=Math.min(1,el/1.6);
-    pct.textContent=has||p<1?Math.round(p*100)+"%":"video coming soon";if(p>=1&&has){pl.classList.add("ready");v.play().catch(function(){});show();return;}if(p<1||has)raf=requestAnimationFrame(tick);}
+    pct.textContent=has||p<1?Math.round(p*100)+"%":"video coming soon";if(p>=1&&has){pct.textContent="100%";var k=t0;setTimeout(function(){if(k!==t0||!pl.classList.contains("on"))return;pl.classList.add("ready");v.play().catch(function(){});show();},280);return;}   /* 100% stays up a moment before the film starts (Eric, 3 Dec 2026) */if(p<1||has)raf=requestAnimationFrame(tick);}
   function open(li){var src=li.getAttribute("data-v");has=!!src;pl.classList.remove("ready","show","vert");var ar=(li.getAttribute("data-ar")||"16x9").split("x");AR=(+ar[0]||16)/(+ar[1]||9);fit();pct.textContent="0%";q=0;lastF=0;bar.value=0;tm.textContent="0:00";if(has){v.src=vsrc(src);v.dataset.fb=src;v.load();}else v.removeAttribute("src");pl.classList.add("on");sc.classList.add("on");t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     if(sgGain&&AC&&has){prevG=sgGain.gain.value||1;sgGain.gain.setTargetAtTime(.0001,AC.currentTime,.4);}
     if(has){vidOn=true;if(master&&AC)master.gain.setTargetAtTime(0,AC.currentTime,.3);}}   /* the room goes completely quiet while a film plays: music, rain, thunder, everything (Eric, 3 Dec 2026) */
@@ -51,4 +51,6 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
 Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li){if(!li.querySelector(".opts"))return;
   function follow(){var box=li.closest(".body"),t0=performance.now();if(!box)return;
     (function f(){var lb=li.getBoundingClientRect().bottom,bb=box.getBoundingClientRect().bottom-30;if(lb>bb)box.scrollTop+=Math.min(lb-bb,Math.max(2,(lb-bb)*.35));if(performance.now()-t0<900)requestAnimationFrame(f);})();}
-  li.addEventListener("mouseenter",follow);li.addEventListener("focusin",follow);});
+  var o=li.querySelector(".opts");function oh(){o.style.setProperty("--oh",o.scrollHeight+"px");}   /* the row's real height, so it opens and closes evenly */
+  oh();window.addEventListener("resize",oh);
+  li.addEventListener("mouseenter",function(){oh();follow();});li.addEventListener("focusin",function(){oh();follow();});});
