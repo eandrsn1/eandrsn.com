@@ -7,7 +7,7 @@ var KINDS=[["clear",0],["rain",.3],["rain",1],["snow",.4],["snow",.9],["storm",1
 var MONTH=new Date().getMonth(),RARE=MONTH>=5&&MONTH<=7?"meteors":null;
 var PREVIEW={"thunderstorm":"storm","northern-lights":"aurora","meteor-shower":"meteors"};
 // how likely each kind of spell is: clear, light rain, heavy rain, light snow, heavy snow, thunderstorm (about 1 spell in 24)
-var KW=[5,1.1,.7,1.4,.9,.5];
+var KW=[5,.9,.55,1.9,1.2,.5];   /* snow clearly more common than rain (Eric, 3 Dec 2026) */
 function wpick(r,ex){var tot=0,i;for(i=0;i<KW.length;i++)if(i!==ex)tot+=KW[i];r*=tot;for(i=0;i<KW.length;i++){if(i===ex)continue;r-=KW[i];if(r<=0)return i;}return 0;}
 // five-minute spells in a random order that is different every session and never repeats back to back
 function kindAt(k){

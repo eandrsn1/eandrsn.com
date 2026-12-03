@@ -7,7 +7,8 @@ function escRail(x,front){
   var i,y0,y1,a,gl=front?"rgba(5,5,6,.5)":"rgba(5,5,6,.3)";
   // rounded newel, then a level stretch, then the handrail and skirt following the slope and fading with depth
   var D=DS!==null,ee=edir<0?1:0;if(D)pf=ee?3:5;   /* the newels and the level stretch sit on the floor: they move with the slab under them, never with the truss (they used to drop through standing floor) */
-  var top=[P(x,15.1,0),P(x,14.72,.08),P(x,14.48,.38),P(x,14.52,.72),P(x,14.78,.93),P(x,15.1,.95)];
+  var tc=[[15.1,0],[14.72,.08],[14.48,.38],[14.52,.72],[14.78,.93],[15.1,.95]],top=[],ci,cj;   /* the newel curve: a smooth spline through its six points, not six straight pieces */
+  for(ci=0;ci<5;ci++){var c0=tc[Math.max(0,ci-1)],c1=tc[ci],c2=tc[ci+1],c3=tc[Math.min(5,ci+2)];for(cj=0;cj<8;cj++){var u=cj/8,u2=u*u,u3=u2*u,cr=function(a,b,c,d){return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u2+(3*b-a-3*c+d)*u3);};top.push(P(x,cr(c0[0],c1[0],c2[0],c3[0]),cr(c0[1],c1[1],c2[1],c3[1])));}}top.push(P(x,15.1,.95));
   g.fillStyle=gl;path(top,true);g.fill();st(.9,false,1.4);path(top,false);g.stroke();
   g.fillStyle=gl;path([P(x,15.1,0),P(x,16,0),P(x,16,.95),P(x,15.1,.95)],true);g.fill();st(.9,false,1.4);line(P(x,15.1,.95),P(x,16,.95));st(.55);line(P(x,15.1,0),P(x,16,0));
   for(i=0;i<11;i++){y0=16+i*.5;y1=y0+.5;a=escFade((y0+y1)/2);if(a<=.01)break;if(D)pf=escPc(ee,(y0+y1)/2).i;
