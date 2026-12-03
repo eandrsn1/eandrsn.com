@@ -143,7 +143,8 @@ ol.work .k{color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:u
 dl{margin:26px 0 0;display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:13px;line-height:1.5}
 dt{color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.08em;padding-top:2px}
 dd{margin:0}
-dd a{color:var(--tally)}
+dd a{color:var(--tally);transition:color .25s,text-shadow .25s}
+dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);text-shadow:0 0 12px rgba(var(--acc),.75),0 0 2px rgba(var(--acc),.5);transition:none} @media (hover:hover){dd a:hover{color:color-mix(in srgb,var(--tally) 72%,#fff);text-shadow:0 0 12px rgba(var(--acc),.75),0 0 2px rgba(var(--acc),.5);transition:none}}   /* the Worked with names light up and glow a little on hover (Eric, 3 Dec 2026): on at once, off gently, like every hover */
 .contact{margin-top:34px;padding-top:26px;border-top:1px solid var(--faint);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .avail{flex-basis:100%;margin:0 0 6px!important;font-size:12px!important;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;gap:9px;align-items:center}
 .avail i{width:8px;height:8px;border-radius:50%;background:var(--tally);box-shadow:0 0 10px var(--tally)}
