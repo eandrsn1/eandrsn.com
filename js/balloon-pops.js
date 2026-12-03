@@ -1,6 +1,6 @@
 "use strict";
 /* shape spin by the visitor, balloon pops */
-function userSpin(){var n=performance.now();spinRun=n-spinLast<2500?spinRun+1:1;spinLast=n;if(spinRun>=5){spinRun=0;spin.vt=T;dingAt=-1;ding("spinv");}}
+function userSpin(){if(spin.n%5===0){spin.vt=T;dingAt=-1;ding("spinv");}}   /* the victory spin: the turn that takes it from the fifth keyframe marker back round to the first, however slowly (Eric, 3 Dec 2026; it used to be any five quick turns) */
 function popAt(x,y){for(var i=balloons.length-1;i>=0;i--){var b=balloons[i];if(Math.hypot(x-b[0],y-b[1])<Math.max(13,b[2]*1.25)){b[3].special=null;b[3].stun=T+3.4;if(b[3].parent)b[3].parent.stun=T+3.4;   // they stop dead: what was that for?
   var sh=[],n=5,j,th=Math.atan2(y-b[1],x-b[0]);for(j=0;j<n;j++){var an=th+Math.PI+R(-1.5,1.5);sh.push({a:an,v:R(420,900)*(b[2]/12),l:R(.22,.5)*b[2],rot:R(0,TAU),sp:R(-30,30),c:R(-.9,.9),ph:R(0,TAU),dl:R(-.4,.4)});}
   pops.push({x:b[0],y:b[1],r:b[2],t:T,th:th,sh:sh,sd:R(0,9),fx:b[4],fy:b[5],esc:b[6],rm:{dl:R(-.15,.15)}});balloons.splice(i,1);popSound();return true;}}return false;}

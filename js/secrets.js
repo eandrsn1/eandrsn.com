@@ -9,7 +9,7 @@ function drawFreeB(){var dt=clamp(T-fbPrev,0,.05),i,b;fbPrev=T;for(i=freeB.lengt
 /* more secrets, none of them hinted at: type "eric" and he tips his cap; click the softbox and it goes dark for a few seconds;
    click the donut lamp to switch it; click the floor timeline to move the playhead; click the tip of the edge light to send it back
    the other way; click the moose and it stops and stares; hold R for three seconds for a shower of your own;
-   turn the 3D shape five times in quick succession for a victory spin */
+   turn the 3D shape from the fifth keyframe marker back to the first for a victory spin */
 var ericT=-99,sbOff=false,sbHit=null,lampOff=false,lampScr=null,phOff=0,tlNow=0,cDir=1,cHead=null,cPrevT=0,mooseHit=null,wxOv=null,wxBack=-99,spinRun=0,spinLast=0;
 /* and five more: click the phone for a burst of hearts; click the same person three times and they head for the nearest way out;
    space bar pauses the floor timeline; type "moose" and one comes up the escalator; leave the page alone for two minutes and he has a stretch */
