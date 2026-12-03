@@ -29,7 +29,7 @@ function secretClick(x,y){
   if(sbHit&&Math.hypot(x-sbHit[0],y-sbHit[1])<sbHit[2]){sbOff=!sbOff;dingAt=-1;ding("sw1");return true;}
   if(lampScr&&Math.hypot(x-lampScr[0],y-lampScr[1])<lampScr[2]){lampOff=!lampOff;dingAt=-1;ding("sw2");return true;}
   var X=(x-ox)/(CX*s),Y=(y-oy)/(SY*s),lx=(X+Y)/2-.5,ly=(Y-X)/2-.9;
-  if(lx>=7&&lx<=19&&ly>=2.5&&ly<=7.15){phOff=(((lx-7-tlNow)%12)+12)%12;return true;}
+  if(lx>=7&&lx<=19&&ly>=2.5&&ly<=7.15){phOff=(((lx-7-tlNow)%12)+12)%12;enterClick();return true;}   /* the same click as the phone (Eric, 3 Dec 2026) */
   return false;}
 
 /* type "cut": Eric calls cut from his desk and the whole room freezes like a film set (people mid-step, rain and snow hanging in the air,
