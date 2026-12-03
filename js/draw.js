@@ -71,7 +71,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   var hw=hot==="work",ph=0,playing=null;if(!tlPause&&DS===null)tlClock+=clamp(t-tlPrev,0,.1)*.8;tlPrev=t;   /* during destroy the playhead is moved by the simulation (clock.js), because where it stands decides where its pane falls */
   ph=reduce?12.4:7+((tlClock+phOff)%12);tlNow=tlClock%12;
   var vM=0,vk=0,pass=reduce?0:Math.floor((tlClock+phOff)/12);for(i=0;i<clips.length;i++)if(clips[i].tr===0)vM++;   /* each pass of the timeline shows its own shuffled run of scenes (screen.js) */
-  for(i=0;i<clips.length;i++){var c0=clips[i];if(c0.tr!==0)continue;if(ph>=c0.x&&ph<=c0.x+c0.len)playing={m:scrPick(pass,vk,vM),d:(ph-c0.x)/.8};vk++;}
+  var pm=null,px0=0;for(i=0;i<clips.length;i++){var c0=clips[i];if(c0.tr!==0)continue;var m0=scrPick(pass,vk,vM);if(m0!==pm)px0=c0.x;pm=m0;if(ph>=c0.x&&ph<=c0.x+c0.len)playing={m:m0,d:(ph-px0)/.8};vk++;}   /* two clips running with the same scene (Starboy) play as one long shot */
   function U(u,v){return P(8+8*u,.5,.9+4.3*v);}
   var flash=playing&&!reduce&&!dark?Math.exp(-playing.d*9):0;
   // the screen is a solid panel. Standing, it is drawn here; once it starts to go over it is drawn later, after whoever it lands on, so it hides them
