@@ -184,4 +184,5 @@ dd a{color:var(--tally)}
 .cheats.on li{opacity:1;transform:none}
 .cheats:not(.on) li{transition-delay:0s;transition-duration:.15s}
 @media (hover:none){.cheats{display:none!important}}
+.touch .cheats li.kb{display:none}   /* keyboard-only lines never listed on a touch device */
 @media (prefers-reduced-motion:reduce){.cheats,.cheats li{transition:none}}

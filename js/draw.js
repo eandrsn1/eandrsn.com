@@ -92,11 +92,12 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   st(.22);for(i=0;i<4;i++)line(P(7,3+i*1.3,0),P(19,3+i*1.3,0));
   for(i=0;i<=12;i++)line(P(7+i,2.55,0),P(7+i,i%4?2.8:2.95,0));
   // clips swell up as the playhead arrives and settle back after it has gone
+  CLPOLY=[];   /* each clip's outline on screen, for the cracks drawn over the timeline (crackOverlay): clips are frosted, a crack shows only faintly through them */
   for(i=0;i<clips.length;i++){var c1=clips[i],d=ph-c1.x,act2=reduce?(d>=0&&d<=c1.len?1:0):sm(-.45,.2,d)*(1-sm(c1.len-.1,c1.len+.7,d));
     if(DS!==null){act2*=1-dark;if(clipB){var cb=clipB[i];gx=.5+cb.ox;gy=.9+cb.oy;zo=cb.hz;if(cb.free&&cb.pc.z<-70)continue;bOn(cb.free?cb.pc:null,true);}}
     if(c1.tr<2){var bump=Math.exp(-Math.pow((d-.3)/.42,2)),lift=act2*(.12+.3*bump);
-      st(.45+.5*act2,hw&&act2>.5);box(c1.x,c1.y,lift,c1.len,1.1,.2,.05+.2*act2,hw&&act2>.5);}
-    else{st(.45+.3*act2);path([P(c1.x,c1.y,0),P(c1.x+c1.len,c1.y,0),P(c1.x+c1.len,c1.y+1.1,0),P(c1.x,c1.y+1.1,0)],true);g.stroke();
+      st(.45+.5*act2,hw&&act2>.5);box(c1.x,c1.y,lift,c1.len,1.1,.2,.05+.2*act2,hw&&act2>.5);if(DS!==null)CLPOLY.push(hull2([P(c1.x,c1.y,lift),P(c1.x+c1.len,c1.y,lift),P(c1.x+c1.len,c1.y+1.1,lift),P(c1.x,c1.y+1.1,lift),P(c1.x,c1.y,lift+.2),P(c1.x+c1.len,c1.y,lift+.2),P(c1.x+c1.len,c1.y+1.1,lift+.2),P(c1.x,c1.y+1.1,lift+.2)]));}
+    else{var aq=[P(c1.x,c1.y,0),P(c1.x+c1.len,c1.y,0),P(c1.x+c1.len,c1.y+1.1,0),P(c1.x,c1.y+1.1,0)];if(DS!==null){g.fillStyle=INK;path(aq,true);g.fill();CLPOLY.push(aq);}st(.45+.3*act2);path(aq,true);g.stroke();   /* the audio clips are solid too in the collapse, so a crack is not seen through them */
       for(var wx=c1.x+.12;wx<c1.x+c1.len-.05;wx+=.2){var dx=wx-ph,near=reduce||dark?0:(dx>0?Math.exp(-Math.pow(dx*2.6,2)):Math.exp(dx*1.1)),amp=(.08+rnd(wx*13)*.34)*(1+near*.55),zl=near*.42*(.4+.6*rnd(wx*7));
         a=P(wx,c1.y+.55-amp,zl);b=P(wx,c1.y+.55+amp,zl);st(.35+near*.3);line(a,b);if(near>.03){st(near,true);line(a,b);}}}
   }
@@ -215,7 +216,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
     }
     if(sp>.12&&DS===null)a2.dir=(a2.vx-a2.vy)>=0?1:-1;
     var px9=a2.x,py9=a2.y;if(DS!==null&&!kid){var pt9=clamp(T-(a2._pt||T),0,.05);a2._pt=T;if(a2._px===undefined||a2.air||a2.dsS==="loose"||a2.dsS==="jump"||a2.dsS==="lunge"||a2.dsS==="legs"){a2._px=px9;a2._py=py9;}else{var dd9=Math.hypot(px9-a2._px,py9-a2._py),ms9=11*pt9;if(dd9>ms9&&dd9<4){a2._px+=(px9-a2._px)/dd9*ms9;a2._py+=(py9-a2._py)/dd9*ms9;}else{a2._px=px9;a2._py=py9;}}a2._pc=a2.pcI;px9=a2._px;py9=a2._py;}
-    var ds9=par2.escRun?"flee":par2.dsS==="lunge"?"jump":par2.dsS,sq9=Math.hypot(a2.vx||0,a2.vy||0);if((ds9==="flee"||ds9==="escape"||ds9==="dodge")&&sq9<=.12&&Math.hypot((par2.vx||0),(par2.vy||0))<=.12)ds9="brace";var ft9=par2.fallT;if(kid&&DS!==null){if(a2.lag9===undefined){a2.lag9=R(.15,.7);a2.kst=[(RND()*5)|0,(RND()*5)|0];}if(a2.pds!==ds9){a2.pds=ds9;a2.pdT=T+(ds9==="loose"||ds9==="jump"||ds9==="ledge"?0:a2.lag9);}
+    var ds9=par2.escRun?"flee":par2.dsS==="lunge"?"jump":par2.dsS,sq9=Math.hypot(a2.vx||0,a2.vy||0);if((ds9==="flee"||ds9==="escape"||ds9==="dodge")&&sq9<=.12&&Math.hypot((par2.vx||0),(par2.vy||0))<=.12)ds9="brace";var ft9=par2.fallT;if(kid&&DS!==null){if(a2.lag9===undefined){a2.lag9=R(.15,.7);a2.kst=[[0,1,2,4,0][(RND()*5)|0],(RND()*5)|0];}if(a2.pds!==ds9){a2.pds=ds9;a2.pdT=T+(ds9==="loose"||ds9==="jump"||ds9==="ledge"?0:a2.lag9);}
       if(T<a2.pdT&&a2.kds!==undefined)ds9=a2.kds;else{if(ds9==="fallen"&&a2.kds!=="fallen")a2.kfT=T;a2.kds=ds9;}if(ds9==="fallen")ft9=a2.kfT||ft9;}
     ppl.push({perf:false,cst:kid&&a2.kst?a2.kst[0]:par2.cst||0,rst:kid&&a2.kst?a2.kst[1]:par2.rst||0,dsS:ds9,hold:kid?[par2.x,par2.y,.7]:par2.hold,fallT:ft9,looseT:par2.looseT,src:a2,special:a2.special,dir:a2.dir||1,x:px9,y:py9,scale:a2.scale,type:a2.type,kid:kid||!!a2.kidSolo,dist:a2.dist,moving:sp>.12,lean:(a2.vx-a2.vy)/1.2,act:inAct&&gk?gk.kind:"",alpha:DS!==null?Math.max(a2.alpha,Math.min(1,(T-DS)*2)):a2.alpha*(a2.y>16&&a2.x<3.2?escFade(a2.y):a2.y<0?1-sm(1,4,-a2.y):1),seed:a2.seed,think:kid?null:a2.think,speaking:speaking&&!reduce&&DS===null,a:kid?.75:.8});
   }

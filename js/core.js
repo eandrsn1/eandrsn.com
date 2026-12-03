@@ -81,5 +81,5 @@ function outCubic(u){u=1-u;return 1-u*u*u;}
 function back(u){var c=1.70158*1.4;return u<.5?(Math.pow(2*u,2)*((c+1)*2*u-c))/2:(Math.pow(2*u-2,2)*((c+1)*(u*2-2)+c)+2)/2;}
 function G(i){unclip();g.globalAlpha=1;zo=0;reveal=1;gx=gy=0;pfo=null;pf=DS===null?-1:PF[i];tp=null;if(DS!==null&&pf>=0&&PCS[pf].st===2&&PCS[pf].z<-.5)holeClip();if(IRI&&!reduce)RED=iriAt(T*.11+i*.055);}
 /* touch devices (phone, iPad: no hover, a finger for a pointer) say "tap" where the site says "click". A laptop with a touch screen still has a trackpad, so it keeps "click". */
-var TOUCH=!!(window.matchMedia&&matchMedia("(hover:none) and (pointer:coarse)").matches);
+var TOUCH=!!(window.matchMedia&&matchMedia("(hover:none) and (pointer:coarse)").matches);if(TOUCH)document.documentElement.classList.add("touch");
 function tapW(s){return TOUCH?String(s).replace(/\bclick/g,"tap").replace(/\bClick/g,"Tap").replace(/\bCLICK/g,"TAP"):s;}

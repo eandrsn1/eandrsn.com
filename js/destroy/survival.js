@@ -34,7 +34,7 @@ function callHelp(a,M){var b=null,bd=3.6,i,h;for(i=0;i<adults.length;i++){h=adul
   if(!b||RND()>.75)return;b.helping=a;a.helper=b;b.anc=[a.plan.gx+(a.plan.lx-a.plan.gx)*.75,a.plan.gy+(a.plan.ly-a.plan.gy)*.75];b.hold=[a.plan.gx+(a.plan.lx-a.plan.gx)*.12,a.plan.gy+(a.plan.ly-a.plan.gy)*.12,.02];b.path=[[b.anc[0],b.anc[1]]];b.dsS="flee";}
 // let go of the floor: from here they fall on their own, with whatever speed they and the slab had, turning slowly
 function release(a,pc,dz){if(a.kids&&a.kids.length)kidsGo(a,pc.st!==2?1:0,T-DS);var m=mapPt(pc,a.x,a.y,dz||0);a.lay=a.dsS==="fallen"||a.dsS==="crawl";a.dsS="loose";a.looseT=T;a.air=true;a.x=m[0];a.y=m[1];a.jz=m[2];
-  a.fv=[(pc.vx||0)+(a.svx||0)+R(-.35,.35),(pc.vy||0)+(a.svy||0)+R(-.35,.35),(pc.vz||0)+R(0,.5)];a.spin=R(.5,2)*(RND()<.5?-1:1);}
+  a.fv=[(pc.vx||0)+(a.svx||0)+R(-.35,.35),(pc.vy||0)+(a.svy||0)+R(-.35,.35),(pc.vz||0)+R(0,.5)];var fh=Math.hypot(a.fv[0],a.fv[1]),fm=a.dsS==="loose"&&a.lay?1.6:3;if(fh>fm){a.fv[0]*=fm/fh;a.fv[1]*=fm/fh;}a.fv[2]=Math.min(a.fv[2],.8);   /* nobody is flung: what they leave with is what the floor under them was doing, a slip at most (a person lying down used to be thrown sideways at up to 11 m/s) */a.spin=R(.5,2)*(RND()<.5?-1:1);}
 /* getting up off the floor. Nobody pivots up on their feet: they push up on their arms, bring their knees in under them, hands on the knees, and stand,
    so they end up standing roughly where their hips were, not where their feet were. riW is that step, in floor units, checked against the floor first. */
 var UPRIGHT={brace:1,flee:1,escape:1,dodge:1,cling:1,calm:1};

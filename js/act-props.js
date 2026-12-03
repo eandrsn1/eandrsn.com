@@ -55,7 +55,7 @@ var SPK={x:.3,y:9.9,sc:3,w:.52,d:.6,z:0,h:.98};   /* well inside one piece of fl
 var SPKN={list:[],next:0,n:0};   /* the speaker's notes in the air (drawing only; nothing in the simulation reads them) */
 function noteGlyph(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);st(1,true,1.2);fl(1,true);g.beginPath();g.ellipse(-.3*r,.55*r,.42*r,.3*r,-.45,0,TAU);g.fill();
   g.beginPath();g.moveTo(.08*r,.48*r);g.lineTo(.08*r,-.9*r);g.quadraticCurveTo(.5*r,-.7*r,.62*r,-.25*r);g.stroke();g.restore();}
-function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn&&sgGain&&DS===null;if(DS!==null&&PB.spk)pbOn("spk");else{pf=-1;pfo=null;}   /* in the collapse it is a loose heavy body (bodies.js): drawn where it rests, carried to where its body is */
+function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn&&DS===null;   /* lit from the very first frame (it used to wait for the song to finish loading, so it was dark for a moment after "enter") */if(DS!==null&&PB.spk)pbOn("spk");else{pf=-1;pfo=null;}   /* in the collapse it is a loose heavy body (bodies.js): drawn where it rests, carried to where its body is */
   function Q(u,v,w){return P(X+u*c,Y+v*c,w*c);}
   /* cabinet */
   st(.8);box(X,Y,k.z*c,k.w*c,k.d*c,k.h*c,.08);
@@ -70,7 +70,8 @@ function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn
   st(.5);path([F(.18,.07),F(k.d-.18,.07),F(k.d-.18,.11),F(.18,.11)],true);g.stroke();   /* bass port */
   [[.05,.05],[k.d-.05,.05],[.05,k.h-.05],[k.d-.05,k.h-.05]].forEach(function(q){var sp=F(q[0],q[1]);fl(.5);g.beginPath();g.arc(sp[0],sp[1],Math.max(.8,.008*s*c),0,TAU);g.fill();});   /* the grille's corner screws */
   var led=F(k.d-.08,k.h-.09);if(on)glow(1,true);fl(on?1:.18,on);g.beginPath();g.arc(led[0],led[1],Math.max(1.6,.026*s*c),0,TAU);g.fill();glow(0);   /* the power light, glowing while it plays */
-  var c1=F(0,0),c2=F(k.d,k.h),c3=Q(0,0,k.z+k.h);spkHit=[(c1[0]+c2[0]+c3[0])/3,(c1[1]+c2[1])/2,Math.max(16,Math.abs(c2[0]-c3[0])*.7+8),Math.max(22,Math.abs(c1[1]-c3[1])*.6+8)];
+  var hc=[],hx2=0,hy2=0;[0,k.w].forEach(function(u){[0,k.d].forEach(function(v){[k.z,k.z+k.h].forEach(function(w){hc.push(Q(u,v,w));});});});for(i=0;i<40;i++){a=i/40*TAU;hc.push(F(k.d/2+.26*Math.cos(a),.33+.26*Math.sin(a)));}hc=hull2(hc);hc.forEach(function(q){hx2+=q[0];hy2+=q[1];});hx2/=hc.length;hy2/=hc.length;   /* what can be clicked: the whole speaker as it is seen, the lit ring included, and a few pixels round it (Eric: it felt hit and miss) */
+  spkHit=hc.map(function(q){var ex=q[0]-hx2,ey=q[1]-hy2,el=Math.hypot(ex,ey)||1;return [q[0]+ex/el*8,q[1]+ey/el*8];});
   /* notes drifting up out of it: a new one about every 0.85 s while the music plays. Switching the music off only stops new ones;
      those already in the air finish rising and fade out */
   if(!reduce){if(on&&t>=SPKN.next){SPKN.list.push({t0:t,n:SPKN.n++});SPKN.next=t+(partyK()?.28:.85);}if(!on)SPKN.next=Math.max(SPKN.next,t);

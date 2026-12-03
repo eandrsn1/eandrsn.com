@@ -12,7 +12,7 @@ function destroy(){if(DS!==null||reduce||!document.body.classList.contains("in")
   for(i2=0;i2<9;i2++){var pcq=PCS[i2];pcq.tb=i2===PL.LS?gT:PL.leave[i2]!==undefined?Math.min(gT-.04,gT-3.08+PL.leave[i2]+R(.3,.55)+(PL.trip?.36:0)):tms[Math.round(ordS.indexOf(i2)*6/Math.max(1,ordS.length-1))]+R(-.25,.25);if(i2!==PL.LS&&PL.leave[i2]===undefined&&PL.wl[i2]!==undefined)pcq.tb=Math.max(pcq.tb,gT+PL.wl[i2]+R(.8,1.4));   /* nothing he has yet to cross goes before he has crossed it */pcq.wx=R(-.32,.32);pcq.wy=R(-.32,.32);pcq.ln=null;if(RND()<.55&&pcq.tb>5.6){var la=R(0,TAU),lm=R(.1,.21)*(i2===PL.LS||PL.leave[i2]!==undefined?.55:1);pcq.ln={t:R(Math.max(3.5,pcq.tb-4.6),pcq.tb-1.3),dz:R(.15,.5),ax:Math.cos(la)*lm,ay:Math.sin(la)*lm,hit:0};}pcq.dx=R(-.5,.5);pcq.dy=R(-.5,.5);pcq.st=0;pcq.vx=pcq.vy=pcq.vz=0;pcq.wvx=pcq.wvy=0;pcq.tb2=0;}qPrev=T;
   for(i2=9;i2<PCS.length;i2++){PCS[i2].wx=R(-.7,.7);PCS[i2].wy=R(-.7,.7);PCS[i2].dx=R(-.4,.4);PCS[i2].dy=R(-.4,.4);}
   // an escalator cannot outlast the slab it hangs from: its lengths go with that slab at the latest, or break away sooner
-  [[0,5],[1,3]].forEach(function(d){var hold=PCS[d[1]].tb,first=Math.min(R(5.2,9.5),hold-.2);ESEG[d[0]].forEach(function(sg,k){sg.tb=Math.min(first+(k===0?R(.5,1.4):R(0,1.6)),hold);sg.sag=Math.max(1.5,Math.min(R(3.2,4.6),first-1));});});
+  [[0,5],[1,3]].forEach(function(d){var hold=PCS[d[1]].tb,first=Math.min(R(5.2,9.5),hold-.2);ESEG[d[0]].forEach(function(sg,k){sg.wx=Math.abs(sg.wx)*(d[0]?1:-1);sg.dy=Math.abs(sg.dy)*(d[0]?-1:1);   /* a length of truss tips its far end down and drifts away from the floor edge, never in under the floor */sg.tb=Math.min(first+(k===0?R(.5,1.4):R(0,1.6)),hold);sg.sag=Math.max(1.5,Math.min(R(3.2,4.6),first-1));});});
   var A=PCS[0].tb,kit=roll.act===1,pod2=roll.act===7,w1=Math.min(R(4.6,9.5),A-3.4),sa=R(0,TAU);
   TOPS={scr:{pv:[13.5,.5],d:[0,1],L:5.2,w:4,t0:Math.min(R(4.4,8),PCS[1].tb-2.2),dur:R(1.2,1.6)},
     ph:{pv:[28.75,8.5],d:[0,1],L:3.45,w:.9,t0:Math.min(R(3.8,6.5),PCS[4].tb-1.8),dur:R(.9,1.2)},
@@ -47,7 +47,8 @@ function quake(t){
     var pre=i<9?(pc.dmg||0):sm(pc.tb-4,pc.tb,td),jit=   /* a slab sags as the edges holding it crack */Math.sin(t*37+i*2)*.012*Math.min(1,td/1.5);
     if(i>=9){   // lengths of escalator: sag from the top, then drop
       pc.z=jit-pre*.1;pc.ax=pc.wx*.05*pre;pc.ay=pc.wy*.05*pre;pc.ox=pc.oy=0;
-      if(td>pc.sag){if(!pc.sgd){pc.sgd=1;if(pc===ESEG[pc.e][0]){puffW(pc.e?21.1:1.8,pc.e?.4:15.6,6,45,10);}}var u=(td-pc.sag)/.55,bn=1-Math.exp(-u*3.2)*Math.cos(u*8);pc.z-=.55*bn;pc.ax+=.09*bn*(pc.e?-1:1);amp+=Math.exp(-(td-pc.sag)*3.5)*1.6;}
+      if(td>pc.sag){if(!pc.sgd){pc.sgd=1;if(pc===ESEG[pc.e][0]){puffW(pc.e?21.1:1.8,pc.e?.4:15.6,6,45,10);}}var u=(td-pc.sag)/.55,bn=1-Math.exp(-u*3.2)*Math.cos(u*8);if(pc!==ESEG[pc.e][0])pc.z-=.55*bn;pc.ax+=.09*bn*(pc.e?1:-1);amp+=Math.exp(-(td-pc.sag)*3.5)*1.6;}
+      if(pc===ESEG[pc.e][0]&&tau<=0){var hs=PCS[pc.e?3:5],hy=pc.e?0:16,zw=mapPt(hs,pc.c[0],hy,0)[2];pc.z=0;pc.z=zw-mapPt(pc,pc.c[0],hy,0)[2];}   /* the top length still hangs on the floor edge: it turns about that edge and its top stays level with the floor there */
       if(tau>0){pc.z-=GRAV/2*tau*tau;pc.ax+=pc.wx*tau*(1+.7*tau);pc.ay+=pc.wy*tau*(1+.7*tau);var dr=Math.max(0,tau-.5);pc.ox=pc.dx*dr;pc.oy=pc.dy*dr;amp+=Math.exp(-tau*3)*2.4;}
       continue;}
     if(pc.st===0){pc.z=jit-pre*.1;pc.ax=pc.wx*.05*pre;pc.ay=pc.wy*.05*pre;pc.ox=pc.oy=0;
@@ -93,7 +94,7 @@ function quake(t){
       for(i=0;i<adults.length;i++){var a=adults[i];if(a.state==="gone"||!a.dsS||a.dsS==="loose"||a.air)continue;
         var al2=(a.x-o.pv[0])*o.d[0]+(a.y-o.pv[1])*o.d[1],lat=(a.x-o.pv[0])*o.d[1]-(a.y-o.pv[1])*o.d[0];if(al2<.25||Math.abs(lat)>o.w)continue;
         var down=a.dsS==="fallen",hp=down?.35:a.dsS==="cling"?1:1.5;if(Math.hypot(al2,down?.35:hp)>o.L)continue;
-        if(!down&&free>=Math.atan2(al2,hp)){a.dsS="fallen";a.fallT=T;a.fdr=o.d[0]-o.d[1]>=0?1:-1;a.pin=true;a.hitBy=o;a.hitA=Math.atan2(al2,hp);a.hitM=Math.atan2(al2,.35);down=true;}
+        if(!down&&free>=Math.atan2(al2,hp)){a.dsS="fallen";a.fallT=T;a.fdr=o.d[0]-o.d[1]>=0?1:-1;a.pin=true;a.hitBy=o;a.hitT=T;a.hitA=Math.atan2(al2,hp);a.hitM=Math.atan2(al2,.35);down=true;}
         if(down&&a.hitBy!==o&&tk==="scr"&&free>=Math.atan2(al2,.35)-.06){a.pin=true;a.hitBy=o;a.hitM=Math.atan2(al2,.35);a.hitA=a.hitM-.05;a.path=[];}   /* already on the floor when it arrives: it lands on them all the same */
         if(down&&tk==="scr"&&a.hitBy===o){a.dead=true;a.pin=true;}
         if(down&&tk!=="scr"&&Math.atan2(al2,.35)>free-.2)o.max=Math.min(o.max,Math.atan2(al2,.35));}
@@ -130,7 +131,17 @@ function crackLines(pc,td,cpg){var k,i;
       // wide and open where it started, a hairline at the tip
       var h1=pt9.slice(0,sp9+1),h2=pt9.slice(sp9);if(h1.length>1){if(hl.w>1){g.strokeStyle="rgba(0,0,0,.9)";g.lineWidth=hl.w*(1.3+gp);path(h1,false);g.stroke();}st(ca9,false,hl.w*(.7+.4*gp));path(h1,false);g.stroke();}
       if(h2.length>1){st(ca9*.7,false,Math.max(.5,hl.w*.45));path(h2,false);g.stroke();}}}
-function crackOverlay(){if(DS===null)return;var td=T-DS,n,pc;for(n=0;n<9;n++){pc=PCS[n];if(pc.st===2||!pc.h||!(pc.cg>0||pc.h.some(function(l){return l.abs&&td>l.abs;})))continue;PS(pc.i);gx=gy=0;zo=0;tp=null;g.globalAlpha=1;g.save();path([P(9.6,2.9,0),P(18.4,2.9,0),P(18.4,8.6,0),P(9.6,8.6,0)],true);g.clip();crackLines(pc,td,clamp(pc.cg||0,0,1));g.restore();}unclip();pf=-1;}   /* only over the floor timeline's footprint: elsewhere what stands on the floor must keep covering them */
+var CLPOLY=[];
+/* the outline of a set of screen points (gift wrapping): a clip's silhouette */
+function hull2(pts){var o=[],i,p=0,q,n=pts.length;for(i=1;i<n;i++)if(pts[i][0]<pts[p][0])p=i;var s0=p,g9=0;do{o.push(pts[p]);q=(p+1)%n;for(i=0;i<n;i++){var cr=(pts[q][0]-pts[p][0])*(pts[i][1]-pts[p][1])-(pts[q][1]-pts[p][1])*(pts[i][0]-pts[p][0]);if(cr<0)q=i;}p=q;}while(p!==s0&&++g9<n+1);return o;}
+/* cracks over the timeline's tracks, never over a clip: the clips are frosted glass, so under them the crack shows only as a faint blur (Eric, 3 Dec 2026) */
+function crackOverlay(){if(DS===null)return;var td=T-DS,n,pc,k;for(n=0;n<9;n++){pc=PCS[n];if(pc.st===2||!pc.h||!(pc.cg>0||pc.h.some(function(l){return l.abs&&td>l.abs;})))continue;PS(pc.i);gx=gy=0;zo=0;tp=null;g.globalAlpha=1;
+  var fp=[P(9.6,2.9,0),P(18.4,2.9,0),P(18.4,8.6,0),P(9.6,8.6,0)];
+  g.save();g.beginPath();fp.forEach(function(q,i){if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});g.closePath();
+  for(k=0;k<CLPOLY.length;k++){var cq=CLPOLY[k];g.moveTo(cq[0][0],cq[0][1]);for(var m=1;m<cq.length;m++)g.lineTo(cq[m][0],cq[m][1]);g.closePath();}
+  g.clip("evenodd");crackLines(pc,td,clamp(pc.cg||0,0,1));g.restore();
+  if(CLPOLY.length){g.save();g.beginPath();for(k=0;k<CLPOLY.length;k++){var cp=CLPOLY[k];g.moveTo(cp[0][0],cp[0][1]);for(var m2=1;m2<cp.length;m2++)g.lineTo(cp[m2][0],cp[m2][1]);g.closePath();}g.clip("nonzero");g.globalAlpha=.16;crackLines(pc,td,clamp(pc.cg||0,0,1));g.filter="none";g.globalAlpha=1;g.restore();}}
+  unclip();pf=-1;}   /* only over the floor timeline's footprint: elsewhere what stands on the floor must keep covering them */
 function floorPieces(t){
   var td=t-DS,ord=[0,1,2,3,4,5,6,7,8].sort(function(a,b){return (PCS[a].c[0]+PCS[a].c[1])-(PCS[b].c[0]+PCS[b].c[1]);}),n,i,k,pc,tp,bt,a;
   for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60&&!(pc.shG&&pc.sh.some(function(S){return S.L&&S.L.z>-60;})))continue;PS(pc.i);   /* a broken slab is drawn while any of its pieces is still in view */

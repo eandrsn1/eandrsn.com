@@ -18,7 +18,8 @@ reEl.addEventListener("click",function(){if(reGo)return;reGo=true;dingAt=-1;ding
 if(reduce){pctEl.hidden=true;enterEl.hidden=false;}else requestAnimationFrame(counting);
 var typed="",rHold={},WXK={r:["rain",.7],t:["storm",1],s:["snow",.7],n:["aurora",1],c:["clear",0]};   // hold R, T, S or N for three seconds: rain, thunderstorm, snow, northern lights
 ["pointermove","pointerdown"].forEach(function(n){document.addEventListener(n,function(){lastInput=performance.now();},{passive:true});});
-document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKey||!e.key)return;var c=e.key.toLowerCase();
+document.addEventListener("keydown",function(e){if(TOUCH||e.metaKey||e.ctrlKey||e.altKey||!e.key)return;var c=e.key.toLowerCase();   /* phones and tablets: no typed secrets at all (Eric, 3 Dec 2026) */
+
   lastInput=performance.now();
   if(c.length===1&&c!==" "){typed=(typed+c).slice(-7);if(typed.slice(-4)==="eric")ericT=T;if(typed.slice(-5)==="moose")callMoose();if(typed.slice(-2)==="di")partyLoad();if(typed.slice(-5)==="disco")partyGo();if(typed.slice(-5)==="cheat"||typed.slice(-6)==="secret")cheatT();}
   if(c===" "&&document.body.classList.contains("in")&&!scrim.classList.contains("on")&&!(document.activeElement&&/^(BUTTON|A)$/.test(document.activeElement.tagName))){e.preventDefault();tlPause=!tlPause;}
@@ -27,7 +28,7 @@ document.addEventListener("keyup",function(e){var c=e.key?e.key.toLowerCase():""
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&!enterEl.hidden&&!loadEl.classList.contains("out")){e.preventDefault();enterEl.click();}});
 /* the click sound on enter: fetched while the counter runs, so it can play the moment the click builds the sound (Eric, 3 Dec 2026; first click of the Epidemic "User Interface, Click, Button, Press" variations) */
 var enterBytes=null;fetch("enter.mp3").then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){enterBytes=b;}).catch(function(){});
-function enterClick(){if(!AC||!uiBus||!enterBytes)return;AC.decodeAudioData(enterBytes.slice(0),function(buf){var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=buf;gn.gain.value=.5;src.connect(gn);gn.connect(uiBus);src.start();},function(){});}
+var enterBuf=null;function enterClick(){if(!AC||!uiBus)return;var go=function(buf){enterBuf=buf;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=buf;gn.gain.value=.5;src.connect(gn);gn.connect(uiBus);src.start();};if(enterBuf)go(enterBuf);else if(enterBytes)AC.decodeAudioData(enterBytes.slice(0),go,function(){});}   /* also played on every click of the phone (secrets.js); decoded once, then kept */
 enterEl.addEventListener("click",function(){
   loadEl.classList.add("out");document.body.classList.add("in");startSound();
   enterClick();

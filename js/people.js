@@ -169,12 +169,13 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
         if(tilt>.13&&!a.pin||tilt>.45){var acc=Math.max(.3,(tilt-.1)*9)/tilt*tilt/Math.max(tilt,.01);a.svx=(a.svx||0)+gxs*acc*dt;a.svy=(a.svy||0)+gys*acc*dt;var sx2=a.x+a.svx*dt,sy2=a.y+a.svy*dt;
           if(solidAt(sx2,sy2,pc.i)){if(!solidAt(sx2,a.y,pc.i)){a.x=sx2;a.svy=0;}else if(!solidAt(a.x,sy2,pc.i)){a.y=sy2;a.svx=0;}else{a.svx=a.svy=0;}}else{a.x=sx2;a.y=sy2;}   // brought up short by anything solid, or deflected along it
           if(pc.p?!inP(pc.p,a.x,a.y):(td>pc.tb+.5)){if(pc.p&&!a.grabO){a.grabO=1;if(grabEdge(a,pc,td,true)){a.svx=a.svy=0;continue;}}release(a,pc);continue;}}
-        else if(!a.pin&&!broke&&tilt<.12&&T-a.fallT>a.up&&!a.hlp){a.trip=false;if(a.cst===undefined)a.cst=(RND()*5)|0;if(RND()<.12+.25*a.agile){riseStart(a,R(1.5,2.2),RND()<clamp(.15+shkAmp*.18,0,.75)?R(.3,.8):0);}else{a.dsS="crawl";a.crT=T;a.crD=R(1.4,3.6);pickAnchor(a,pc);}}                                   // not hurt, and the floor is still there: on to hands and knees   // only tripped, and the floor is still there: back on their feet
+        else if(!a.pin&&!broke&&tilt<.12&&T-a.fallT>a.up&&!a.hlp){a.trip=false;if(a.cst===undefined)a.cst=[0,1,2,4,0][(RND()*5)|0];   /* no "shuffling backwards sat down" (3): drawn as a stiff body leaning back off its feet, it read as someone stuck standing at 45 degrees (Eric, 3 Dec 2026) */if(RND()<.12+.25*a.agile){riseStart(a,R(1.5,2.2),RND()<clamp(.15+shkAmp*.18,0,.75)?R(.3,.8):0);}else{a.dsS="crawl";a.crT=T;a.crD=R(1.4,3.6);pickAnchor(a,pc);}}                                   // not hurt, and the floor is still there: on to hands and knees   // only tripped, and the floor is still there: back on their feet
         }}
     humanStep(td,dt);
     /* which way each of them faces, from how they are moving. (The drawing used to set this; anything the simulation reads has to be set in the simulation.) */
     for(i=0;i<adults.length;i++){a=adults[i];if(Math.hypot(a.vx||0,a.vy||0)>.12)a.dir=(a.vx-a.vy)>=0?1:-1;}for(i=0;i<kids.length;i++){a=kids[i];if(Math.hypot(a.vx||0,a.vy||0)>.12)a.dir=(a.vx-a.vy)>=0?1:-1;}
-  }else
+  }else{
+  var NB=[];for(i=0;i<adults.length;i++){a=adults[i];if(a.state!=="gone"&&a.state!=="rideIn"&&a.state!=="rideOut"&&a.state!=="leaving")NB.push(a);}for(i=0;i<kids.length;i++){a=kids[i];if(a.parent&&a.parent.state!=="gone"&&a.parent.state!=="rideIn"&&a.parent.state!=="rideOut")NB.push(a);}   /* everyone on the floor, for keeping out of each other's way */
   for(i=0;i<adults.length;i++){a=adults[i];
     if(a.state==="gone"){a.tAct-=dt;if(a.tAct<=0)spawn(a);continue;}
     a.alpha+=((a.state==="leaving"?0:1)-a.alpha)*Math.min(1,dt*4);
@@ -191,15 +192,23 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
     if(d<.14){a.path.shift();if(!a.path.length){if(a.goal.kind==="leave")a.state=a.goal.esc?"rideOut":"leaving";else{a.state="act";a.tAct=dur(a);}continue;}
       tg=a.path[0];dx=tg[0]-a.x;dy=tg[1]-a.y;d=Math.hypot(dx,dy)||1;}
     var sp=a.speed*(a.path.length===1?clamp(d/.7,.3,1):1),wx=dx/d*sp,wy=dy/d*sp,sx=0,sy=0;
-    for(j=0;j<adults.length;j++){b=adults[j];if(b===a||b.state==="gone")continue;var ex=a.x-b.x,ey=a.y-b.y,dd=Math.hypot(ex,ey);
-      if(dd<.8&&dd>.001){var f=(.8-dd)*2.4;sx+=ex/dd*f;sy+=ey/dd*f;}}
-    var q=Math.min(1,dt*7);a.vx+=(wx+sx-a.vx)*q;a.vy+=(wy+sy-a.vy)*q;
+    /* like people in a museum: everyone they might bump into, children too, is seen coming. Whoever is on course to pass too close
+       steps aside early (always to the same hand, so two people meeting head on both give way and pass), and slows if it is tight;
+       and nobody ever ends up inside anybody else (Eric, 3 Dec 2026: they walked straight into each other, and adults through children) */
+    var ux=wx/(Math.hypot(wx,wy)||1),uy=wy/(Math.hypot(wx,wy)||1),brk=0;
+    for(j=0;j<NB.length;j++){b=NB[j];if(b===a)continue;var rr=b.kid?.36:.44,rx=b.x-a.x,ry=b.y-a.y,dd=Math.hypot(rx,ry);if(dd>3.2||dd<.001)continue;
+      if(dd<rr+.3){var f=(rr+.3-dd)/.3*1.3;sx-=rx/dd*f;sy-=ry/dd*f;}                                                  /* personal space */
+      var rvx=(b.vx||0)-wx,rvy=(b.vy||0)-wy,vv=rvx*rvx+rvy*rvy;if(vv<1e-4)continue;var tc=-(rx*rvx+ry*rvy)/vv;if(tc<=0||tc>2.6)continue;
+      var cx=rx+rvx*tc,cy=ry+rvy*tc,need=rr+.32,cd=Math.hypot(cx,cy);if(cd>=need)continue;
+      var wq=(1-tc/2.6)*(need-cd)/need,sd=ux*cy-uy*cx>=0?1:-1;sx+=uy*sd*wq*sp*1.7;sy+=-ux*sd*wq*sp*1.7;if(tc<.9)brk=Math.max(brk,wq*(1-tc/.9));}   /* step aside: away from where they will be */
+    var sl=Math.hypot(sx,sy),sm2=sp*1.1;if(sl>sm2){sx*=sm2/sl;sy*=sm2/sl;}var q=Math.min(1,dt*4.5);a.vx+=(wx*(1-.6*brk)+sx-a.vx)*q;a.vy+=(wy*(1-.6*brk)+sy-a.vy)*q;
     var nx=a.x+a.vx*dt,ny=a.y+a.vy*dt;
-    if(!wk(nx,ny)&&wk(a.x,a.y)){a.vx=wx;a.vy=wy;nx=a.x+wx*dt;ny=a.y+wy*dt;}
+    if(!wk(nx,ny)&&wk(a.x,a.y)){if(wk(nx,a.y)){ny=a.y;a.vy*=.5;}else if(wk(a.x,ny)){nx=a.x;a.vx*=.5;}else{a.vx=wx;a.vy=wy;nx=a.x+wx*dt;ny=a.y+wy*dt;}}   /* stepping aside into something: slide along it rather than snap round */
+    for(j=0;j<NB.length;j++){b=NB[j];if(b===a)continue;var rr2=b.kid?.34:.42,ex2=nx-b.x,ey2=ny-b.y,dd2=Math.hypot(ex2,ey2);if(dd2<rr2&&dd2>.001){var px2=nx+ex2/dd2*(rr2-dd2),py2=ny+ey2/dd2*(rr2-dd2);if(wk(px2,py2)){nx=px2;ny=py2;}}}   /* never inside anyone */
     var mv=Math.hypot(nx-a.x,ny-a.y);a.x=nx;a.y=ny;a.dist+=mv;
     var lt=a.trail[a.trail.length-1];if(!lt||Math.hypot(lt[0]-a.x,lt[1]-a.y)>.12){a.trail.push([a.x,a.y]);if(a.trail.length>26)a.trail.shift();}
     if(mv<.12*dt){a.stuck+=dt;if(a.stuck>1.4){a.path=findPath(a.x,a.y,a.goal.x,a.goal.y);a.stuck=0;}}else a.stuck=0;
-  }
+  }}
   // kids trail their parent, a step or two behind
   for(i=0;i<kids.length;i++){var k=kids[i],p=k.parent;k.alpha=p.alpha;if(p.state==="gone")continue;
     if(p.state==="rideIn"&&p.side&&k===p.kids[0]){k.x=p.x+.48;k.y=p.y+.04;k.vx=k.vy=0;continue;}
@@ -208,6 +217,7 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
     var px=p.x,py=p.y,tx=px,ty=py,acc=0;for(j=p.trail.length-1;j>=0;j--){var t2=p.trail[j];acc+=Math.hypot(t2[0]-px,t2[1]-py);px=t2[0];py=t2[1];tx=px;ty=py;if(acc>=k.gap)break;}
     var kx=tx-k.x,ky=ty-k.y,kd=Math.hypot(kx,ky);
     if(kd>.1){var ks=Math.min(2,kd*3.5),m=ks*dt;k.vx=kx/kd*ks;k.vy=ky/kd*ks;k.x+=kx/kd*m;k.y+=ky/kd*m;k.dist+=m;}else{k.vx=k.vy=0;}
+    if(DS===null&&NB){for(j=0;j<NB.length;j++){var o2=NB[j];if(o2===k||o2===p)continue;var rr3=o2.kid?.3:.36,ex3=k.x-o2.x,ey3=k.y-o2.y,dd3=Math.hypot(ex3,ey3);if(dd3<rr3&&dd3>.001){var px3=k.x+ex3/dd3*(rr3-dd3),py3=k.y+ey3/dd3*(rr3-dd3);if(wk(px3,py3)){k.x=px3;k.y=py3;}}}}   /* a child keeps out of strangers (and brothers and sisters) too */
   }
 }
 

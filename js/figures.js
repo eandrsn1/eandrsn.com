@@ -43,7 +43,7 @@ function person(o){
     var faT9=0;if(ft>0&&dS!=="loose"){var fu=ft/.8,fa=fdr*(Math.PI/2)*(fu<1?fu*fu:1+.07*Math.exp(-(fu-1)*5)*Math.cos((fu-1)*14));
       if(dS==="crawl")fa=cst===3?-fdr*(.55+Math.sin(T*6)*.05):fdr*[1.32,1.5,1.52,0,1.05][cst]+Math.sin(T*8)*.03;                                    // hands and knees; flat on the elbows; dragging; shuffling backwards sat down; a low scramble
       if(dS==="rise")fa=fdr*((riU<.34?1.52-.44*ease(riU/.34):riU<.64?1.08-.56*ease((riU-.34)/.3):.52*(1-ease((riU-.64)/.36)))+Math.sin(T*16)*.035*Math.sin(riU*Math.PI));   /* arms push the chest up off the floor; the knees come under; hands on the knees; up */
-      if(dS==="fallen"&&own2&&own2.hitBy)fa=fdr*(Math.PI/2)*clamp((own2.hitBy.th-own2.hitA)/Math.max(.04,own2.hitM-own2.hitA),0,1);
+      if(dS==="fallen"&&own2&&own2.hitBy){var hq=own2.hitT!==undefined?clamp((T-own2.hitT)/.5,0,1):1;fa=fdr*(Math.PI/2)*Math.max(clamp((own2.hitBy.th-own2.hitA)/Math.max(.04,own2.hitM-own2.hitA),0,1),hq*hq);}   /* knocked down: they go all the way to the floor in half a second, like anything falling, whether or not what hit them comes all the way down (it used to leave them frozen leaning at whatever angle it stopped) */
       faT9=fa;}
     var sm9=o.src;if(sm9&&dS!=="loose"&&!o.hero){var fd9=clamp(T-(sm9._ft||T),0,.05);sm9._ft=T;if(sm9._fa===undefined||(dS==="fallen"&&own2&&own2.hitBy))sm9._fa=faT9;if(sm9._fa*faT9<0&&Math.abs(sm9._fa)>.8&&Math.abs(faT9)>.8)sm9._fa=faT9;   /* lying one way, now the other: they roll over on the ground; never swing up through standing */
     var df9=faT9-sm9._fa,mx9=6.5*fd9;sm9._fa+=Math.abs(df9)<mx9?df9:(df9>0?mx9:-mx9);faT9=sm9._fa;}

@@ -6,7 +6,7 @@ function escFade(y){return 1-sm(18.4-eo,21.4-eo,y);}
 function escRail(x,front){
   var i,y0,y1,a,gl=front?"rgba(5,5,6,.5)":"rgba(5,5,6,.3)";
   // rounded newel, then a level stretch, then the handrail and skirt following the slope and fading with depth
-  var D=DS!==null,ee=edir<0?1:0;if(D)pf=ESEG[ee][0].i;
+  var D=DS!==null,ee=edir<0?1:0;if(D)pf=ee?3:5;   /* the newels and the level stretch sit on the floor: they move with the slab under them, never with the truss (they used to drop through standing floor) */
   var top=[P(x,15.1,0),P(x,14.72,.08),P(x,14.48,.38),P(x,14.52,.72),P(x,14.78,.93),P(x,15.1,.95)];
   g.fillStyle=gl;path(top,true);g.fill();st(.9,false,1.4);path(top,false);g.stroke();
   g.fillStyle=gl;path([P(x,15.1,0),P(x,16,0),P(x,16,.95),P(x,15.1,.95)],true);g.fill();st(.9,false,1.4);line(P(x,15.1,.95),P(x,16,.95));st(.55);line(P(x,15.1,0),P(x,16,0));
@@ -21,7 +21,7 @@ function escBack(t){
     var a=P(1.3,y,z),b=P(2.3,y,z),c=P(2.3,y+.43,z),d=P(1.3,y+.43,z),e=P(2.3,y+.43,z-.286),f=P(1.3,y+.43,z-.286);
     g.fillStyle="#050506";path([a,b,c,e,f,d],true);g.fill();st(.6*al);path([a,b,c,d],true);g.stroke();path([c,e,f,d],false);g.stroke();}
   // the level run: steps flatten out and slide under the comb plate
-  if(DS!==null)pf=ESEG[edir<0?1:0][0].i;
+  if(DS!==null)pf=edir<0?3:5;
   g.fillStyle="#050506";path([P(1.3,14.95,0),P(2.3,14.95,0),P(2.3,16,0),P(1.3,16,0)],true);g.fill();
   st(.5);for(k=0;k<3;k++){var fy=15.1+((((k*.3-(reduce?0:eT(t))*.6*edir)%.9)+.9)%.9);line(P(1.3,fy,0),P(2.3,fy,0));}
   st(.8);path([P(1.3,14.95,0),P(2.3,14.95,0),P(2.3,15.1,0),P(1.3,15.1,0)],true);fl(.12);g.fill();g.stroke();

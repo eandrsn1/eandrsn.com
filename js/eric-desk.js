@@ -4,25 +4,34 @@
 function mouseOff(t){if(reduce)return [0,0];var on=sm(.15,.5,Math.sin(t*.37)+.4*Math.sin(t*.83+1));return [(.07*Math.sin(t*1.3)+.035*Math.sin(t*2.9+.7))*on,(.04*Math.sin(t*1.05+2)+.02*Math.sin(t*2.3))*on];}
 function drawEric(o){
   var k=s,t=reduce?0:T,i,ac=hot==="about";g.globalAlpha=reveal;gx=1.8;gy=2.1;if(DS!==null)PS(7);
+  /* typing "eric": he spins his chair round to face us, gives a calm wave (the rope wave in figures.js, slower and smaller), spins back and carries on working (Eric, 3 Dec 2026; was a nod). Everything of him and the chair turns about the chair column: P is swapped for a turned P while he is drawn and put back at the end */
+  var en=T-ericT,eon=en>0&&en<4.6&&!reduce&&DS===null,turn=eon?sm(0,1.05,en)*(1-sm(3.55,4.6,en)):0,phi=2.356*turn,P0=P,cR=Math.cos(phi),sR=Math.sin(phi);if(phi>.001)P=function(x,y,z){var dx=x-11.7,dy=y-13.05;return P0(11.7+dx*cR-dy*sR,13.05+dx*sR+dy*cR,z);};
   var sq=T-stretchT,sp=sq>0&&sq<5&&!reduce?sm(0,.9,sq)*(1-sm(4,5,sq)):0,ly=.2*sp;   // now and then, left alone, he leans back and stretches
   // office chair: five-star base, column, seat
   pbOn("chair");st(.7,false,1.1);for(i=0;i<5;i++){var an=i/5*TAU+.3;line(P(11.7,13.05,.05),P(11.7+.38*Math.cos(an),13.05+.38*Math.sin(an),.05));}
   line(P(11.7,13.05,.05),P(11.7,13.05,.5));box(11.42,12.78,.5,.56,.54,.08);if(DS!==null&&HERO.up)pfN();var hup=DS!==null&&HERO.up;if(hup)g.globalAlpha=0;
-  // him: legs under the desk, torso, one hand on the keyboard and one on the mouse
-  st(ac?1:.85,ac,ac?1.6:1.25);
-  line(P(11.58,12.95,.62),P(11.58,12.55,.62));line(P(11.58,12.55,.62),P(11.58,12.55,0));line(P(11.82,12.95,.62),P(11.82,12.55,.62));line(P(11.82,12.55,.62),P(11.82,12.55,0));
-  g.fillStyle=INK;path([P(11.46,13+ly,1.32),P(11.94,13+ly,1.32),P(11.84,13,.6),P(11.56,13,.6)],true);g.fill();g.stroke();
-  var ty=reduce?0:Math.sin(t*9)*.012;var en=T-ericT,eon=en>0&&en<3.4&&!reduce,turn=eon?sm(0,.9,en)*(1-sm(2.5,3.4,en)):0,nod=eon?Math.pow(Math.sin(Math.PI*clamp((en-1.15)/.8,0,1)),2)*.055*k:0,mo2=mouseOff(t);
-  if(sp>.05){line(P(11.46,13+ly,1.28),P(11.26,13.05+ly,1.28+.85*sp));line(P(11.94,13+ly,1.28),P(12.14,13.05+ly,1.28+.85*sp));}
-  else{line(P(11.46,13,1.28),P(11.55,12.3,.97+ty));line(P(11.94,13,1.28),P(12.33+mo2[0],12.3+mo2[1],.97));}
-  // chair back and armrests (between him and us)
+  function chairBack(){
+  /* chair back and armrests: between him and us, or behind him once the chair has turned more than a quarter */
   g.globalAlpha=reveal;
   st(.75,false,1.1);line(P(11.38,13.3,.58),P(11.38,13.3,.88));line(P(11.38,13.3,.88),P(11.38,12.9,.88));line(P(12.02,13.3,.58),P(12.02,13.3,.88));line(P(12.02,13.3,.88),P(12.02,12.9,.88));
   g.fillStyle="rgba(5,5,6,.8)";path([P(11.42,13.36,.64),P(11.98,13.36,.64),P(12.02,13.36,1.44),P(11.38,13.36,1.44)],true);g.fill();g.stroke();
   st(.3);for(i=1;i<4;i++)line(P(11.4,13.36,.64+i*.2),P(12,13.36,.64+i*.2));st(.75);line(P(11.7,13.36,.64),P(11.7,13.3,.56));
+  }
+  if(phi>1.57)chairBack();
+  // him: legs under the desk, torso, one hand on the keyboard and one on the mouse
+  st(ac?1:.85,ac,ac?1.6:1.25);
+  line(P(11.58,12.95,.62),P(11.58,12.55,.62));line(P(11.58,12.55,.62),P(11.58,12.55,0));line(P(11.82,12.95,.62),P(11.82,12.55,.62));line(P(11.82,12.55,.62),P(11.82,12.55,0));
+  g.fillStyle=INK;path([P(11.46,13+ly,1.32),P(11.94,13+ly,1.32),P(11.84,13,.6),P(11.56,13,.6)],true);g.fill();g.stroke();
+  var ty=reduce?0:Math.sin(t*9)*.012,nod=0,wa=eon?sm(1.05,1.55,en)*(1-sm(3.05,3.6,en)):0,mo2=mouseOff(t),lq=turn*turn*(3-2*turn),LP=function(u,v,q){return [u[0]+(v[0]-u[0])*q,u[1]+(v[1]-u[1])*q,u[2]+(v[2]-u[2])*q];},ln3=function(u,v){line(P(u[0],u[1],u[2]),P(v[0],v[1],v[2]));};
+  if(sp>.05){line(P(11.46,13+ly,1.28),P(11.26,13.05+ly,1.28+.85*sp));line(P(11.94,13+ly,1.28),P(12.14,13.05+ly,1.28+.85*sp));}
+  else{var lh0=LP([11.55,12.3,.97+ty],[11.6,12.62,.7],lq),le0=LP([11.5,12.65,1.12],[11.47,12.85,.86],lq);ln3([11.46,13,1.28],le0);ln3(le0,lh0);   /* hands off the keys and into his lap while he is turned */
+    var rh0=LP([12.33+mo2[0],12.3+mo2[1],.97],[11.8,12.62,.7],lq),re0=LP([12.16,12.65,1.12],[11.93,12.85,.86],lq);
+    if(wa<.02){ln3([11.94,13,1.28],re0);ln3(re0,rh0);}
+    else{var wv=Math.sin((en-1.3)*8.5)*sm(1.3,1.65,en),wq=wa*wa*(3-2*wa),hw=[12.12+.1*wv,12.92,2.08+.03*Math.abs(wv)],ew=[12.2+.02*wv,12.98,1.5],e2=LP(re0,ew,wq),h2=LP(rh0,hw,wq);ln3([11.94,13,1.28],e2);ln3(e2,h2);}}
+  if(phi<=1.57)chairBack();
   // head and cap; every so often he glances to one side
   if(hup)g.globalAlpha=0;
-  var cyc=t%13,side=Math.floor(t/13)%2?1:-1,a=reduce?0:side*.8*(cyc<1?ease(cyc):cyc<3?1:cyc<4?1-ease(cyc-3):0);a=a*(1-turn)+2.3*turn;
+  var cyc=t%13,side=Math.floor(t/13)%2?1:-1,a=reduce?0:side*.8*(cyc<1?ease(cyc):cyc<3?1:cyc<4?1-ease(cyc-3):0);a=a*(1-turn)+phi;
   var hp=P(11.7,13+ly,1.63),hr=.19*k,dx=Math.sin(a),dy=-Math.cos(a),fx=(dx-dy)*CX,fy=(dx+dy)*SY,fn=Math.hypot(fx,fy);fx/=fn;fy/=fn;
   var hx=hp[0]+fx*hr*.15,hy=hp[1]+nod;ericHead=[hx,hy-hr*1.4];   /* for the "cut!" bubble (UI only) */
   g.fillStyle=INK;st(ac?1:.85,ac,ac?1.6:1.25);g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill();g.stroke();
@@ -34,7 +43,7 @@ function drawEric(o){
   g.strokeStyle="rgba(5,5,6,.55)";g.lineWidth=1;g.beginPath();g.moveTo(hx,cy2-hr*1.02);g.quadraticCurveTo(hx+fx*hr*.5,cy2-hr*.6,hx+fx*hr*.75,cy2+hr*.1+fy*hr*.12);g.stroke();
   fl(1,ac);g.beginPath();g.arc(hx,cy2-hr*1.02,hr*.11,0,TAU);g.fill();
   if(fy>.25){fl(.92,ac);st(ac?1:.95,ac,1.2);g.beginPath();g.ellipse(px2,py2,hr*.72,hr*.3,ba,0,TAU);g.fill();g.stroke();g.strokeStyle="rgba(5,5,6,.5)";g.lineWidth=1;g.beginPath();g.ellipse(px2-fx*hr*.5,py2-fy*hr*.36,hr*.6,hr*.2,ba,-.2,Math.PI+.2);g.stroke();}   // facing us, the peak sits in front of the crown
-  g.globalAlpha=1;gx=gy=0;unclip();pf=-1;
+  P=P0;g.globalAlpha=1;gx=gy=0;unclip();pf=-1;
 }
 function drawDog(o){
   if(o.pet){if(o.pet.air)pfo=IDP;else pf=o.pet.pcI;}var p=o.scr||P(o.x,o.y,o.pet&&o.pet.air?o.pet.jz:0),k=s*.62*(o.sc||1),x=p[0],y=p[1],d=o.dir||1,sw=o.str?1.6:reduce||o.sit?0:Math.sin(T*(o.pet?17:11)),bob=reduce||o.sit?0:Math.abs(Math.cos(T*11))*.03*k;
