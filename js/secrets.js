@@ -21,7 +21,7 @@ function callMoose(){var i,a,c=null;for(i=0;i<adults.length;i++){a=adults[i];if(
   if(!c)return;if(c.state==="gone"){c.special="moose";c.viaEsc=true;c.tAct=1.2;}else{c.mooseNext=true;c.tAct=0;if(c.state==="act"||c.state==="walk")leave(c);}}
 function secretClick(x,y){
   if(phoneHit&&Math.abs(x-phoneHit[0])<phoneHit[2]&&Math.abs(y-phoneHit[1])<phoneHit[3]){heartT=T;HB.push({t:T,sd:HBN++*17.3});if(HB.length>14)HB.shift();return true;}
-  if(spkHit&&DS===null&&Math.abs(x-spkHit[0])<spkHit[2]&&Math.abs(y-spkHit[1])<spkHit[3]){musicOff=!musicOff;if(sgGain&&AC)sgGain.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,.25);dingAt=-1;ding(musicOff?"spkoff":"spkon");return true;}   /* the speaker: the music off, or back on, each with its own button sound (the two presses of Eric's Epidemic "Opel Calibra 1989, Cockpit, Button" file: the first for on, the second for off) */
+  if(spkHit&&DS===null&&Math.abs(x-spkHit[0])<spkHit[2]&&Math.abs(y-spkHit[1])<spkHit[3]){musicOff=!musicOff;if(sgGain&&AC)sgGain.gain.setTargetAtTime(musicOff||pOn?0:.34,AC.currentTime,.25);if(pGain&&AC)pGain.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,.25);dingAt=-1;ding(musicOff?"spkoff":"spkon");return true;}   /* the speaker: the music off, or back on, each with its own button sound (the two presses of Eric's Epidemic "Opel Calibra 1989, Cockpit, Button" file: the first for on, the second for off) */
   for(var pi2=pplHit.length-1;pi2>=0;pi2--){var ph2=pplHit[pi2];if(Math.abs(x-ph2[0])<.32*ph2[3]&&y<ph2[1]+.1*ph2[3]&&y>ph2[1]-1.75*ph2[3]){poke(ph2[2]);return true;}}
   if(cLight&&Math.hypot(x-cLight[0],y-cLight[1])<16){cDir=-cDir;return true;}
   if(mooseHit&&Math.hypot(x-mooseHit[0],y-mooseHit[1])<mooseHit[2]){mooseHit[3].stun=mooseHit[3].stare=T+3.2;return true;}
@@ -43,11 +43,25 @@ function cutUI(now){if(cutA<0||!cutEl)return;var e=now-cutA;if(DS!==null)e=1e9;
   if(e>CUTH+1500){cutEl.classList.remove("on");cutA=-1;return;}
   if(!ericHead)return;var cb=cv.getBoundingClientRect(),w=cutEl.offsetWidth;cutEl.style.transform="translate("+(cb.left+Math.max(8,ericHead[0]-w-22)).toFixed(1)+"px,"+(cb.top+ericHead[1]-cutEl.offsetHeight*.5).toFixed(1)+"px)";}
 
-/* type "disco": a dance party. For about ten seconds coloured spots sweep the floor, everyone in the room bounces (not Eric: he stays at his desk)
+/* type "disco": a dance party. For fifteen seconds coloured spots sweep the floor, everyone in the room bounces (not Eric: he stays at his desk)
    on the beat, and the speaker throws out notes three times as fast. Not during destroy, not with reduced motion. Drawing only: nobody's
    path or plan changes. Added 3 Dec 2026, the second secret for Eric to find. */
-var partyT=-99,PARTY=10,PCOL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
-function partyGo(){if(DS!==null||reduce||!document.body.classList.contains("in"))return;partyT=T;}
+var partyT=-99,PARTY=15,PCOL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
+function partyGo(){if(DS!==null||reduce||!document.body.classList.contains("in"))return;partyT=T;partySong();}
+/* the party has its own song: the session's music fades out and a party song plays for the fifteen seconds, then the music comes back. An iridescent session
+   already plays song8 (Eric's "song_9-2"), so it always gets party (his "song_2"); any other colour gets one of the two at random. Typing disco again
+   mid-party only makes it last longer: the same song carries on. */
+var pSrc=null,pGain=null,pOn=false;
+function partyLoad(){if(AC){if(!snd.party)need("party");if(!snd.song8)need("song8");}}
+function partySong(){if(!AC||pOn)return;var nm=IRI?"party":RND()<.5?"party":"song8";pOn=true;
+  var go=function(){if(!pOn||pSrc||!snd[nm])return;var n=AC.currentTime;pGain=AC.createGain();pGain.gain.value=0;pGain.gain.setTargetAtTime(musicOff?0:.34,n,.12);pSrc=AC.createBufferSource();pSrc.buffer=snd[nm];pSrc.connect(pGain);pGain.connect(master);pSrc.start(0,nm==="song8"?.15:0);};
+  if(sgGain)sgGain.gain.setTargetAtTime(0,AC.currentTime,.15);
+  if(snd[nm])go();else loadSnd(nm).then(go);}
+/* every frame (soundFrame): end the party song as the party ends or the room starts to collapse, and bring the session's music back */
+function partyTick(){if(!pOn)return;var n=AC.currentTime;
+  if(DS===null&&T-partyT<PARTY-1.2){if(sgGain&&sgGain.gain.value>.01)sgGain.gain.setTargetAtTime(0,n,.15);return;}   /* closing a film mid-party brings the music back up: keep it down */
+  pOn=false;if(pGain){pGain.gain.cancelScheduledValues(n);pGain.gain.setTargetAtTime(0,n,.35);}if(pSrc){try{pSrc.stop(n+2.5);}catch(_){}}pSrc=null;pGain=null;
+  if(DS===null&&sgGain&&!vidOn)sgGain.gain.setTargetAtTime(musicOff?0:.34,n,.5);}
 function partyK(){var e=T-partyT;return DS!==null||e<0||e>PARTY?0:Math.min(1,e/.6,(PARTY-e)/1.2);}
 function partyHop(o){var k=partyK();if(!k||o.eric)return 0;var ph=(o.seed||0)*.37+(o.x||0)*.11,b=Math.abs(Math.sin((T-partyT)*Math.PI*2.1+ph));return k*b*b*(o.kid?.16:.2);}
 function partyFloor(t,top){var k=partyK();if(!k)return;var e=T-partyT,i;g.save();path(top,true);g.clip();g.globalCompositeOperation="lighter";

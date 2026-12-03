@@ -37,7 +37,7 @@ function setGain(name,v){var gg=gains[name];if(!gg||Math.abs(gg.v-v)<.002)return
 var want={};
 function needLoop(name,L){if(want[name])return;want[name]=1;loadSnd(name).then(function(){loopSnd(name,L);});}
 function need(name){if(want[name])return;want[name]=1;loadSnd(name);}
-function soundFrame(){if(!AC)return;var k=skyNow.kind,f=skyNow.fade;
+function soundFrame(){if(!AC)return;partyTick();var k=skyNow.kind,f=skyNow.fade;
   if(k==="rain")needLoop("rain",100);
   if(k==="storm"){needLoop("storm-rain",28);need("thunder1");need("thunder2");need("thunder3");}
   setGain("rain",k==="rain"?f*f*(.1+.24*skyNow.amt):0);setGain("storm-rain",k==="storm"?f*f*.46:0);}
