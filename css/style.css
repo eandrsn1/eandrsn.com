@@ -168,6 +168,27 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
   .pin{font-size:10px;padding:6px 8px 6px 7px;gap:6px;border-radius:5px}
   .pin svg{width:12px;height:12px}
   .mark h1{font-size:22px}
+  /* the Work and About panels too: narrower and smaller type, so most of the room still shows beside them (Eric, 4 Dec 2026: "way too big" on a phone on its side) */
+  .sheet{top:0;bottom:0;left:auto;right:0;width:min(400px,46vw);height:auto;border-top:0;border-left:1px solid var(--faint);border-radius:0;transform:translateX(102%);padding-bottom:0}   /* a side panel even on small phones (under 700 px wide the portrait rules above would make it a bottom sheet) */
+  .sheet::before{display:none}
+  .sheet header{padding:12px 16px 10px;gap:10px}
+  .sheet h2{font-size:32px}
+  .close{font-size:10px;padding:7px 9px}
+  .body{padding:2px 16px 24px}
+  .group{margin:14px 0 2px;font-size:9px}
+  ol.work li{grid-template-columns:24px 1fr;gap:8px;padding:9px 0}
+  ol.work .n{font-size:9px}
+  ol.work .t{font-size:16px}
+  ol.work .t small{font-size:10px;line-height:1.45}
+  ol.work .opts button{font-size:9px;padding:6px 8px}
+  .about p{font-size:11.5px;line-height:1.6;margin-top:12px}
+  .about p.lead{font-size:18px}
+  dt{font-size:9px}
+  dl{grid-template-columns:76px 1fr;gap:7px 10px;font-size:11px;margin-top:18px}
+  .contact{margin-top:22px;padding-top:18px}
+  .avail{font-size:10px!important}
+  .cta{font-size:17px;padding:10px 13px}
+  .copy{font-size:10px;padding:9px 10px}
 }
 @media (prefers-reduced-motion:reduce){#enter,#enter:hover,#enter:focus-visible,.sheet.on ol.work li,.sheet.on .about-in{animation:none}.sheet,.sheet.on,.scrim{transition:none}}
 /* the cheat sheet (type "cheat" or "secret"): the refresh button's look, bigger, standing just above it. Desktop only */
