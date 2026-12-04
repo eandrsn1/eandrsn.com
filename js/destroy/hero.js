@@ -197,6 +197,15 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
   if(r.snap&&!h.flc&&T-r.snap>2){h.flc=1;var rf=document.getElementById("re");if(rf){rf.classList.remove("fl2");rf.classList.add("flc");}}   // two seconds after the rope goes, the button starts to pulse and does not stop
   if(h.cap){var cq=h.cap;cq.vy=Math.min(150,cq.vy+260*dt);cq.vx*=1-.8*dt;cq.x+=(cq.vx+Math.sin(T*3.1+cq.sd)*46)*dt;cq.y+=cq.vy*dt;cq.a=Math.sin(T*3.1+cq.sd+1)*.7;if(cq.y>H+60)h.cap=null;}   // light, so it flutters down long after he has gone
   if(h.mode==="fall"){h.fv[1]+=GRAV*s*dt;h.sp[0]+=h.fv[0]*dt;h.sp[1]+=h.fv[1]*dt;if(h.sp[1]>H+300)h.mode="gone";}}
+/* how his figure is turned as person() draws it, and about which point (screen): leaning into a sprint, the jump, the rope's angle while he hangs,
+   the tumble once it snaps. Mirrors the rotations in figures.js for him (k is his figure scale, 1.04); null when he is drawn upright */
+function heroTurn(){var h=HERO,k=s*1.04;
+  if((h.mode==="run"||h.mode==="stand")&&h.dsS==="flee"){var fp=scr3(mapPt(pcAt(h.x,h.y),h.x,h.y,0));return [fp[0],fp[1],(h.dir||1)*(h.spr?.2:.11)];}
+  if(!h.sp)return null;
+  if(h.mode==="leap"&&h.dsS==="jump"){var jl=(h.dir||1)*(.42*(1-(h.lu||0)*1.6));return [h.sp[0],h.sp[1]-.9*k,jl<0?jl*.5:jl];}
+  if(h.mode==="hang"&&(h.dsS==="ledge"||h.dsS==="climb"||h.dsS==="legs"))return [h.sp[0],h.sp[1],h.ra||0];
+  if(h.mode==="fall"&&h.dsS==="loose")return [h.sp[0],h.sp[1],(h.fdr||(rnd(1*7.7+3)<.5?-1:1))*(h.lay?Math.PI/2:0)+(h.spin||1)*Math.max(0,T-h.looseT)];
+  return null;}
 function heroDraw(){var r=ROPE,h=HERO,i;if(!r||!r.on)return;g.globalAlpha=1;st(.85,false,1.5);g.beginPath();g.moveTo(r.p[0][0],r.p[0][1]);
   for(i=1;i<r.n;i++){if(i-1===r.cut)g.moveTo(r.p[i][0],r.p[i][1]);else g.lineTo(r.p[i][0],r.p[i][1]);}g.stroke();
   if(r.cut>=0){st(.7,false,1);for(i=0;i<2;i++){var e=r.p[r.cut+i],o2=r.p[r.cut+i+(i?1:-1)],fx=e[0]-o2[0],fy=e[1]-o2[1],fl2=Math.hypot(fx,fy)||1;fx/=fl2;fy/=fl2;   // frayed ends
@@ -207,7 +216,10 @@ function heroDraw(){var r=ROPE,h=HERO,i;if(!r||!r.on)return;g.globalAlpha=1;st(.
       g.beginPath();g.moveTo(bx3,by3);g.quadraticCurveTo(bx3-fdy*sdn*ln3,by3+fdx*sdn*ln3,bx3-fdy*sdn*ln3*1.3+fdx*up3*ln3,by3+fdx*sdn*ln3*1.3+fdy*up3*ln3+Math.sin(T*30+i)*.6);g.stroke();}}
   fl(.9);g.beginPath();g.arc(r.p[r.n-1][0],r.p[r.n-1][1],2.2,0,TAU);g.fill();
   if(h.cap){var cq=h.cap,hr2=.18*s*1.04;g.save();g.globalAlpha=1;g.translate(cq.x,cq.y);g.rotate(cq.a);fl(.92);g.beginPath();g.ellipse(hr2*1.05,hr2*.08,hr2*.72,hr2*.28,0,0,TAU);g.fill();g.beginPath();g.ellipse(0,0,hr2*1.1,hr2*1.02,0,Math.PI,TAU);g.closePath();g.fill();g.restore();}
-  PETS.forEach(function(q){if((q.st==="leap"||q.st==="held")&&q.scr){reveal=1;drawDog({dog:true,scr:q.scr,x:0,y:0,z:0,sit:q.st==="held",curl:q.st==="held"&&h.mode==="hang",str:q.st==="leap",dir:q.st==="held"?(h.dir||1):q.dir||1,sc:q.sc*.92});}});
+  /* a pet he carries is drawn turned exactly as his body is (heroTurn), about the same point, so it stays tucked under his arm while he leans into
+     his run, jumps, swings on the rope and tumbles (Eric, 4 Dec 2026: it drifted off him as he swung; it was always drawn upright) */
+  PETS.forEach(function(q){if((q.st==="leap"||q.st==="held")&&q.scr){reveal=1;var ht9=q.st==="held"?heroTurn():null;if(ht9){g.save();g.translate(ht9[0],ht9[1]);g.rotate(ht9[2]);g.translate(-ht9[0],-ht9[1]);}
+    drawDog({dog:true,scr:q.scr,x:0,y:0,z:0,sit:q.st==="held",curl:q.st==="held"&&h.mode==="hang",str:q.st==="leap",dir:q.st==="held"?(h.dir||1):q.dir||1,sc:q.sc*.92});if(ht9)g.restore();}});
   if(h.mode==="leap"||h.mode==="hang"||h.mode==="fall")person({hero:true,src:h,x:h.x,y:h.y,type:"m",dsS:h.dsS,looseT:h.looseT,dir:h.dir,a:.95,seed:1,scale:1.04,moving:false,dist:0});}
 function pickAnchor(a,S){var b=null,bd=1e9;ANC.forEach(function(q){var d=Math.hypot(q[0]-a.x,q[1]-a.y);if(pcAt(q[0],q[1])!==S)d+=50;if(d<bd){bd=d;b=q;}});
   if(bd>40){a.anc=[a.x,a.y];a.hold=[a.x+.3,a.y+.2,.05];a.path=[];}else{a.anc=[b[0]+R(-.25,.25),b[1]+R(-.25,.25)];a.hold=[b[0],b[1],b[2]];a.path=findPath(a.x,a.y,a.anc[0],a.anc[1]);}}
