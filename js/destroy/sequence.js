@@ -148,18 +148,26 @@ function crackOverlay(){if(DS===null)return;var td=T-DS,n,pc,k;for(n=0;n<9;n++){
   unclip();pf=-1;}   /* only over the floor timeline's footprint: elsewhere what stands on the floor must keep covering them */
 function floorPieces(t){
   var td=t-DS,ord=[0,1,2,3,4,5,6,7,8].sort(function(a,b){return (PCS[a].c[0]+PCS[a].c[1])-(PCS[b].c[0]+PCS[b].c[1]);}),n,i,k,pc,tp,bt,a;
-  for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60&&!(pc.shG&&pc.sh.some(function(S){return S.L&&S.L.z>-60;})))continue;PS(pc.i);   /* a broken slab is drawn while any of its pieces is still in view */
-    tp=pc.j.map(function(q){return P(q[0],q[1],0);});bt=pc.j.map(function(q){return P(q[0],q[1],-.45);});
-    g.shadowBlur=0;var shd=pc.st===2&&pc.sh;if(shd&&pc.t2===undefined)pc.t2=td;
-    if(!shd){g.fillStyle="#050506";path(bt,true);g.fill();path(tp,true);g.fill();fl(.025);g.fill();
+  /* painted nearest last. The line of sight runs along (1,1,1), so what is nearer has the larger x+y+z: sorting by x+y alone (where each slab
+     started) painted a piece that had dropped far in front over one barely fallen behind it, and every shard of a shattered slab was painted
+     as one block in the order it was made, so pieces flicked in front of one another as they fell (Eric, 4 Dec 2026: "glitchy floor bits").
+     Every whole slab and every shard is one item, sorted by where its middle is now. */
+  var IT=[];FPC=[];
+  for(n=0;n<9;n++){pc=PCS[ord[n]];if(pc.z<-60&&!(pc.shG&&pc.sh.some(function(S){return S.L&&S.L.z>-60;})))continue;   /* a broken slab is drawn while any of its pieces is still in view */
+    var shd0=pc.st===2&&pc.sh;if(shd0&&pc.t2===undefined)pc.t2=td;
+    if(td>pc.tb&&!pc.done)pc.done=true;   /* the dust and chips of a slab letting go come from the structure (strGone), at the moment it goes */
+    if(shd0){for(k=0;k<pc.sh.length;k++){var Lk=shardL(pc,pc.sh[k],td),ck=shardMid(pc.sh[k],Lk);IT.push({pc:pc,s:k,L:Lk,d:ck[0]+ck[1]+ck[2]});}}
+    else{var cw=mapPt(pc,pc.c[0],pc.c[1],0);IT.push({pc:pc,s:-1,d:cw[0]+cw[1]+cw[2]+n*1e-6});}}
+  IT.sort(function(a,b){return a.d-b.d;});
+  for(n=0;n<IT.length;n++){pc=IT[n].pc;PS(pc.i);g.shadowBlur=0;
+    if(IT[n].s>=0){var sq=shardDraw(pc.sh[IT[n].s],IT[n].L);FPC.push({d:IT[n].d,q:sq,bb:bbOf(sq[0].concat(sq[1]))});continue;}
+    tp=pc.j.map(function(q){return P(q[0],q[1],0);});bt=pc.j.map(function(q){return P(q[0],q[1],-.45);});if(!stands(pc))FPC.push({d:IT[n].d,q:[tp,bt],bb:bbOf(tp.concat(bt))});
+    {g.fillStyle="#050506";path(bt,true);g.fill();path(tp,true);g.fill();fl(.025);g.fill();
     fl(.13);if(!lite)for(i=0;i<dots.length;i++)if(dots[i][2]===pc.i){a=P(dots[i][0],dots[i][1],0);g.fillRect(a[0]-.6,a[1]-.6,1.2,1.2);}
     // cracks open along the inside edges shortly before the slab lets go; the true edge of the floor is always drawn
     var cr=pc.dmg||0;
     var cpg=clamp(pc.cg||0,0,1);   /* the cracks across it grow with the damage to the edges holding it (structure.js) */
     crackLines(pc,td,cpg);}
-    // the moment it lets go: chips fly from the torn edges and dust hangs where the break was
-    if(td>pc.tb&&!pc.done)pc.done=true;   /* the dust and chips of a slab letting go come from the structure (strGone), at the moment it goes */
-    if(shd){shards(pc,td);continue;}
     for(k=0;k<tp.length;k++){var k2=(k+1)%tp.length,q=pc.j[k];
       var ce=q[3]?sm(pc.rv[k],pc.rv[k]+.18,td):1,cp9=sm(pc.rv[(k+tp.length-1)%tp.length],pc.rv[(k+tp.length-1)%tp.length]+.18,td);
       if(q[3]){if(ce>0){st(.2*ce);line(bt[k],bt[k2]);st(.85*ce,false,1+cr*.3);line(tp[k],tp[k2]);}}

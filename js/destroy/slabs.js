@@ -63,6 +63,12 @@ function reshape(){
   for(pi=0;pi<9;pi++)PCS[pi].pj=PCS[pi].j.map(function(q){return [q[0],q[1]];});
   ADJ=[];for(pi=0;pi<9;pi++){ADJ[pi]=[];for(var pk=0;pk<9;pk++){if(pk===pi)continue;var sh9=0;PCS[pi].p.forEach(function(v){PCS[pk].p.forEach(function(w){if(v[0]===w[0]&&v[1]===w[1])sh9++;});});if(sh9>=2)ADJ[pi].push(PCS[pk]);}}
   dots.forEach(function(d){d[2]=pcAt(d[0],d[1]).i;});}
+/* one shard: where it is (its own falling body, or, before it has one, its slab's path), its middle in the room, and drawing it */
+function shardL(pc,S,td){var tt0=td-pc.t2,tt=Math.max(0,tt0-S.lag);return S.L||{c:S.c,cz:0,ax:S.w[0]*tt,ay:S.w[1]*tt,ox:S.dv[0]*tt,oy:S.dv[1]*tt,z:S.dv[2]*tt+(tt0-tt)*1.2};}
+function shardMid(S,L){var x=0,y=0,k;for(k=0;k<S.pts.length;k++){x+=S.pts[k][0];y+=S.pts[k][1];}k=S.pts.length||1;return mapPt(L,x/k,y/k,-.2);}
+function shardDraw(S,L){var k,q,tp2=[],bt2=[],svo=pfo;if(S.L)pfo=IDP;
+  for(k=0;k<S.pts.length;k++){q=mapPt(L,S.pts[k][0],S.pts[k][1],0);tp2.push(P(q[0],q[1],q[2]));q=mapPt(L,S.pts[k][0],S.pts[k][1],-.45);bt2.push(P(q[0],q[1],q[2]));}pfo=svo;
+  g.fillStyle="#050506";path(bt2,true);g.fill();st(.2);g.stroke();path(tp2,true);g.fill();fl(.025);g.fill();st(.75,false,1.1);g.stroke();st(.2);for(k=0;k<tp2.length;k+=3)line(tp2[k],bt2[k]);return [tp2,bt2];}
 function shards(pc,td){var tt0=td-pc.t2,n,k,q;for(n=0;n<pc.sh.length;n++){var S=pc.sh[n],tt=Math.max(0,tt0-S.lag),L=S.L||{c:S.c,cz:0,ax:S.w[0]*tt,ay:S.w[1]*tt,ox:S.dv[0]*tt,oy:S.dv[1]*tt,z:S.dv[2]*tt+(tt0-tt)*1.2},tp2=[],bt2=[];   /* S.L: the piece's own falling body (structure.js) */   // a shard that hangs on a moment longer is left behind, higher up
     var svo=pfo;if(S.L)pfo=IDP;   /* a piece with its own body is already placed in the room: drawing it through its slab as well made it orbit the slab */
     for(k=0;k<S.pts.length;k++){q=mapPt(L,S.pts[k][0],S.pts[k][1],0);tp2.push(P(q[0],q[1],q[2]));q=mapPt(L,S.pts[k][0],S.pts[k][1],-.45);bt2.push(P(q[0],q[1],q[2]));}pfo=svo;
