@@ -44,22 +44,24 @@ function soundFrame(){if(!AC)return;partyTick();var k=skyNow.kind,f=skyNow.fade;
 // each recording's first crack falls at a known moment (hit). Sound is slower than light, so the crack is timed to land
 // 1.8 to 4.5 seconds after the flash, as for a storm roughly half a mile to a mile off; the nearer the strike, the louder.
 var THUNDER=[{n:"thunder1",hit:1.5},{n:"thunder2",hit:.38},{n:"thunder3",hit:.81}];
-function thunder(slot){var th=THUNDER[Math.floor(rnd(slot*5.3+sess.seed*.003)*3)],b=snd[th.n];if(!AC||!b||AC.state!=="running")return;
+function thunder(slot){var th=THUNDER[Math.floor(rnd(sess.seed*.043+97)*3)],   /* one clap for the whole session (Eric, 4 Dec 2026: one sound per thing per session) */b=snd[th.n];if(!AC||!b||AC.state!=="running")return;
   var delay=1.8+rnd(slot*4.1)*2.7,src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=(1.05-(delay-1.8)/2.7*.45)*skyNow.fade;src.connect(gn);gn.connect(wxBus);src.start(AC.currentTime+Math.max(0,delay-th.hit));}
 // a soft ding when the mouse lands on something you can press
 var dingAt=0,dingEl=null,spinN=0,workN=0,workOn=false,otherPinAt=-1e9;   // otherPinAt: when the mouse last left the About or Instagram button
-/* six sounds (two sets of three, interleaved) take turns each time the big screen is brought to life, by hovering it or the Work button */
-function checkWork(){var on=hotPin==="work"||hotCv==="work";if(on&&!workOn)ding("confirm"+[1,4,2,5,3,6][workN++%6]);workOn=on;}
+/* bringing the big screen to life (hovering it or the Work button) makes one of six sounds, the same one all session (Eric, 4 Dec 2026: one sound per thing
+   per session; they used to take turns) */
+var workSnd="confirm"+(1+Math.floor(rnd(sess.seed*.037+83)*6));
+function checkWork(){var on=hotPin==="work"||hotCv==="work";if(on&&!workOn)ding(workSnd);workOn=on;}
 function spinSound(){ding("spin3");}
-/* sounds of a kind share a pool; each time, one is drawn at random, never the same one twice running */
+/* sounds of a kind share a pool; each session draws one from it and keeps it (Eric, 4 Dec 2026: one sound per thing per session; it used to draw afresh each time) */
 /* the pop: quite quiet, and sent through a long dark echo of its own so it seems to come from across the big room */
 var popBus=null;
 function popSound(){var b=snd.pop;if(!AC||!b||AC.state!=="running")return;
   if(!popBus){popBus=AC.createGain();popBus.gain.value=.16;var lp0=AC.createBiquadFilter();lp0.type="lowpass";lp0.frequency.value=5200;popBus.connect(lp0);lp0.connect(master);
     [[.11,.5],[.23,.34],[.41,.2]].forEach(function(e){var d=AC.createDelay(1),w=AC.createGain(),l=AC.createBiquadFilter(),f=AC.createGain();d.delayTime.value=e[0];w.gain.value=e[1];l.type="lowpass";l.frequency.value=1700;f.gain.value=.3;popBus.connect(d);d.connect(l);l.connect(w);w.connect(master);l.connect(f);f.connect(d);});}
   var src=AC.createBufferSource();src.buffer=b;src.playbackRate.value=R(.94,1.06);src.connect(popBus);src.start();}
-var POOL={note:["ding","ding2"],open:["open1","open2","open3","open4","open5"],close:["close2"]},lastPick={};
-function pick(p){var a=POOL[p],i;do{i=(RND()*a.length)|0;}while(a.length>1&&i===lastPick[p]);lastPick[p]=i;return a[i];}
+var POOL={note:["ding","ding2"],open:["open1","open2","open3","open4","open5"],close:["close2"]},PKS={note:.047,open:.053,close:.059};
+function pick(p){var a=POOL[p];return a[Math.floor(rnd(sess.seed*PKS[p]+101)*a.length)];}
 function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which==="close2"?.2:which&&which.indexOf("ding")<0?.3:.22;   /* the panel-closing sound, also on every film in the Work list, a third quieter (Eric, 3 Dec 2026) */src.connect(gn);gn.connect(uiBus);src.start();}
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(pick("note"));dingEl=el;});
 sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}

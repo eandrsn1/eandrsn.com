@@ -71,7 +71,12 @@ function comet(t,part,top){
     // the light it throws: bright right at the tip, then falling away with distance the way a real point of light does
     var rr=8.5*s,gr=escGr.k===rr+RED&&escGr.c===g?escGr.g:null;   /* the same 41-stop gradient every frame, so it is made once (again after a resize or, iridescent, as the colour drifts) */
     if(!gr){gr=g.createRadialGradient(0,0,0,0,0,rr);for(k=0;k<=40;k++){var pp=k/40,w=1-pp*pp;gr.addColorStop(pp,"rgba("+RED+","+(.4*w*w/(1+Math.pow(pp/.24,2))).toFixed(4)+")");}escGr={k:rr+RED,g:gr,c:g};}
-    g.save();path(top,true);g.clip();g.globalCompositeOperation="lighter";g.globalAlpha=hp[2];g.translate(hp[0],hp[1]);g.scale(1,SY/CX);g.fillStyle=gr;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore();g.globalAlpha=1;}
+    /* behind the green-screen walls (x or y under .5, out to 5.5) the walls stand between the light and the floor in front, so it throws
+       no light there: the pool fades out as the tip goes behind a wall's end and back in as it comes out. u,v: the tip on the floor plane */
+    var o0=P(0,0,0),ex=P(1,0,0),ey=P(0,1,0),ax=ex[0]-o0[0],ay=ex[1]-o0[1],bx=ey[0]-o0[0],by=ey[1]-o0[1],dt=ax*by-ay*bx,hx=hp[0]-o0[0],hy=hp[1]-o0[1],
+      u=(hx*by-hy*bx)/dt,v=(ax*hy-ay*hx)/dt,gd=Math.min(v<.5?u-5.5:9,u<.5?v-5.5:9),gv=hp[3]?1:clamp((gd+.3)/1.8,0,1);
+    cLight=[hp[0],hp[1],hp[2]*gv,hp[3],hp[4]];   /* people near it pick up its colour (figures.js): not through the wall either */
+    if(gv>0){g.save();path(top,true);g.clip();g.globalCompositeOperation="lighter";g.globalAlpha=hp[2]*gv;g.translate(hp[0],hp[1]);g.scale(1,SY/CX);g.fillStyle=gr;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore();}g.globalAlpha=1;}
   g.lineCap="butt";
   /* the glow round the head of the light. It was one canvas shadow per segment (about 23 a frame), and each shadow costs the graphics card
      a fixed amount, together more than the rest of the room. Now three neighbouring segments share one shadow, with their average strength
