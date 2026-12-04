@@ -16,7 +16,7 @@ function startSound(){
   // after a refresh the browser may hold the sound until the first touch or key
   /* the browser may hold the sound (after a refresh, which goes straight in with no click; on iPhone after a call or another app): every touch,
      click or key wakes it. On phones only the END of a touch counts as a click, so pointerup, touchend and click are listened to as well. */
-  var wake=function(){if(AC&&AC.state!=="running"&&!document.hidden)AC.resume();};["pointerdown","pointerup","touchend","click","keydown"].forEach(function(n){document.addEventListener(n,wake,true);});
+  var wake=function(){if(AC&&AC.state!=="running"&&!document.hidden&&!vidOn)AC.resume();};["pointerdown","pointerup","touchend","click","keydown"].forEach(function(n){document.addEventListener(n,wake,true);});
   asType("ambient");   /* iPhone: the site's sounds are background sound, not "now playing" media, so the music never shows in the Dynamic Island or on the lock screen with a pause button (Eric, 3 Dec 2026). The cost: with the ring switch on silent the room is silent, as in games and most sites. A film in the player switches to "playback" while it is open (work-player.js), so films still play with the switch on silent */
   /* interface sounds share one channel: a little quieter than the rest, with a short soft echo. Weather and music bypass it. */
   uiBus=AC.createGain();uiBus.gain.value=.6;uiBus.connect(master);
@@ -64,7 +64,8 @@ function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(pick("note"));dingEl=el;});
 sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
   if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
-document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else AC.resume();});
+document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else if(!vidOn)AC.resume();});
 
 /* the iPhone audio session type: "ambient" for the room, "playback" while a film is open (see startSound) */
+asType("ambient");   /* set as the page loads, before any sound: iPhone fixes the kind of sound when the audio starts */
 function asType(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(_){}}
