@@ -20,7 +20,12 @@ var copyBtn=document.getElementById("copy");copyBtn.addEventListener("click",fun
   try{navigator.clipboard.writeText("hello@eandrsn.com").then(function(){done(true);},function(){done(false);});}catch(_){done(false);}});
 resize();   /* the first route() is in loader.js: opening a panel plays a sound, and sound.js loads after this file */
 function inside(pts,x,y){var k=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])k=!k;}return k;}
-function overWhat(e){for(var k in hit)if(inside(hit[k],e.clientX,e.clientY))return k;return null;}
+function overWhat(e){for(var k in hit)if(inside(hit[k],e.clientX,e.clientY)||underPin(k,e.clientX,e.clientY))return k;return null;}
+/* the strip of room between a button and the thing it sits on (the Work button just above the big screen's slanting top edge: 5 to 50 px of
+   empty floor) counts as that thing, so going from the button down onto the screen never leaves the hover (Eric, 4 Dec 2026) */
+function underPin(k,x,y){var el=pinEls[k],P0=hit[k];if(!el||!P0||el.style.visibility==="hidden")return false;var r=el.getBoundingClientRect();if(x<r.left||x>r.right||y<r.bottom)return false;
+  var i,a,b,yb=1e9;for(i=0;i<P0.length;i++){a=P0[i];b=P0[(i+1)%P0.length];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0]){var yy=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);if(yy>=r.bottom-1&&yy<yb)yb=yy;}}
+  return yb-r.bottom<80&&y<=yb;}
 function overModel(e){return Math.hypot(e.clientX-objScr[0],e.clientY-objScr[1])<1.75*s;}
 function setHot(k){if(k===hotCv)return;hotCv=k;checkWork();for(var n in pinEls)pinEls[n].classList.toggle("hot",n===k);}
 cv.addEventListener("pointermove",function(e){if(DS!==null)return;var o=overModel(e);if(o&&!overObj){respin();spinSound();userSpin();}overObj=o;var k=o?null:overWhat(e);setHot(k);
@@ -28,7 +33,7 @@ cv.addEventListener("pointermove",function(e){if(DS!==null)return;var o=overMode
   if(k==="work"){if(!curT&&!curGone)curT=setTimeout(function(){curT=null;curGone=true;cv.style.cursor="none";},650);cv.style.cursor=curGone?"none":"pointer";}
   else{if(curT){clearTimeout(curT);curT=null;}curGone=false;cv.style.cursor=o||k?"pointer":"";}});
 var curT=null,curGone=false;
-cv.addEventListener("pointerleave",function(){overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
+cv.addEventListener("pointerleave",function(e){var to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest(".pin"):null;if(to&&hotCv&&to.dataset.k===hotCv)hotPin=hotCv;   /* off the big screen straight onto the Work button: the hover is handed over, not ended (the same for the desk and the phone) */overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
 // the screen, the desk and the phone are clickable themselves, not only their labels
 // sideways swipe on phones
 /* a swipe can start anywhere on the room, on the Work, About and Instagram buttons too (on a phone they cover a good part of it); a swipe that

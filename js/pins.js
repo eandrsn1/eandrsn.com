@@ -1,7 +1,7 @@
 "use strict";
 /* the Work / About / Instagram buttons pinned into the scene */
 var pinEls={};[].forEach.call(document.querySelectorAll("#pins .pin"),function(el){pinEls[el.dataset.k]=el;
-  el.addEventListener("pointerenter",function(){hotPin=el.dataset.k;checkWork();});el.addEventListener("pointerleave",function(){if(el.dataset.k!=="work")otherPinAt=performance.now();hotPin=null;checkWork();});
+  el.addEventListener("pointerenter",function(){hotPin=el.dataset.k;checkWork();});el.addEventListener("pointerleave",function(e){if(el.dataset.k!=="work")otherPinAt=performance.now();if(DS===null&&overWhat(e)===el.dataset.k)setHot(el.dataset.k);hotPin=null;checkWork();});   /* off the button straight onto its own thing in the room (the Work button onto the big screen): the hover carries on, so no second sound (Eric, 4 Dec 2026). Off into empty room it ends, and coming back starts it again */
   el.addEventListener("focus",function(){hotPin=el.dataset.k;checkWork();});el.addEventListener("blur",function(){hotPin=null;checkWork();});});
 function measure(){for(var k in pinEls)pinEls[k]._w=pinEls[k].offsetWidth;}
 function place(k,from,to,ground,ground2){
