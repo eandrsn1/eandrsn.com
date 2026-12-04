@@ -85,7 +85,11 @@ function comet(t,part,top){
   var segs=[],sg,gi;for(k=N-1;k>=0;k--){var a=cAt(head-k*stp),b=cAt(head-(k+1)*stp);
     if((a[3]||b[3])!==part)continue;if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.abs(stp)*1.6)continue;
     var f=1-k/N,al=Math.pow(f,1.7)*Math.min(a[2],b[2]);if(al<.01)continue;segs.push([a,b,f,al,k]);}
-  if(!lite&&dark<=.5){var OFF=W+400;g.save();g.translate(-OFF,0);g.shadowOffsetX=OFF*dpr;g.shadowOffsetY=0;g.shadowBlur=14;
+  if(!lite&&dark<=.5){var mx=W;for(i=0;i<segs.length;i++)mx=Math.max(mx,segs[i][0][0],segs[i][1][0]);
+    /* the copy must leave the canvas whatever is in view: on a portrait phone the room runs far past the screen's right edge, and with
+       a fixed W+400 the far-right segments' copies landed on screen as a stray orange line (Eric, 4 Dec 2026). The offset is in device
+       pixels, so it uses the canvas's real scale, which includes the collapse's zoom */
+    var OFF=mx+W+400,sxs=g.getTransform?g.getTransform().a:dpr;g.save();g.translate(-OFF,0);g.shadowOffsetX=OFF*sxs;g.shadowOffsetY=0;g.shadowBlur=14;
     for(i=0;i<segs.length;){if(segs[i][2]<=.6){i++;continue;}var n=0,sa=0,sw=0,sk=0;g.beginPath();
       for(gi=i;gi<segs.length&&n<3&&segs[gi][2]>.6;gi++,n++){sg=segs[gi];g.moveTo(sg[0][0],sg[0][1]);g.lineTo(sg[1][0],sg[1][1]);sa+=sg[3];sw+=1.1+1.7*sg[2];sk+=sg[4];}
       if(IRI)RED=iriAt(T*.11+sk/n*.012);g.shadowColor="rgba("+RED+","+sa/n+")";g.strokeStyle="rgba("+RED+",1)";g.lineWidth=sw/n;g.stroke();i=gi;}
