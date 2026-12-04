@@ -95,7 +95,7 @@ function ropeStep(dt){var r=ROPE,i,k;if(!r||!r.on)return;dt=Math.min(dt,.033);
     if(r.tn>(r.tnP||0)+.0001&&r.tn>1.35&&!r.up){r.up=1;if(T>(r.ckT||0)){r.ckT=T+.7;if(r.tn>1.9)dsDry("tight",clamp(.08+(r.tn-1.9)*.08,.08,.24),R(.95,1.15));else dsDry("creak"+(1+((RND()*3)|0)),clamp(.06+(r.tn-1.35)*.12,.06,.16),R(.9,1.1));}}
     if(r.tn<1.15)r.up=0;r.tnP=r.tn;if(r.tn>(r.tnM||0))r.tnM=r.tn;}else{r.tn=r.att?r.tn:0;r.hv=undefined;}
   var eps=r.att&&!r.snap?clamp(.02*(r.tn||1),0,.07):0;
-  for(i=r.rel?0:1;i<r.n;i++){var p=r.p[i],q=r.q[i],lost=r.snap&&(i>r.cut||r.rel),up5=r.snap&&!lost,vx=(p[0]-q[0])*Math.pow(lost?.998:up5?.955:.985,dt*60),vy=(p[1]-q[1])*Math.pow(lost?.999:up5?.94:.98,dt*60);q[0]=p[0];q[1]=p[1];if(p[1]>H+900)continue;p[0]+=vx;p[1]+=vy+GRAV*s*dt*dt;}   /* damping per second, not per step; one gravity */
+  for(i=r.rel?0:1;i<r.n;i++){var p=r.p[i],q=r.q[i],lost=r.snap&&(i>r.cut||r.rel),up5=r.snap&&!lost,hg=r.att&&!r.snap,vx=(p[0]-q[0])*Math.pow(lost?.998:up5?.955:hg?.9985:.985,dt*60),vy=(p[1]-q[1])*Math.pow(lost?.999:up5?.94:hg?.995:.98,dt*60);q[0]=p[0];q[1]=p[1];if(p[1]>H+900)continue;p[0]+=vx;p[1]+=vy+GRAV*s*dt*dt;}   /* damping per second, not per step; one gravity */
   for(k=0;k<34;k++){if(!r.rel){r.p[0][0]=r.ax+(DS!==null?shkX*.5:0);r.p[0][1]=r.ay;}for(i=0;i<r.n-1;i++){if(i===r.cut)continue;   // a snapped rope is two ropes
       var a=r.p[i],b=r.p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,df=(d-r.seg*(i<hi?1+eps:1))/d,wa=i===0&&!r.rel?0:i===hi?.012:1,wb=i+1===hi?.012:1,ws=wa+wb;   // the link he hangs from is the hardest to move
       a[0]+=dx*df*wa/ws;a[1]+=dy*df*wa/ws;b[0]-=dx*df*wb/ws;b[1]-=dy*df*wb/ws;}}}
@@ -134,7 +134,10 @@ function heroStep(td,dt){var h=HERO,r=ROPE,G6=PCS[6];if(!r)return;
       var dtr=Math.min(dt,.033),cvx=(h.lv[0]-h.lv[1])*CX*s,cvy=((ty-h.s0[1])+gs)/tf-(h.lv[0]+h.lv[1])*SY*s;
       /* the whole rope takes up his motion as one swing about its anchor (each link moving in proportion to how far down it is), replacing
          whatever swing it had from being thrown down: it can only swing the way he was going, as hard as he was going */
-      for(var ci=1;ci<r.n;ci++){var cf=ci/(r.n-1);r.q[ci][0]=r.p[ci][0]-cvx*.92*cf*dtr;r.q[ci][1]=r.p[ci][1]-Math.max(0,cvy)*.92*cf*cf*dtr;}}}   // caught it: his speed goes into the rope
+      /* he carries on in his jump: the rope swings out the way he was going, well past where it hung, and back, several times (Eric, 4 Dec 2026:
+         he used to stop dead under it). A touch more than his real speed, for the picture, but never so far that he swings out of the screen */
+      var sv=cvx*1.45,Lh=Math.max(s,Math.hypot(r.p[r.n-1][0]-r.ax,r.p[r.n-1][1]-r.ay)),room=sv>0?W*.92-r.ax:r.ax-W*.08,sA=Math.asin(clamp(room/Lh,0,1)),vM=Math.sqrt(2*GRAV*s*Lh*(1-Math.cos(sA)));sv=clamp(sv,-vM,vM);
+      for(var ci=1;ci<r.n;ci++){var cf=ci/(r.n-1);r.q[ci][0]=r.p[ci][0]-sv*cf*dtr;r.q[ci][1]=r.p[ci][1]-Math.max(0,cvy)*.92*cf*cf*dtr;}}}   // caught it: his speed goes into the rope
   if(h.mode==="hang"){var tH=T-h.ht,hi=clamp(Math.round(h.rk),1,r.n-1),dg=PETS.some(function(q){return q.st==="held";});   /* dg: the dog is under his arm, one hand left for the rope */
     /* on the rope: he hauls himself up hand over hand, loses his grip and slides back down, and tries again. Every pull and every
        sudden stop goes into the rope as a real knock, so it sways and whips under him. Between attempts he hangs by one hand,
