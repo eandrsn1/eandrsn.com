@@ -1,4 +1,5 @@
 "use strict";
+var escGr={k:"",g:null,c:null};
 /* the two escalators, the edge light round the floor rim, floor lettering, soft light pools */
 // one escalator, up only: it climbs out of the dark below the room's left edge and delivers people through a doorway
 function escZ(x,y){return y>16&&x<3.2?-(Math.min(y,22)-16)*4/6:y<0&&x>20&&x<22.4?-Math.min(-y,6)*4/6:0;}
@@ -68,14 +69,23 @@ function comet(t,part,top){
   var head=cHead,tail=cOld*.1,N=56,stp=tail/N*cDir,hp=cAt(head);
   if(part===0){cLight=hp;
     // the light it throws: bright right at the tip, then falling away with distance the way a real point of light does
-    var rr=8.5*s,gr=g.createRadialGradient(0,0,0,0,0,rr);
-    for(k=0;k<=40;k++){var pp=k/40,w=1-pp*pp;gr.addColorStop(pp,"rgba("+RED+","+(.4*w*w/(1+Math.pow(pp/.24,2))).toFixed(4)+")");}
+    var rr=8.5*s,gr=escGr.k===rr+RED&&escGr.c===g?escGr.g:null;   /* the same 41-stop gradient every frame, so it is made once (again after a resize or, iridescent, as the colour drifts) */
+    if(!gr){gr=g.createRadialGradient(0,0,0,0,0,rr);for(k=0;k<=40;k++){var pp=k/40,w=1-pp*pp;gr.addColorStop(pp,"rgba("+RED+","+(.4*w*w/(1+Math.pow(pp/.24,2))).toFixed(4)+")");}escGr={k:rr+RED,g:gr,c:g};}
     g.save();path(top,true);g.clip();g.globalCompositeOperation="lighter";g.globalAlpha=hp[2];g.translate(hp[0],hp[1]);g.scale(1,SY/CX);g.fillStyle=gr;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore();g.globalAlpha=1;}
   g.lineCap="butt";
-  for(k=N-1;k>=0;k--){var a=cAt(head-k*stp),b=cAt(head-(k+1)*stp);
+  /* the glow round the head of the light. It was one canvas shadow per segment (about 23 a frame), and each shadow costs the graphics card
+     a fixed amount, together more than the rest of the room. Now three neighbouring segments share one shadow, with their average strength
+     and width; the lines themselves are drawn exactly as before. Same colour on same colour composites the same in either order, so drawing
+     all the glow first changes nothing. The shadow is cast by a copy of the path moved off the canvas, so only the glow lands */
+  var segs=[],sg,gi;for(k=N-1;k>=0;k--){var a=cAt(head-k*stp),b=cAt(head-(k+1)*stp);
     if((a[3]||b[3])!==part)continue;if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.abs(stp)*1.6)continue;
-    var f=1-k/N,al=Math.pow(f,1.7)*Math.min(a[2],b[2]);if(al<.01)continue;
-    if(IRI)RED=iriAt(T*.11+k*.012);glow(f>.6?al:0,true);st(al,true,1.1+1.7*f);line(a,b);}
+    var f=1-k/N,al=Math.pow(f,1.7)*Math.min(a[2],b[2]);if(al<.01)continue;segs.push([a,b,f,al,k]);}
+  if(!lite&&dark<=.5){var OFF=W+400;g.save();g.translate(-OFF,0);g.shadowOffsetX=OFF*dpr;g.shadowOffsetY=0;g.shadowBlur=14;
+    for(i=0;i<segs.length;){if(segs[i][2]<=.6){i++;continue;}var n=0,sa=0,sw=0,sk=0;g.beginPath();
+      for(gi=i;gi<segs.length&&n<3&&segs[gi][2]>.6;gi++,n++){sg=segs[gi];g.moveTo(sg[0][0],sg[0][1]);g.lineTo(sg[1][0],sg[1][1]);sa+=sg[3];sw+=1.1+1.7*sg[2];sk+=sg[4];}
+      if(IRI)RED=iriAt(T*.11+sk/n*.012);g.shadowColor="rgba("+RED+","+sa/n+")";g.strokeStyle="rgba("+RED+",1)";g.lineWidth=sw/n;g.stroke();i=gi;}
+    g.restore();}
+  glow(0);for(i=0;i<segs.length;i++){sg=segs[i];if(IRI)RED=iriAt(T*.11+sg[4]*.012);st(sg[3],true,1.1+1.7*sg[2]);line(sg[0],sg[1]);}
   if(IRI)RED=iriAt(T*.11);
   // the tip itself: the brightest point
   if(hp[3]===part&&hp[2]>.02){g.globalAlpha=hp[2];g.shadowColor="rgba("+RED+",1)";g.shadowBlur=lite?0:18;fl(1,true);g.beginPath();g.arc(hp[0],hp[1],2.6,0,TAU);g.fill();g.fill();g.shadowBlur=0;g.fillStyle="rgba(255,255,255,.9)";g.beginPath();g.arc(hp[0],hp[1],1.3,0,TAU);g.fill();g.globalAlpha=1;}

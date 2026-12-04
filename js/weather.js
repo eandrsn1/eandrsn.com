@@ -2,6 +2,7 @@
 /* weather spells, lightning, whale, northern lights, meteors */
 // weather behind the set: it drifts between clear, light rain, heavy rain and snow
 var drops=[];for(var i=0;i<260;i++)drops.push({x:rnd(i*3+1),y:rnd(i*3+2),d:rnd(i*3+7),ph:rnd(i+9)*TAU});
+var SNB=[];for(var i=0;i<25;i++)SNB.push([]);for(var i=0;i<drops.length;i++)SNB[Math.round(drops[i].d*24)].push(i);   /* snowflakes by brightness, for batched fills */
 var KINDS=[["clear",0],["rain",.3],["rain",1],["snow",.4],["snow",.9],["storm",1]],PHASE=300,kindMemo={},bolt=0,skyNow={kind:"clear",amt:0,fade:0},lastBolt=-1;
 // very rare, and only in season: a meteor shower in summer (Jun-Aug), northern lights in winter (Dec-Feb)
 var MONTH=new Date().getMonth(),RARE=MONTH>=5&&MONTH<=7?"meteors":null;
@@ -35,8 +36,10 @@ function weather(t){
     if(kind==="storm"&&!reduce)lightning(t,fade);
   }else if(kind==="snow"){
     var m=Math.round((60+amt*200)*(lite?.5:1));
-    for(i=0;i<m;i++){p=drops[i];var vy=.02+p.d*.05,yy=((p.y+t*vy)%1)*(H+12)-6,xx=((p.x+Math.sin(t*.5+p.ph)*.012*(.4+p.d)+t*.004)%1)*W;
-      fl((.2+p.d*.55)*fade);g.beginPath();g.arc(xx,yy,.8+p.d*1.9,0,TAU);g.fill();}
+    /* flakes are filled in 25 batches by brightness (brightness rounded to 1/40 at most) instead of one fill each */
+    for(var sb=0;sb<SNB.length;sb++){var sl2=SNB[sb],any=false;g.beginPath();
+      for(var sj=0;sj<sl2.length;sj++){i=sl2[sj];if(i>=m)break;p=drops[i];var vy=.02+p.d*.05,yy=((p.y+t*vy)%1)*(H+12)-6,xx=((p.x+Math.sin(t*.5+p.ph)*.012*(.4+p.d)+t*.004)%1)*W,sr=.8+p.d*1.9;g.moveTo(xx+sr,yy);g.arc(xx,yy,sr,0,TAU);any=true;}
+      if(any){fl((.2+sb/24*.55)*fade);g.fill();}}
   }else if(kind==="aurora")aurora(t,fade);
   else if(kind==="meteors")meteors(t,fade);
 }

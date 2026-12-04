@@ -1,6 +1,28 @@
 "use strict";
 /* draw(t): the frame, painted back to front */
-var PHH=.45;   /* the playhead pane's height (Eric: 60% of the original 1.5, then half of that) */
+var PHH=.45;
+/* Things that glow but stand still (the floor's outline, the square of light by the phone) are painted once into a canvas of their own,
+   lined up on whole device pixels, and stamped each frame: the same pixels for far less work. Every glow (a canvas shadow) costs the graphics
+   card a fixed amount however small it is, and the floor's alone, a blur over most of the screen, was about a third of its work per frame.
+   stamp(id,key,pts,paint): key holds everything the picture depends on apart from where it is; pts are the points that bound it (CSS px);
+   paint() draws it with the usual helpers. The canvas is painted again when the key changes, or when it has moved by part of a pixel; while
+   a swipe is under way it is shifted to the nearest pixel instead (half a device pixel at most) and painted exactly once the view rests */
+var STC={};
+function stamp(id,key,pts,paint){var D=dpr,fx=pts[0][0]*D,fy=pts[0][1]*D,lc=g.lineCap,k=[key,s,D,lite,lc,g.lineJoin,W,H].join(),c=STC[id],dx=0,dy=0;
+  if(c&&c.k===k){dx=fx-c.fx;dy=fy-c.fy;
+    if(Math.abs(dx-Math.round(dx))>1e-6||Math.abs(dy-Math.round(dy))>1e-6){if(panDrag||Math.abs(panV)>4){dx=Math.round(dx);dy=Math.round(dy);}else c.k="";}}
+  if(!c||c.k!==k){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i,q,M=40,lj=g.lineJoin;for(i=0;i<pts.length;i++){q=pts[i];if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
+    if(!c)c=STC[id]={c:document.createElement("canvas"),k:""};
+    var X0=Math.floor(x0*D)-M,Y0=Math.floor(y0*D)-M;c.k=k;c.fx=fx;c.fy=fy;c.X0=X0;c.Y0=Y0;dx=dy=0;c.c.width=Math.ceil(x1*D)+M-X0;c.c.height=Math.ceil(y1*D)+M-Y0;
+    var g0=g;g=c.c.getContext("2d");g.setTransform(D,0,0,D,-X0,-Y0);g.lineJoin=lj;g.lineCap=lc;try{paint();}finally{g=g0;}}
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(c.c,c.X0+dx,c.Y0+dy);g.restore();}
+function floorPaint(top,bot){var i,a;g.fillStyle="#050506";path(top,true);g.fill();fl(.025);g.fill();
+  fl(.13);if(!lite)for(i=0;i<dots.length;i++){a=P(dots[i][0],dots[i][1],0);g.fillRect(a[0]-.6,a[1]-.6,1.2,1.2);}
+  st(.22);path(bot,true);g.stroke();for(i=0;i<top.length;i++)line(top[i],bot[i]);
+  glow(Math.min(1,.5+bolt));st(Math.min(1,.75+bolt*.6),false,1.2+bolt*1.2);path(top,true);g.stroke();glow(0);}
+function floorBase(top,bot){if(bolt||dark){floorPaint(top,bot);return;}
+  stamp("floor",LINE,top.concat(bot),function(){floorPaint(top,bot);});
+  fl(.13);glow(0);st(.75,false,1.2);path(top,true);}   /* leave the colours, width and path exactly as painting it live does: later drawing relies on them */   /* leave the colours, width and path exactly as painting it live does: later drawing relies on them */   /* the playhead pane's height (Eric: 60% of the original 1.5, then half of that) */
 function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRect(0,0,cvf.width,cvf.height);gfUsed=false;}
   T=t;hot=hotPin||hotCv;
   if(performance.now()-lastInput>120000){stretchT=t;lastInput=performance.now();}
@@ -22,10 +44,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
     if(t-DS>21.5){g.globalAlpha=1;for(var pk2 in pinEls)pinEls[pk2].style.visibility="hidden";unclip();pf=-1;tp=null;smokeDraw();drawFreeB();heroDraw();g.globalAlpha=1;return;}   // nothing left
     floorPieces(t);drawPins(true);escBack(t);esc2(false,t);unclip();pf=3;bOn(FB.d2);tp=[27,2.5,0,-tA("d2")*TOPS.d2.sg];
   }else{
-  g.fillStyle="#050506";path(top,true);g.fill();fl(.025);g.fill();
-  fl(.13);if(!lite)for(i=0;i<dots.length;i++){a=P(dots[i][0],dots[i][1],0);g.fillRect(a[0]-.6,a[1]-.6,1.2,1.2);}
-  st(.22);path(bot,true);g.stroke();for(i=0;i<top.length;i++)line(top[i],bot[i]);
-  glow(Math.min(1,.5+bolt));st(Math.min(1,.75+bolt*.6),false,1.2+bolt*1.2);path(top,true);g.stroke();glow(0);
+  floorBase(top,bot);
   comet(t,0,top);partyFloor(t,top);
   escBack(t);esc2(false,t);
   }
@@ -240,7 +259,10 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   /* the playhead is a pane of frosted glass: whoever walks behind it is drawn first, then the pane over them, blurred and dimmed where it covers them */
   if(DS===null){var bh=false,px0=ph+phG[0],py0=phG[1];G(8);zo=0;for(i=0;i<ppl.length;i++){var pq=ppl[i];if(!pq.dn&&!pq.spk&&!(pq.y<0)&&pq.x<px0-.05&&pq.x>px0-6&&pq.y>2.2+py0&&pq.y<7.45+py0){person(pq);pq.dn=true;bh=true;}}g.globalAlpha=1;unclip();pf=-1;
     gx=phG[0];gy=phG[1];var pnl=[P(ph,2.5,0),P(ph,7.15,0),P(ph,7.15,PHH),P(ph,2.5,PHH)];gx=gy=0;g.save();path(pnl,true);g.clip();
-    if(bh&&!lite&&g.filter!==undefined){g.setTransform(1,0,0,1,0,0);g.filter="blur("+(2.2*dpr).toFixed(1)+"px)";g.drawImage(cv,0,0);g.filter="none";g.setTransform(dpr,0,0,dpr,0,0);}
+    if(bh&&!lite&&g.filter!==undefined){var bm=Math.ceil(7*dpr)+2,bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(i=0;i<4;i++){bx0=Math.min(bx0,pnl[i][0]);bx1=Math.max(bx1,pnl[i][0]);by0=Math.min(by0,pnl[i][1]);by1=Math.max(by1,pnl[i][1]);}
+      /* only the pane's own patch of the picture (plus three blur widths) is blurred, not the whole screen */
+      bx0=Math.max(0,Math.floor(bx0*dpr)-bm);by0=Math.max(0,Math.floor(by0*dpr)-bm);bx1=Math.min(cv.width,Math.ceil(bx1*dpr)+bm);by1=Math.min(cv.height,Math.ceil(by1*dpr)+bm);
+      if(bx1>bx0&&by1>by0){g.setTransform(1,0,0,1,0,0);g.filter="blur("+(2.2*dpr).toFixed(1)+"px)";g.drawImage(cv,bx0,by0,bx1-bx0,by1-by0,bx0,by0,bx1-bx0,by1-by0);g.filter="none";g.setTransform(dpr,0,0,dpr,0,0);}}
     g.fillStyle="rgba(5,5,6,.42)";g.fillRect(0,0,W,H);fl(.07,true);g.fillRect(0,0,W,H);g.restore();st(1,true,1.6);path(pnl,true);g.stroke();}
   G(8);zo=0;for(;pi<ppl.length&&ppl[pi].x+ppl[pi].y<cx+cy+4.6;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)drawP(ppl[pi]);
   g.globalAlpha=1;escFront();unclip();pf=-1;comet(t,1);if(DS!==null)PS(0);actProps(DS===null?actT:t);unclip();pf=-1;
@@ -270,9 +292,13 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   var hi=hot==="insta";
   function F(u2,v2){return P(24.8+1.7*u2,7.2,.35+3.1*v2);}
   // where to stand: a square of light let into the floor, in the accent colour. It goes out with the power
-  var ml=1-dark;if(ml>.02){var mq=[P(24.45,8.1,0),P(26.85,8.1,0),P(26.85,10.1,0),P(24.45,10.1,0)];g.strokeStyle="rgba("+RED+","+(.16*ml).toFixed(3)+")";g.lineWidth=5;path(mq,true);g.stroke();
+  var ml=1-dark;if(ml>.02){var mq=[P(24.45,8.1,0),P(26.85,8.1,0),P(26.85,10.1,0),P(24.45,10.1,0)];
+    var mqPaint=function(){g.strokeStyle="rgba("+RED+","+(.16*ml).toFixed(3)+")";g.lineWidth=5;path(mq,true);g.stroke();
     glow(.8*ml,true);g.strokeStyle="rgba("+RED+","+((hi?.95:.6)*ml).toFixed(3)+")";g.lineWidth=1.2;path(mq,true);g.stroke();g.fillStyle="rgba("+RED+","+((hi?.07:.035)*ml).toFixed(3)+")";g.fill();
-    [[24.45,8.1,1,1],[26.85,8.1,-1,1],[26.85,10.1,-1,-1],[24.45,10.1,1,-1]].forEach(function(q){g.strokeStyle="rgba("+RED+","+ml.toFixed(3)+")";g.lineWidth=1.8;line(P(q[0],q[1],0),P(q[0]+q[2]*.35,q[1],0));line(P(q[0],q[1],0),P(q[0],q[1]+q[3]*.35,0));});glow(0);}
+    [[24.45,8.1,1,1],[26.85,8.1,-1,1],[26.85,10.1,-1,-1],[24.45,10.1,1,-1]].forEach(function(q){g.strokeStyle="rgba("+RED+","+ml.toFixed(3)+")";g.lineWidth=1.8;line(P(q[0],q[1],0),P(q[0]+q[2]*.35,q[1],0));line(P(q[0],q[1],0),P(q[0],q[1]+q[3]*.35,0));});glow(0);};
+    /* standing still in the normal room (and not iridescent, whose colour drifts every frame): stamped, ten glows fewer per frame */
+    if(DS===null&&!IRI&&ml===1){stamp("square",[RED,hi].join(),mq,mqPaint);g.strokeStyle="rgba("+RED+",1.000)";g.lineWidth=1.8;g.fillStyle="rgba("+RED+","+(hi?.07:.035).toFixed(3)+")";glow(0);var mq0=P(24.45,10.1,0),mq1=P(24.45,10.1-.35,0);g.beginPath();g.moveTo(mq0[0],mq0[1]);g.lineTo(mq1[0],mq1[1]);}
+    else mqPaint();}
   if(DS!==null)tp=[28.75,8.5,-tA("ph"),0];
   st(.55,hi);box(24.5,6.85,0,2.3,.6,.35,.04);st(.45,hi);box(24.8,7,.35,1.7,.2,3.1);
   glow(.7+fz*.3,hi);st(.95,hi,1.5);path([F(0,0),F(1,0),F(1,1),F(0,1)],true);g.stroke();glow(0);
