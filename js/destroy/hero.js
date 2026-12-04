@@ -91,11 +91,11 @@ function ropeStep(dt){var r=ROPE,i,k;if(!r||!r.on)return;dt=Math.min(dt,.033);
   /* the load on it: how hard his hands are pulling, as a multiple of his weight, from how his hand-hold is accelerating (1 hanging still, more when
      he lands on it, stops a slide or hauls). The rope above his hands stretches with it (about 2% for his weight, as a static rope does), so a
      jolt shows as a dip and a spring back; and the rope sounds when it is suddenly loaded, a creak for a tug, the strands tightening for a hard jolt */
-  if(r.att&&!r.snap){var hv=r.p[hi][1]-r.q[hi][1],ay2=r.hv===undefined?0:(hv-r.hv)/(dt*dt),ld=clamp((GRAV*s-ay2)/(GRAV*s),0,6);r.hv=hv;r.tn=(r.tn===undefined?1:r.tn)+(ld-(r.tn===undefined?1:r.tn))*Math.min(1,dt*25);
+  if(r.att&&!r.snap){var hv=(r.p[hi][1]-r.q[hi][1])/(r.pdt||dt),ay2=r.hv===undefined?0:(hv-r.hv)/dt,ld=clamp((GRAV*s-ay2)/(GRAV*s),0,6);r.hv=hv;r.tn=(r.tn===undefined?1:r.tn)+(ld-(r.tn===undefined?1:r.tn))*Math.min(1,dt*25);
     if(r.tn>(r.tnP||0)+.0001&&r.tn>1.35&&!r.up){r.up=1;if(T>(r.ckT||0)){r.ckT=T+.7;if(r.tn>1.9)dsDry("tight",clamp(.08+(r.tn-1.9)*.08,.08,.24),R(.95,1.15));else dsDry("creak"+(1+((RND()*3)|0)),clamp(.06+(r.tn-1.35)*.12,.06,.16),R(.9,1.1));}}
     if(r.tn<1.15)r.up=0;r.tnP=r.tn;if(r.tn>(r.tnM||0))r.tnM=r.tn;}else{r.tn=r.att?r.tn:0;r.hv=undefined;}
-  var eps=r.att&&!r.snap?clamp(.02*(r.tn||1),0,.07):0;
-  for(i=r.rel?0:1;i<r.n;i++){var p=r.p[i],q=r.q[i],lost=r.snap&&(i>r.cut||r.rel),up5=r.snap&&!lost,hg=r.att&&!r.snap,vx=(p[0]-q[0])*Math.pow(lost?.998:up5?.955:hg?.993:.985,dt*60),vy=(p[1]-q[1])*Math.pow(lost?.999:up5?.94:hg?.995:.98,dt*60);q[0]=p[0];q[1]=p[1];if(p[1]>H+900)continue;p[0]+=vx;p[1]+=vy+GRAV*s*dt*dt;}   /* damping per second, not per step; one gravity */
+  var eps=r.att&&!r.snap?clamp(.02*(r.tn||1),0,.07):0,dr=r.pdt?dt/r.pdt:1;r.pdt=dt;   /* dr: the rope keeps its speed per second when the step gets shorter or longer (slow motion makes steps shorter, destroy/clock.js) */
+  for(i=r.rel?0:1;i<r.n;i++){var p=r.p[i],q=r.q[i],lost=r.snap&&(i>r.cut||r.rel),up5=r.snap&&!lost,hg=r.att&&!r.snap,vx=(p[0]-q[0])*dr*Math.pow(lost?.998:up5?.955:hg?.993:.985,dt*60),vy=(p[1]-q[1])*dr*Math.pow(lost?.999:up5?.94:hg?.995:.98,dt*60);q[0]=p[0];q[1]=p[1];if(p[1]>H+900)continue;p[0]+=vx;p[1]+=vy+GRAV*s*dt*dt;}   /* damping per second, not per step; one gravity */
   for(k=0;k<34;k++){if(!r.rel){r.p[0][0]=r.ax+(DS!==null?shkX*.5:0);r.p[0][1]=r.ay;}for(i=0;i<r.n-1;i++){if(i===r.cut)continue;   // a snapped rope is two ropes
       var a=r.p[i],b=r.p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,df=(d-r.seg*(i<hi?1+eps:1))/d,wa=i===0&&!r.rel?0:i===hi?.012:1,wb=i+1===hi?.012:1,ws=wa+wb;   // the link he hangs from is the hardest to move
       a[0]+=dx*df*wa/ws;a[1]+=dy*df*wa/ws;b[0]-=dx*df*wb/ws;b[1]-=dy*df*wb/ws;}}}

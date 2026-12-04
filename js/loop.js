@@ -1,7 +1,7 @@
 "use strict";
 /* loop(): frame timing, quality steps, sub-stepping */
 var t0=performance.now(),lastT=0,loopPrev=0;
-function loop(now){if(DS!==null&&loopPrev){var slow=HERO.mode==="leap"?1-.58*sm(.18,.32,HERO.lu||0):HERO.mode==="hang"&&T-HERO.ht<.5?.34+.66*(T-HERO.ht)/.5:1;if(ROPE&&ROPE.snap&&T-ROPE.snap<1.1)slow=.22+.78*Math.pow((T-ROPE.snap)/1.1,3);t0+=Math.min(100,now-loopPrev)*(1-slow);}loopPrev=now;   // the leap for the rope: the take-off at full speed, then, the moment he is off the ground, it eases quickly into slow motion
+function loop(now){if(DS!==null&&loopPrev){var slow=HERO.mode==="leap"?1-.58*sm(.18,.32,HERO.lu||0):HERO.mode==="hang"&&T-HERO.ht<.5?.34+.66*(T-HERO.ht)/.5:1;if(ROPE&&ROPE.snap&&T-ROPE.snap<1.1)slow=.22+.78*Math.pow((T-ROPE.snap)/1.1,3);t0+=Math.min(100,now-loopPrev)*(1-slow);simSlow=slow;}else simSlow=1;loopPrev=now;   // the leap for the rope: the take-off at full speed, then, the moment he is off the ground, it eases quickly into slow motion
   t0+=cutHold(now);   /* "cut": the clock is held (secrets.js) */
   var ms=now-t0,t=ms/1000,fdt=t-lastT;T=t;
   // every second and a half, check the frame rate; if the device is struggling, step the quality down (sharpness first, then glows)

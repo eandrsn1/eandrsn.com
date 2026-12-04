@@ -38,6 +38,8 @@ function destroy(){if(DS!==null||reduce||!document.body.classList.contains("in")
   go(null);document.getElementById("pins").inert=true;document.body.classList.add("ds");dsLoad();destroySound();}
 // how far something has toppled: slow to start, then over, a small bounce where it lands
 function topple(t0,dur){var u=(T-DS-t0)/dur;if(u<=0)return 0;return (Math.PI/2)*(u<1?u*u:1-.07*Math.exp(-(u-1)*3.5)*Math.abs(Math.cos((u-1)*8)));}
+/* smooth value noise in 0..1: random values at whole numbers of x, eased between, so it never jumps (k picks the stream) */
+function sNoise(x,k){var i=Math.floor(x),f=x-i,u=f*f*(3-2*f),a=rnd(i*k+k*31),b=rnd((i+1)*k+k*31);return a+(b-a)*u;}
 function quake(t){
   var td=t-DS,i,pc,tau,amp=Math.min(1,td/2)*.9*(.7+.3*sm(2,12,td))*(1-sm(18.5,21,td));   /* the tremor builds: gentle at first, full strength by twelve seconds */
   // the lights: a flicker, then nothing
@@ -114,12 +116,14 @@ function quake(t){
       if(tk==="scr"&&SCK&&SCK.t<0&&o.av>.6){SCK.t=td;dsNow("gdeb"+(1+((RND()*2)|0)),.4,13.5,3,R(1.1,1.4));}
       if(o.av>.9&&o.pv&&!o.snd&&pcAt(o.pv[0],o.pv[1]).st===0&&!o.out){o.snd=true;impactCracks(o.pv[0]+o.d[0]*o.L*.9,o.pv[1]+o.d[1]*o.L*.9,o.L>3.3?7:3,o.L>3.3?2.4:1);if(o.L>3.3)impactCracks(o.pv[0]+o.d[0]*o.L*.5+o.d[1]*R(-1.5,1.5),o.pv[1]+o.d[1]*o.L*.5+o.d[0]*R(-1.5,1.5),4,1.4);var bigT=o.L>3.3,mT=TPH[tk]?TPH[tk][1]:20,vT=(o.av||1)*o.L*.6,lx=o.pv[0]+o.d[0]*o.L*.6,ly=o.pv[1]+o.d[1]*o.L*.6;if(inPoly(lx,ly)){var wT=mapPt(pcAt(lx,ly),lx,ly,0);fxBurst(wT[0],wT[1],wT[2],.5*mT*vT*vT,{mat:tk==="scr"||tk==="ph"||tk==="mon"?"glass":tk.charAt(0)==="w"||tk.charAt(0)==="d"?"wood":"light",up:.25});}   /* where it comes down, as big as the blow */dsNow(bigT?(RND()<.5?"crushA":"crushD"):(RND()<.5?"crushB":"crushE"),bigT?R(.6,.85):R(.25,.4),o.pv[0],o.pv[1],bigT?R(.8,1):R(1,1.3));}if(TPH[tk])o.land=0;else{o.th=o.max;o.av=o.av>1.1?-o.av*.24:0;}}o.ang=o.th||0;}
   clipsPhys(t);shapePhys(td,dq);shkAmp=amp;
-  var jx=(rnd(Math.floor(t*40)*1.3)-.5)*2,jy=(rnd(Math.floor(t*40)*2.9+5)-.5)*2;
+  /* the tremor's random part: smooth noise, eased between random values 20 times a second, not a fresh number 40 times a second. Stepped values made the whole picture snap a few
+     pixels on an uneven 2-1-2-1 frame rhythm at 60 fps, which read as stutter (Eric, 4 Dec 2026: "glitchy") */
+  var jx=(sNoise(t*20,1.3)-.5)*2,jy=(sNoise(t*20,2.9)-.5)*2;
   if(QK===1){shkX=(Math.sin(t*17)*1.5+jx*.35)*amp;shkY=jy*.3*amp;}                                                                     // a long sideways sway
   else if(QK===2){var tb3=(t*2.6)%1;shkX=jx*.3*amp;shkY=(Math.exp(-tb3*7)*Math.cos(tb3*40)*2.4+jy*.25)*amp;}                            // heavy thumps from below
   else if(QK===3){shkX=(Math.cos(t*14)*1.25+jx*.3)*amp;shkY=(Math.sin(t*14)*.9+jy*.3)*amp;}                                             // rolling, round and round
   else if(QK===4){var pu=Math.pow(.5+.5*Math.sin(t*2.1+Math.sin(t*.9)*2),3)*2.2+.15;shkX=jx*pu*amp;shkY=jy*pu*amp;}                     // in waves: it eases, then comes back harder
-  else if(QK===5){var lu=Math.exp(-((t*.55)%1)*6);shkX=((rnd(Math.floor(t*90))-.5)*.9+lu*Math.sin(t*23)*2.6)*amp;shkY=(rnd(Math.floor(t*90)+9)-.5)*.9*amp;}   // a fine hard buzz, with sudden lurches
+  else if(QK===5){var lu=Math.exp(-((t*.55)%1)*6);shkX=((sNoise(t*25,.7)-.5)*.9+lu*Math.sin(t*23)*2.6)*amp;shkY=(sNoise(t*25,3.7)-.5)*.9*amp;}   // a fine hard buzz, with sudden lurches
   else{shkX=jx*amp;shkY=jy*amp;}
 }
 /* the cracks across a slab. Drawn with the floor, and drawn again over whatever lies flat on the floor (the timeline's tracks and clips):
