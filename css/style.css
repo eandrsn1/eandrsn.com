@@ -128,6 +128,11 @@ ol.work .opts button:hover,ol.work .opts button:focus-visible{background:var(--t
 .player.on{opacity:1;transform:none;pointer-events:auto}
 .player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .4s}
 .player.ready video{opacity:1}
+/* full screen: the whole film, letterboxed on black, never cropped. In the window the film fills it exactly (cover), but a full screen is
+   rarely the film's shape: a tall film on a wide screen was shown cropped to the middle (Eric, 4 Dec 2026). Also for the player's own
+   automatic full screen on a phone held sideways */
+.player video:fullscreen,.player:fullscreen video{object-fit:contain}
+.player video:-webkit-full-screen,.player:-webkit-full-screen video{object-fit:contain}
 .player .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 15px/1 var(--mono);letter-spacing:.2em;color:var(--tally)}
 .player.ready .pct{display:none}
 .player .ui{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 14px;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .25s;font:400 11px/1 var(--mono);color:#fff}
