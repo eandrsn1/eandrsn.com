@@ -44,14 +44,26 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
      there the film turns when the phone is turned). Leaving full screen puts the film back in its window, still playing. */
   var fsB=document.getElementById("plF"),IOS=/iP(hone|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1&&!v.requestFullscreen);
   function fsOut(){v.controls=false;try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}}
-  fsB.addEventListener("click",function(e){e.stopPropagation();if(!has)return;var wide=(v.videoWidth&&v.videoHeight?v.videoWidth/v.videoHeight:AR)>1;
+  function goFull(){if(!has)return;var wide=(v.videoWidth&&v.videoHeight?v.videoWidth/v.videoHeight:AR)>1;
     if(v.paused)v.play().catch(function(){});
     if(IOS&&v.webkitEnterFullscreen){try{v.webkitEnterFullscreen();}catch(_){}return;}
     var rq=v.requestFullscreen||v.webkitRequestFullscreen;if(!rq){if(v.webkitEnterFullscreen)try{v.webkitEnterFullscreen();}catch(_){}return;}
     v.controls=true;var pr;try{pr=rq.call(v);}catch(_){v.controls=false;return;}
     function turn(){if(TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(wide?"landscape":"portrait").catch(function(){});}
     if(pr&&pr.then)pr.then(turn,function(){v.controls=false;});else turn();
-    setTimeout(function(){var f=document.fullscreenElement||document.webkitFullscreenElement;if(f!==v)fsOut();},2000);});   /* a browser that never answers (or says no): the film's own controls go again */
+    setTimeout(function(){var f=document.fullscreenElement||document.webkitFullscreenElement;if(f!==v)fsOut();},2000);}
+  fsB.addEventListener("click",function(e){e.stopPropagation();goFull();});
+  /* a quick pinch outwards on the film opens it full screen too (Eric, 4 Dec 2026), the way a photo opens on a phone. It has to be a real zoom: two
+     fingers on the film from the start, spreading apart to at least 1.4 times their first distance and by at least 50 px, within 0.6 s, while the
+     film is playing or ready. A pinch inwards, a two-finger tap, one finger, or a slow spread does nothing. While two fingers are on the film the
+     page itself is not zoomed. Full screen may only be asked for as a finger lifts (browsers count touchend as a tap, not touchmove), so it opens
+     the moment the fingers come off. A trackpad pinch on a laptop cannot open full screen (browsers do not allow it from a pinch), so it is touch only. */
+  var pz=null;function pd(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
+  pl.addEventListener("touchstart",function(e){if(e.touches.length===2&&has&&pl.classList.contains("ready")&&!v.controls){pz={d0:pd(e.touches),t0:performance.now(),ok:false};}else if(e.touches.length>2)pz=null;},{passive:true});
+  pl.addEventListener("touchmove",function(e){if(!pz)return;if(e.touches.length!==2){pz=null;return;}e.preventDefault();var d=pd(e.touches);
+    if(!pz.ok&&performance.now()-pz.t0<=600&&d>=pz.d0*1.4&&d-pz.d0>=50)pz.ok=true;},{passive:false});
+  pl.addEventListener("touchend",function(e){if(!pz)return;var ok=pz.ok;if(e.touches.length===0||ok)pz=null;if(ok){e.preventDefault();goFull();}},{passive:false});
+  pl.addEventListener("touchcancel",function(){pz=null;});   /* a browser that never answers (or says no): the film's own controls go again */
   ["fullscreenchange","webkitfullscreenchange"].forEach(function(n){document.addEventListener(n,function(){var f=document.fullscreenElement||document.webkitFullscreenElement;if(f!==v)fsOut();});});
   v.addEventListener("webkitendfullscreen",fsOut);
   window.addEventListener("orientationchange",function(){setTimeout(fsCheck,250);});window.addEventListener("resize",fsCheck);
