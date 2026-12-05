@@ -165,9 +165,17 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 }
 /* a phone held sideways: the whole room, as on a desktop, but drawn much smaller, so the labels and buttons shrink with it and cover less of it */
 @media (max-height:500px) and (min-width:560px){
-  .pin{font-size:10px;padding:6px 8px 6px 7px;gap:6px;border-radius:5px}
-  .pin svg{width:12px;height:12px}
-  .mark h1{font-size:22px}
+  /* the labels are scaled down to about the share of the screen they have on a laptop (Eric, 4 Dec 2026: the room too small, the text too big), kept just large enough to read */
+  .pin{font-size:8.5px;padding:4px 6px 4px 5px;gap:5px;border-radius:4px}
+  .pin svg{width:10px;height:10px}
+  .mark{left:16px;top:12px}
+  .mark h1{font-size:17px}
+  .mark p{font-size:8px;margin-top:.55em}
+  .snd{right:14px;top:10px;width:26px;height:26px;border-radius:5px}
+  .snd svg{width:14px;height:14px}
+  .re{left:14px;bottom:12px;font-size:8px;border-radius:5px}
+  .re.dz,body.in .re.dz{left:auto;right:14px}
+  .say{font-size:8.5px}
   /* the Work and About panels too: narrower and smaller type, so most of the room still shows beside them (Eric, 4 Dec 2026: "way too big" on a phone on its side) */
   .sheet{top:0;bottom:0;left:auto;right:0;width:min(400px,46vw);height:auto;border-top:0;border-left:1px solid var(--faint);border-radius:0;transform:translateX(102%);padding-bottom:0}   /* a side panel even on small phones (under 700 px wide the portrait rules above would make it a bottom sheet) */
   .sheet::before{display:none}

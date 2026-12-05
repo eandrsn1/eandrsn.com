@@ -41,6 +41,8 @@ function resize(){
   for(i=0;i<floor.length;i++){ext(floor[i][0],floor[i][1],0);ext(floor[i][0],floor[i][1],-.45);}
   for(i=0;i<tall.length;i++)ext(tall[i][0],tall[i][1],tall[i][2]);
   var side=W<700?14:34,top=(W<700?80:50)+42,bot=30;
+  /* a phone on its side (short and wide): the margins shrink with the height, as they are on a laptop, so the room fills the screen as it does there (Eric, 4 Dec 2026: the fixed margins left the room tiny) */
+  if(H<=500&&W>=560){top=Math.round(H*.12);bot=Math.round(H*.04);side=24;}
   // on a phone the set is drawn at full height and you swipe sideways to look along it
   panMode=W<700&&H>W&&matchMedia("(pointer:coarse)").matches;
   s=panMode?(H-top-bot)/(y1-y0):Math.min((W-side*2)/(x1-x0),(H-top-bot)/(y1-y0));
