@@ -22,7 +22,7 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
   function open(li){var src=li.getAttribute("data-v");has=!!src;pl.classList.remove("ready","show","vert");var ar=(li.getAttribute("data-ar")||"16x9").split("x");AR=(+ar[0]||16)/(+ar[1]||9);fit();pct.textContent="0%";q=0;lastF=0;bar.value=0;tm.textContent="0:00";if(has){v.src=vsrc(src);v.dataset.fb=src;v.load();}else v.removeAttribute("src");pl.classList.add("on");sc.classList.add("on");t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     if(sgGain&&AC&&has){prevG=sgGain.gain.value||1;sgGain.gain.setTargetAtTime(.0001,AC.currentTime,.4);}
     if(has){vidOn=true;asType("playback");if(master&&AC){master.gain.setTargetAtTime(0,AC.currentTime,.3);setTimeout(function(){if(vidOn&&AC)try{AC.suspend();}catch(_){}},700);}}}   /* the room's sound is stopped outright, not just silenced, so on iPhone it starts afresh as background sound when the film closes */   /* the room goes completely quiet while a film plays: music, rain, thunder, everything (Eric, 3 Dec 2026) */
-  function close(){if(!pl.classList.contains("on"))return;pl.classList.remove("on","show","ready");sc.classList.remove("on");cancelAnimationFrame(raf);try{v.pause();}catch(e){}if(document.fullscreenElement){try{document.exitFullscreen().catch(function(){});}catch(e){}}if(v.webkitDisplayingFullscreen){try{v.webkitExitFullscreen();}catch(e){}}   /* closing in full screen (a phone on its side) leaves full screen too: an invisible full-screen player used to sit over everything and swallow every swipe and scroll */delete v.dataset.fb;v.removeAttribute("src");try{v.load();}catch(e){}   /* the film is let go of completely: a paused film stayed in the Dynamic Island and on the lock screen with a play button */
+  function close(){if(!pl.classList.contains("on"))return;pl.classList.remove("on","show","ready");sc.classList.remove("on");cancelAnimationFrame(raf);try{v.pause();}catch(e){}if(document.fullscreenElement){try{document.exitFullscreen().catch(function(){});}catch(e){}}if(v.webkitDisplayingFullscreen){try{v.webkitExitFullscreen();}catch(e){}}fsOut();   /* closing in full screen (a phone on its side) leaves full screen too: an invisible full-screen player used to sit over everything and swallow every swipe and scroll */delete v.dataset.fb;v.removeAttribute("src");try{v.load();}catch(e){}   /* the film is let go of completely: a paused film stayed in the Dynamic Island and on the lock screen with a play button */
     vidOn=false;asType("ambient");if(AC)try{AC.resume();}catch(_){}if(master&&AC)master.gain.setTargetAtTime(sndOn?1:0,AC.currentTime,.4);if(sgGain&&AC&&has)sgGain.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,.6)   /* back to the music's own level, not whatever it was at when the film opened (it may still have been fading in: the music then stayed almost silent) */;}
   Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li,i){li.addEventListener("mouseenter",function(){dingAt=-1;ding("close2");});   /* every film in the list makes the panel-closing sound (Eric, 3 Dec 2026; was a different sound per item from HV) */
     function go2(e){if(e&&e.target&&e.target.closest&&e.target.closest("a"))return;   /* a link in the line (a client's site) opens that, not the film */
@@ -36,9 +36,26 @@ function vsrc(src){return VBASE?VBASE+src.replace(/^video\//,""):src;}
   v.addEventListener("loadedmetadata",function(){if(v.videoWidth&&v.videoHeight){AR=v.videoWidth/v.videoHeight;fit();}});window.addEventListener("resize",function(){if(pl.classList.contains("on"))fit();});
   function fsCheck(){if(!pl.classList.contains("on")||!has)return;var land=window.innerWidth>window.innerHeight,small=Math.min(window.innerWidth,window.innerHeight)<560;
     if(land&&small&&!document.fullscreenElement){try{if(pl.requestFullscreen)pl.requestFullscreen().catch(function(){});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();}catch(e){}}
-    else if(!land&&document.fullscreenElement){try{document.exitFullscreen();}catch(e){}}}
+    else if(!land&&document.fullscreenElement===pl){try{document.exitFullscreen();}catch(e){}}}   /* only the player's own automatic full screen: never the film's, which may be upright on purpose (the full-screen button below) */
+  /* the full-screen button (Eric, 4 Dec 2026): the film alone, full screen, in the device's own player. On iPhone that is Apple's player
+     (webkitEnterFullscreen: the only full screen an iPhone gives a page); elsewhere the film element itself goes full screen with the browser's
+     own controls (Chrome and Samsung Internet on Android, desktop browsers), and on phones the screen is turned to suit the film: sideways for a
+     wide film, upright for a tall one (screen.orientation.lock, which only works in full screen; Android browsers allow it, iPhone does not:
+     there the film turns when the phone is turned). Leaving full screen puts the film back in its window, still playing. */
+  var fsB=document.getElementById("plF"),IOS=/iP(hone|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1&&!v.requestFullscreen);
+  function fsOut(){v.controls=false;try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}}
+  fsB.addEventListener("click",function(e){e.stopPropagation();if(!has)return;var wide=(v.videoWidth&&v.videoHeight?v.videoWidth/v.videoHeight:AR)>1;
+    if(v.paused)v.play().catch(function(){});
+    if(IOS&&v.webkitEnterFullscreen){try{v.webkitEnterFullscreen();}catch(_){}return;}
+    var rq=v.requestFullscreen||v.webkitRequestFullscreen;if(!rq){if(v.webkitEnterFullscreen)try{v.webkitEnterFullscreen();}catch(_){}return;}
+    v.controls=true;var pr;try{pr=rq.call(v);}catch(_){v.controls=false;return;}
+    function turn(){if(TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(wide?"landscape":"portrait").catch(function(){});}
+    if(pr&&pr.then)pr.then(turn,function(){v.controls=false;});else turn();
+    setTimeout(function(){var f=document.fullscreenElement||document.webkitFullscreenElement;if(f!==v)fsOut();},2000);});   /* a browser that never answers (or says no): the film's own controls go again */
+  ["fullscreenchange","webkitfullscreenchange"].forEach(function(n){document.addEventListener(n,function(){var f=document.fullscreenElement||document.webkitFullscreenElement;if(f!==v)fsOut();});});
+  v.addEventListener("webkitendfullscreen",fsOut);
   window.addEventListener("orientationchange",function(){setTimeout(fsCheck,250);});window.addEventListener("resize",fsCheck);
-  v.addEventListener("click",function(){if(v.paused)v.play();else v.pause();});v.addEventListener("play",show);v.addEventListener("pause",show);
+  v.addEventListener("click",function(){if(v.controls)return;   /* in full screen the browser's own controls handle clicks */if(v.paused)v.play();else v.pause();});v.addEventListener("play",show);v.addEventListener("pause",show);
   v.addEventListener("timeupdate",function(){if(!dragging&&v.duration){bar.value=Math.round(v.currentTime/v.duration*1000);}tm.textContent=fmt(v.currentTime);});
   bar.addEventListener("input",function(){dragging=true;if(v.duration)v.currentTime=bar.value/1000*v.duration;});bar.addEventListener("change",function(){dragging=false;});
   pp.addEventListener("click",function(){if(v.paused)v.play();else v.pause();});pl.addEventListener("mouseenter",function(){hov=true;show();});pl.addEventListener("mouseleave",function(){hov=false;show();});
