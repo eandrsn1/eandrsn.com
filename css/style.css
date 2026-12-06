@@ -51,6 +51,7 @@ body.in .re.dz.on{display:block}
 .re.dz.gone{opacity:0;transform:translateY(6px);pointer-events:none}
 .say{position:fixed;left:0;top:0;z-index:6;padding:.73em 1.18em;background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;color:var(--tally);font-size:max(11px,1.02vmin);letter-spacing:.14em;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(var(--acc),.28);opacity:0;transition:opacity .18s}
 .say.on{opacity:1}
+.say.sm{padding:.42em .78em;font-size:max(9px,.82vmin);letter-spacing:.1em;border-radius:5px}
 @keyframes reFl{0%,100%{background:rgba(5,5,6,.6);color:var(--tally);box-shadow:0 0 18px rgba(var(--acc),.28)}50%{background:var(--tally);color:var(--ink);box-shadow:0 0 52px rgba(var(--acc),.95)}}
 .re.fl2{animation:reFl .85s ease-in-out 2}
 .re.flc{animation:reFl 1.15s ease-in-out infinite}
@@ -187,6 +188,7 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
   .re{left:14px;bottom:12px;font-size:8px;border-radius:5px}
   .re.dz,body.in .re.dz{left:auto;right:14px}
   .say{font-size:8.5px}
+  .say.sm{font-size:7.5px}
   /* the Work and About panels too: narrower and smaller type, so most of the room still shows beside them (Eric, 4 Dec 2026: "way too big" on a phone on its side) */
   .sheet{top:0;bottom:0;left:auto;right:0;width:min(400px,46vw);height:auto;border-top:0;border-left:1px solid var(--faint);border-radius:0;transform:translateX(102%);padding-bottom:0}   /* a side panel even on small phones (under 700 px wide the portrait rules above would make it a bottom sheet) */
   .sheet::before{display:none}

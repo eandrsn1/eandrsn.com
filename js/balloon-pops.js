@@ -1,7 +1,7 @@
 "use strict";
 /* shape spin by the visitor, balloon pops */
 function userSpin(){if(spin.n%5===0){spin.vt=T;dingAt=-1;ding("spinv");}}   /* the victory spin: the turn that takes it from the fifth keyframe marker back round to the first, however slowly (Eric, 3 Dec 2026; it used to be any five quick turns) */
-function popAt(x,y){for(var i=balloons.length-1;i>=0;i--){var b=balloons[i];if(Math.hypot(x-b[0],y-b[1])<Math.max(13,b[2]*1.25)){b[3].special=null;b[3].stun=T+3.4;if(b[3].parent)b[3].parent.stun=T+3.4;   // they stop dead: what was that for?
+function popAt(x,y){for(var i=balloons.length-1;i>=0;i--){var b=balloons[i];if(Math.hypot(x-b[0],y-b[1])<Math.max(13,b[2]*1.25)){b[3].special=null;b[3].stun=T+3.4;popSay(b[3]);if(b[3].parent)b[3].parent.stun=T+3.4;   // they stop dead: what was that for?
   var sh=[],n=5,j,th=Math.atan2(y-b[1],x-b[0]);for(j=0;j<n;j++){var an=th+Math.PI+R(-1.5,1.5);sh.push({a:an,v:R(420,900)*(b[2]/12),l:R(.22,.5)*b[2],rot:R(0,TAU),sp:R(-30,30),c:R(-.9,.9),ph:R(0,TAU),dl:R(-.4,.4)});}
   pops.push({x:b[0],y:b[1],r:b[2],t:T,th:th,sh:sh,sd:R(0,9),fx:b[4],fy:b[5],esc:b[6],rm:{dl:R(-.15,.15)}});balloons.splice(i,1);popSound();return true;}}return false;}
 /* where a falling piece meets the ground: the floor around the carrier's feet, or, on the escalator, the slope of the steps.
@@ -35,3 +35,16 @@ function drawPops(){
       g.globalAlpha=L[2];st(.95,true,1.4);g.beginPath();g.moveTo(L[0]-cx2*l,L[1]-sy2*l);g.quadraticCurveTo(L[0]-sy2*l*h.c,L[1]+cx2*l*h.c*(L[3]?.35:1),L[0]+cx2*l,L[1]+sy2*l);g.stroke();}
     if(!live){pops.splice(i,1);}
   }g.globalAlpha=1;}
+/* the owner of a popped balloon says something in a little speech bubble beside their head ("why?", "ok", "mean" or "..."; Eric, 6 Dec 2026).
+   It stays still beside them for as long as they stand still and fades as soon as they walk on. person() leaves their head on screen in o.hd. */
+var PSAY=[],PSW=["why?","ok","mean","..."];
+function popSay(o){var q=null,i;for(i=0;i<PSAY.length;i++)if(PSAY[i].o===o)q=PSAY[i];
+  if(!q){var el=document.createElement("div");el.className="say sm";document.body.appendChild(el);q={o:o,el:el};PSAY.push(q);}
+  q.el.textContent=PSW[(RND()*PSW.length)|0];q.x=o.x;q.y=o.y;q.t=T;q.end=0;q.el.classList.add("on");}
+function popSays(){var cb=null,i;for(i=PSAY.length-1;i>=0;i--){var q=PSAY[i],o=q.o,el=q.el;
+  if(q.end){if(T-q.end>.4){el.remove();PSAY.splice(i,1);}continue;}
+  if(o.stun>T){q.x=o.x;q.y=o.y;}   /* still sliding to a stop: that is not walking on */
+  var seen=o.hd&&T-o.hd[3]<.15;
+  if(DS!==null||!seen||o.state==="gone"||Math.hypot(o.x-q.x,o.y-q.y)>.06||T-q.t>40){q.end=T;el.classList.remove("on");continue;}
+  if(!cb)cb=cv.getBoundingClientRect();var w=el.offsetWidth,h=el.offsetHeight,x=o.hd[0]+o.hd[2]*.34,y=o.hd[1]-o.hd[2]*.2-h;if(x+w>W-8)x=o.hd[0]-o.hd[2]*.34-w;
+  el.style.transform="translate("+(cb.left+x).toFixed(1)+"px,"+(cb.top+y).toFixed(1)+"px)";}}

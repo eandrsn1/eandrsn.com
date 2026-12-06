@@ -123,6 +123,7 @@ function person(o){
     st(.5,red,1);g.beginPath();g.moveTo(lsx,shY+.02*k);g.lineTo(x+.2*k,gy2-.06*k);g.stroke();lh=[x-.34*k+Math.sin(tt*.7)*.06*k,shY+.2*k];}
   if(A7===4){for(i2=0;i2<3;i2++){var jf=tt*2.6+i2*TAU/3,hb=i2===0?lh:rh,bx0=x+.3*k*Math.sin(jf),by0=shY-.15*k-.6*k*Math.abs(Math.cos(jf));fl(.9,i2===0);g.beginPath();g.arc(bx0*ja+(hb[0]+(i2===2?.09*k:0))*(1-ja),by0*ja+(hb[1]+.03*k)*(1-ja),.055*k,0,TAU);g.fill();}}
   if(A7===5){g.save();g.translate(x,y0);g.rotate(-tilt*.5);st(.9,red,1.6);g.beginPath();g.moveTo(-.4*k,-.07*k);g.lineTo(-.32*k,0);g.lineTo(.32*k,0);g.lineTo(.4*k,-.07*k);g.stroke();st(.8,red,1);g.beginPath();g.arc(-.2*k,.05*k,.04*k,0,TAU);g.moveTo(.24*k,.05*k);g.arc(.2*k,.05*k,.04*k,0,TAU);g.stroke();g.restore();}
+  if(o.src)o.src.hd=[hx,hdY,k,T];   /* where their head is on screen, for the bubble after a balloon pop (popSays) */
   if(o.special==="balloon"&&DS!==null&&o.src){if(o.src.bRel===undefined)o.src.bRel=T+R(.6,2.6);if(T>o.src.bRel||o.dsS==="fallen"||o.dsS==="loose"){freeB.push({x:rh[0]+.12*k,y:hdY-1.0*k,r:k,vy:0,sd:R(0,9),t:T});o.src.special=null;o.special=null;}}
   if(o.special==="balloon"){var bxx=rh[0]+.12*k+Math.sin(tt*1.3)*.05*k,byy=hdY-1.0*k;st(.6);g.beginPath();g.moveTo(rh[0],rh[1]);g.quadraticCurveTo(rh[0]+.02*k,byy+.5*k,bxx,byy+.22*k);g.stroke();
     st(.95,true,1.4);if(DS!==null)g.strokeStyle="rgba("+RED+",.95)";g.fillStyle=balFill();g.beginPath();g.ellipse(bxx,byy,.2*k,.24*k,0,0,TAU);g.fill();g.stroke();if(o.src&&al>.5&&DS===null)balloons.push([bxx,byy,.24*k,o.src,x,y0,o.y>16&&o.x<3.2]);}

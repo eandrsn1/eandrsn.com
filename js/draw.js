@@ -344,7 +344,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
 
   // everyone in front of the torus
   G(8);zo=0;for(;pi<ppl.length;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)drawP(ppl[pi]);
-  drawPops();if(DS!==null){drawPins(false);gx=gy=0;drawFreeB();}
+  drawPops();popSays();if(DS!==null){drawPins(false);gx=gy=0;drawFreeB();}
   if(DS!==null){unclip();pf=-1;heroDraw();pf=7;bOn(FB.d1);tp=[7,19,tA("d1")*TOPS.d1.sg,0];}
   // front door (drawn last: it stands in front of the floor)
   g.globalAlpha=reveal;st(.6);path([P(6.4,19,0),P(6.4,19,2.3),P(7.6,19,2.3),P(7.6,19,0)],false);g.stroke();fl(.9,true);path([P(6.7,19,2.45),P(7.3,19,2.45),P(7.3,19,2.7),P(6.7,19,2.7)],true);g.fill();
