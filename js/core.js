@@ -6,15 +6,16 @@ var RND=Math.random,GRAV=9.81;
 var cv=document.getElementById("c"),g=cv.getContext("2d"),cvf=document.getElementById("cf"),gf=cvf?cvf.getContext("2d"):null,gfUsed=false;   /* cf: a clear layer above the buttons, for what passes in front of them */
 var W=0,H=0,s=20,bx=0,by=0,ox=0,oy=0,gx=0,gy=0,ym=null,eo=0,edir=1,rc=null,DS=null,pf=-1,pfo=null,dark=0,tp=null,dpr=1,zo=0,CX=.866,SY=.5;
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var LINE="255,255,255",RED="255,62,136",INK="rgba(5,5,6,.9)",TAU=6.2832;
+var LINE="255,255,255",RED="255,38,38",INK="rgba(5,5,6,.9)",TAU=6.2832;
 var hot=null,hotPin=null,hotCv=null,hit={},dprCap=2,lite=false,fN=0,fT=0,fW=0,panMode=false,pan=0,maxPan=0,panV=0,panDrag=false,panMoved=0,panX=0,T=0,reveal=1,flashOn=false,hopOn=false;
 
 var floor=[[0,0],[27,0],[27,8],[30.5,8],[30.5,12],[27,12],[27,19],[4,19],[4,16],[0,16]];
 var tall=[[.3,9.9,2.95],[1.2,21.5,-3.6],[2.4,21.5,-2.6],[9.5,.2,5.2],[17.5,.2,5.2],[.5,.5,4],[5.5,.5,4],[.5,5.5,4],[27.9,8.3,3.5],[29.6,8.3,3.5],[13.5,.5,6.3],[13.5,15.1,3.1],[28.75,8.5,4.7],[21.7,-2.5,-.7]];
 
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
+/* the seven rainbow colours, vibrant: red, orange, yellow, green, blue, indigo, violet (Eric, 6 Dec 2026) */
 // a session lasts 10 minutes from first open: same accent and same weather on refresh, new ones after that
-var PAL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
+var PAL=["255,38,38","255,130,0","255,230,0","0,235,70","0,160,255","80,80,255","185,60,255"];
 var sess=(function(){var now=Date.now(),o=null;try{o=JSON.parse(localStorage.getItem("ea-session"));}catch(_){}
   if(!o||typeof o.start!=="number"||typeof o.seed!=="number"||now-o.start>=600000||now<o.start||(PAL.indexOf(o.c)<0&&o.c!=="iri")){
     var c=RND()<1/225?"iri":PAL[(RND()*PAL.length)|0],nx=null;try{nx=sessionStorage.getItem("ea-next");sessionStorage.removeItem("ea-next");}catch(_){}

@@ -47,7 +47,7 @@ function cutUI(now){if(cutA<0||!cutEl)return;var e=now-cutA;if(DS!==null)e=1e9;
 /* type "disco": a dance party. For fifteen seconds coloured spots sweep the floor, everyone in the room bounces (not Eric: he stays at his desk)
    on the beat, and the speaker throws out notes three times as fast. Not during destroy, not with reduced motion. Drawing only: nobody's
    path or plan changes. Added 3 Dec 2026, the second secret for Eric to find. */
-var partyT=-99,PARTY=15,PCOL=["255,62,136","255,77,46","255,214,10","61,255,122","120,230,255","92,140,255","170,125,255"];
+var partyT=-99,PARTY=15,PCOL=["255,38,38","255,130,0","255,230,0","0,235,70","0,160,255","80,80,255","185,60,255"];
 function partyGo(){if(DS!==null||reduce||!document.body.classList.contains("in"))return;partyT=T;partySong();}
 /* the party has its own song: the session's music fades out and a party song plays for the fifteen seconds, then the music comes back. An iridescent session
    already plays song8 (Eric's "song_9-2"), so it always gets party (his "song_2"); any other colour gets one of the two at random. Typing disco again

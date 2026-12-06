@@ -5,7 +5,7 @@
   --line:#ffffff;       /* pure white wireframe */
   --dim:rgba(255,255,255,.55);
   --faint:rgba(255,255,255,.16);
-  --acc:255,62,136;     /* accent as r,g,b so the canvas and the glows share it; a new one is picked for each session */
+  --acc:255,38,38;     /* accent as r,g,b so the canvas and the glows share it; a new one is picked for each session */
   --tally:rgb(var(--acc)); /* everything you can press */
   --display:"Familjen Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif; /* Swedish grotesk */
   --head:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif; /* the wordmark and the panel headings (chosen 2 Dec 2026) */
