@@ -96,9 +96,9 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   // the screen is a solid panel. Standing, it is drawn here; once it starts to go over it is drawn later, after whoever it lands on, so it hides them
   function scrDraw(){g.globalAlpha=1;gx=1.5;gy=0;zo=0;if(DS!==null){pf=1;bOn(FB.scr);tp=[13.5,.5,-tA("scr")*TOPS.scr.sg,0];}
   st(.5);line(P(8.6,.5,0),P(8.6,.5,.9));line(P(15.4,.5,0),P(15.4,.5,.9));
-  g.fillStyle=DS!==null?"#050506":INK;path([P(8,.2,.9),U(0,0),U(1,0),U(1,1),P(16,.2,5.2),P(8,.2,5.2)],true);g.fill();
-  st(.4,hw);path([P(8,.2,.9),P(8,.2,5.2),P(16,.2,5.2)],false);g.stroke();line(U(0,1),P(8,.2,5.2));line(U(1,1),P(16,.2,5.2));line(U(0,0),P(8,.2,.9));
-  if(DS!==null){g.fillStyle="#050506";path([U(0,0),U(1,0),U(1,1),U(0,1)],true);g.fill();}
+  /* a solid slab: only the faces turned to us (front, top, right end) are filled and outlined; the left end and the bottom are hidden behind it (Eric, 6 Dec 2026: lines showed through) */
+  g.fillStyle="#050506";path([U(0,0),U(1,0),P(16,.2,.9),P(16,.2,5.2),P(8,.2,5.2),U(0,1)],true);g.fill();
+  st(.4,hw);path([U(0,1),P(8,.2,5.2),P(16,.2,5.2),P(16,.2,.9),U(1,0)],false);g.stroke();line(U(1,1),P(16,.2,5.2));
   fl(.05+flash*.5,hw);path([U(0,0),U(1,0),U(1,1),U(0,1)],true);g.fill();
   if(playing&&dark<.5)shot(playing.m,playing.d,U,hw);
   if(DS!==null&&SCK&&SCK.t>=0&&T-DS>SCK.t){var ck=T-DS-SCK.t,ci,cj;g.shadowBlur=0;for(ci=0;ci<SCK.L.length;ci++){var cl2=SCK.L[ci],cg=clamp((ck-cl2.d)/.07,0,1);if(cg<=0)continue;var cn=Math.max(1,Math.round(cg*(cl2.length-1)));

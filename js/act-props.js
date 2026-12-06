@@ -2,12 +2,36 @@
 /* set dressing for the act on the green screen, the podcast chairs */
 // set dressing for whichever act this session is filming (drawn in front of the performer)
 /* act 8: two people in armchairs facing each other across a low table, each with a mic on a boom, mid-conversation */
+/* a closed solid drawn the way the set camera's pieces are (draw.js): a prism, its cross-section sec (points counter-clockwise in u,v) swept
+   along w from o; only the faces turned to us are filled (opaque) and only its outline and the rims of its end faces are stroked, so a
+   rounded section reads as a smooth roll. Faces are oriented from the vectors, so a mirrored chair (d<0) still culls the right way */
+function prism(o,u,v,w,sec,a,red){
+  var n=sec.length,f0=[],f1=[],k,sv=[];if((u[1]*v[2]-u[2]*v[1])*w[0]+(u[2]*v[0]-u[0]*v[2])*w[1]+(u[0]*v[1]-u[1]*v[0])*w[2]>0)sec=sec.slice().reverse();
+  for(k=0;k<n;k++){var X=o[0]+sec[k][0]*u[0]+sec[k][1]*v[0],Y=o[1]+sec[k][0]*u[1]+sec[k][1]*v[1],Z=o[2]+sec[k][0]*u[2]+sec[k][1]*v[2];f0.push(P(X,Y,Z));f1.push(P(X+w[0],Y+w[1],Z+w[2]));}
+  function vis(q){var A=0,i2;for(i2=0;i2<q.length;i2++){var p1=q[i2],p2=q[(i2+1)%q.length];A+=p1[0]*p2[1]-p2[0]*p1[1];}return A>0;}
+  g.fillStyle="rgb(5,5,6)";st(a,red);var cv0=vis(f0),cv1=vis(f1.slice().reverse());
+  g.beginPath();for(k=0;k<n;k++){var k2=(k+1)%n,q=[f0[k],f1[k],f1[k2],f0[k2]];sv.push(vis(q));if(sv[k]){g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.lineTo(q[2][0],q[2][1]);g.lineTo(q[3][0],q[3][1]);g.closePath();}}g.fill();   /* one fill for all the facets: filled one by one their shared edges showed as faint seams */
+  for(k=0;k<n;k++){var k3=(k+1)%n;if(sv[k]!==sv[(k+n-1)%n])line(f0[k],f1[k]);if(sv[k]&&!cv0)line(f0[k],f0[k3]);if(sv[k]&&!cv1)line(f1[k],f1[k3]);}
+  if(cv0){path(f0,true);g.fill();g.stroke();}if(cv1){path(f1,true);g.fill();g.stroke();}
+}
+function rrect(w,h,r,m){var o=[],c=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,1],[-w/2+r,-h/2+r,2],[w/2-r,-h/2+r,3]],i,j;m=m||4;for(i=0;i<4;i++)for(j=0;j<=m;j++){var th=(c[i][2]+j/m)*Math.PI/2;o.push([c[i][0]+r*Math.cos(th),c[i][1]+r*Math.sin(th)]);}return o;}   /* a rounded rectangle, counter-clockwise */
+function circ(r,n){var o=[],i;for(i=0;i<n;i++)o.push([r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU)]);return o;}
+/* the armchairs and mics are modelled on the ones in Eric's Natural Cycles UK podcast (Eric, 6 Dec 2026): a low boucle tub chair, its
+   thick rounded arms and rounded back in one soft mass, on four chunky round wooden legs; a dynamic mic with a cube mic flag (the
+   accent colour, as NC's is their purple) on an angled two-part boom arm. Every piece is solid and the pieces, the sitter and the mic
+   are drawn far to near, so nothing shows through anything */
 function seated(cx,cy,d,t,talk,ph){
-  var k=s,hx=cx-.12*d,kx=cx+.38*d,i,oy,tw=d*.44;rc=[cx,cy,cx,cy,Math.cos(tw),Math.sin(tw)];   // each chair is angled a little towards its camera
-  st(.5);box(cx-.45,cy-.5,.12,.9,1,.32,.04);box(d>0?cx-.66:cx+.44,cy-.5,.12,.22,1,.92,.04);box(cx-.45,cy-.64,.44,.9,.16,.24,.04);box(cx-.45,cy+.48,.44,.9,.16,.24,.04);
-  st(.4);[[-.4,-.45],[.4,-.45],[-.4,.45],[.4,.45]].forEach(function(q){line(P(cx+q[0],cy+q[1],0),P(cx+q[0],cy+q[1],.12));});
-  if(!podUp[d>0?0:1]){
-  st(.85,false,1.25);for(i=0;i<2;i++){oy=i?.11:-.11;line(P(hx,cy+oy,.54),P(kx,cy+oy,.54));line(P(kx,cy+oy,.54),P(kx+.05*d,cy+oy,0));}
+  var k=s,hx=cx-.12*d,kx=cx+.38*d,i,oy,tw=d*.44,cs=Math.cos(tw),sn=Math.sin(tw);rc=[cx,cy,cx,cy,cs,sn];   // each chair is angled a little towards its camera
+  function L(a,b,z){return [cx+a*d,cy+b,z];}
+  function dep(a,b,z){var X=a*d,Y=b;return X*cs-Y*sn+X*sn+Y*cs+z*.3;}   /* nearness on screen of a point given in the chair's own frame */
+  var A=[d,0,0],B=[0,1,0],Z=[0,0,1],it=[];
+  [[-.34,-.38],[.34,-.38],[-.34,.38],[.34,.38]].forEach(function(q){it.push({d:dep(q[0],q[1],0)-1,f:function(){prism(L(q[0],q[1],0),A,B,Z.map(function(v){return v*.15;}),circ(.055,10),.5);}});});   /* legs */
+  it.push({d:-.6,f:function(){prism(L(0,0,.15),A,B,[0,0,.25],rrect(.92,1.04,.16),.55);}});   /* the base */
+  it.push({d:dep(-.36,0,.6),f:function(){prism(L(-.36,-.52,.4),[0,0,1],A,[0,1.04,0],rrect(.6,.22,.1).map(function(q){return [q[0]+.3,q[1]];}),.55);}});   /* the back, rounded on top */
+  it.push({d:dep(.1,0,.5),f:function(){prism(L(-.25,-.34,.4),[0,0,1],A,[0,.68,0],rrect(.15,.7,.07).map(function(q){return [q[0]+.075,q[1]+.35];}),.5);}});   /* seat cushion */
+  [-1,1].forEach(function(sd){it.push({d:dep(.1,.43*sd,.55),f:function(){prism(L(-.25,.43*sd,.56),B,[0,0,1],[.7*d,0,0],rrect(.18,.34,.085),.55);}});});   /* the arms: thick rolls */
+  var who={d:dep(.1,0,.6),f:function(){
+    st(.85,false,1.25);for(i=0;i<2;i++){oy=i?.11:-.11;line(P(hx,cy+oy,.54),P(kx,cy+oy,.54));line(P(kx,cy+oy,.54),P(kx+.05*d,cy+oy,0));}
   g.fillStyle=INK;path([P(hx,cy-.3,.56),P(hx,cy+.3,.56),P(kx-.1*d,cy+.22,.56),P(kx-.1*d,cy-.22,.56)],true);g.fill();g.stroke();   // both are women: a dress, its skirt over the knees
   path([P(hx,cy-.15,1.22),P(hx,cy+.15,1.22),P(hx,cy+.3,.52),P(hx,cy-.3,.52)],true);g.fill();g.stroke();
   var ge=talk&&!reduce?Math.sin(t*3.1+ph)*.08:0;line(P(hx,cy-.16,1.17),P(cx+.14*d,cy-.13,.7+Math.max(0,ge)));line(P(hx,cy+.16,1.17),P(cx+.14*d,cy+.13,.7+Math.max(0,-ge)));
@@ -16,9 +40,22 @@ function seated(cx,cy,d,t,talk,ph){
   if(!reduce){if(talk){nx=Math.sin(t*2.3+ph)*.035*k;ny=Math.sin(t*5.1+ph)*.022*k+Math.sin(t*1.3+ph)*.012*k;}else{var nd=Math.max(0,Math.sin(t*.8+ph)-.75)*4;nx=Math.sin(t*.6+ph)*.012*k;ny=Math.abs(Math.sin(t*6))*.03*k*nd;}}
   g.fillStyle=INK;g.beginPath();g.arc(hp[0]+nx,hp[1]+ny,hr,0,TAU);g.fill();g.stroke();
   if(talk&&!reduce){fl(.95);for(i=0;i<3;i++){g.beginPath();g.arc(hp[0]+nx+(i-1)*.14*k,hp[1]-hr-.3*k-Math.max(0,Math.sin(t*9-i*.9))*.07*k,.04*k,0,TAU);g.fill();}}
-  }
-  // mic on a boom arm
-  st(.6);line(P(cx+.78*d,cy+.62,0),P(cx+.78*d,cy+.62,1));line(P(cx+.78*d,cy+.62,1),P(cx+.36*d,cy+.2,1.34));st(.95,false,3);line(P(cx+.36*d,cy+.2,1.34),P(cx+.2*d,cy+.1,1.4));rc=null;
+  
+  }};if(!podUp[d>0?0:1])it.push(who);
+  /* the mic stand: a round weighted base and a pole beside the chair's front corner, then the boom: up to an elbow, down to the mic */
+  var sb=L(.66,.6,0),pt=L(.66,.6,.95),el=L(.96,.15,1.8),mt=L(.45,.2,1.4);
+  it.push({d:dep(.66,.6,.4),f:function(){prism(sb,A,B,[0,0,.035],circ(.15,14),.5);st(.6,false,1.2);line(P(sb[0],sb[1],.035),P(pt[0],pt[1],pt[2]));}});
+  var mic={d:d>0?9:dep(.1,0,.6)-.01,f:function(){
+    st(.75,false,1.5);line(P(pt[0],pt[1],pt[2]),P(el[0],el[1],el[2]));line(P(el[0],el[1],el[2]),P(mt[0],mt[1],mt[2]));
+    var e=P(el[0],el[1],el[2]);g.fillStyle="rgb(5,5,6)";g.beginPath();g.arc(e[0],e[1],.035*k,0,TAU);g.fill();st(.75);g.stroke();
+    /* the mic: a fat cylinder pointing at the mouth, the flag a cube round it just behind the grille */
+    var m0=L(.44,.2,1.35),m1=L(.17,.07,1.42),ax=[m1[0]-m0[0],m1[1]-m0[1],m1[2]-m0[2]],al=Math.hypot(ax[0],ax[1],ax[2]),n=[ax[0]/al,ax[1]/al,ax[2]/al];
+    var u=[-n[1],n[0],0],ul=Math.hypot(u[0],u[1]);u=[u[0]/ul,u[1]/ul,0];var v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+    function at(f){return [m0[0]+ax[0]*f,m0[1]+ax[1]*f,m0[2]+ax[2]*f];}
+    var parts=[function(){prism(m0,u,v,ax.map(function(q){return q*.55;}),circ(.052,12),.85);},function(){prism(at(.55),u,v,ax.map(function(q){return q*.22;}),rrect(.13,.13,.012,1),.9,true);},function(){prism(at(.77),u,v,ax.map(function(q){return q*.23;}),circ(.058,12),.9);}];
+    if(d<0)parts.reverse();parts.forEach(function(f){f();});}};
+  it.push(mic);
+  it.sort(function(p,q){return p.d-q.d;});it.forEach(function(o){o.f();});rc=null;
 }
 function podcast(t){
   var seg=Math.floor(t/4.6),who=rnd(seg*3.3+sess.seed*.01)<.5?0:1,both=rnd(seg*7.1)<.12,p;if(sbOff){who=-1;both=false;}

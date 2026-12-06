@@ -7,20 +7,27 @@ function drawEric(o){
   /* typing "eric": he spins his chair round to face us, gives a calm wave (the rope wave in figures.js, slower and smaller), spins back and carries on working (Eric, 3 Dec 2026; was a nod). Everything of him and the chair turns about the chair column: P is swapped for a turned P while he is drawn and put back at the end */
   var en=T-ericT,eon=en>0&&en<4.6&&!reduce&&DS===null,turn=eon?sm(0,1.05,en)*(1-sm(3.55,4.6,en)):0,phi=2.356*turn,P0=P,cR=Math.cos(phi),sR=Math.sin(phi);if(phi>.001)P=function(x,y,z){var dx=x-11.7,dy=y-13.05;return P0(11.7+dx*cR-dy*sR,13.05+dx*sR+dy*cR,z);};
   var sq=T-stretchT,sp=sq>0&&sq<5&&!reduce?sm(0,.9,sq)*(1-sm(4,5,sq)):0,ly=.2*sp;   // now and then, left alone, he leans back and stretches
-  // office chair: five-star base, column, seat
-  pbOn("chair");st(.7,false,1.1);for(i=0;i<5;i++){var an=i/5*TAU+.3;line(P(11.7,13.05,.05),P(11.7+.38*Math.cos(an),13.05+.38*Math.sin(an),.05));}
-  line(P(11.7,13.05,.05),P(11.7,13.05,.5));box(11.42,12.78,.5,.56,.54,.08);if(DS!==null&&HERO.up)pfN();var hup=DS!==null&&HERO.up;if(hup)g.globalAlpha=0;
+  /* office chair, after IKEA's ALEFJALL (Eric, 6 Dec 2026): five-star base on casters, gas column, a thick rounded seat cushion, a separate
+     rounded back cushion on a stem, and bent tube arms with padded rests. Solid pieces (prism() in act-props.js), drawn far to near */
+  pbOn("chair");st(.7,false,2);for(i=0;i<5;i++){var an=i/5*TAU+.3,lx=11.7+.38*Math.cos(an),lyy=13.05+.38*Math.sin(an);line(P(11.7,13.05,.1),P(lx,lyy,.07));var cp=P(lx,lyy,.035);g.fillStyle="rgb(5,5,6)";st(.7,false,1.1);g.beginPath();g.ellipse(cp[0],cp[1],.04*k,.035*k,0,0,TAU);g.fill();g.stroke();st(.7,false,2);}
+  prism([11.7,13.05,.08],[1,0,0],[0,1,0],[0,0,.18],circ(.055,10),.65);prism([11.7,13.05,.26],[1,0,0],[0,1,0],[0,0,.18],circ(.032,10),.65);   /* column and its shroud */
+  prism([11.7,13.05,.42],[1,0,0],[0,1,0],[0,0,.04],rrect(.3,.3,.04),.55);   /* the mechanism under the seat */
+  if(!(DS!==null&&HERO.up)){st(ac?1:.85,ac,ac?1.6:1.25);line(P(11.58,12.55,.62),P(11.58,12.55,0));line(P(11.82,12.55,.62),P(11.82,12.55,0));}   /* his shins, before the seat, which is nearer and hides their tops */
+  prism([11.7,13.03,.46],[1,0,0],[0,1,0],[0,0,.13],rrect(.62,.6,.17,5),.75);   /* seat cushion */
+  if(DS!==null&&HERO.up)pfN();var hup=DS!==null&&HERO.up;if(hup)g.globalAlpha=0;
   function chairBack(){
   /* chair back and armrests: between him and us, or behind him once the chair has turned more than a quarter */
   g.globalAlpha=reveal;
-  st(.75,false,1.1);line(P(11.38,13.3,.58),P(11.38,13.3,.88));line(P(11.38,13.3,.88),P(11.38,12.9,.88));line(P(12.02,13.3,.58),P(12.02,13.3,.88));line(P(12.02,13.3,.88),P(12.02,12.9,.88));
-  g.fillStyle="rgba(5,5,6,.8)";path([P(11.42,13.36,.64),P(11.98,13.36,.64),P(12.02,13.36,1.44),P(11.38,13.36,1.44)],true);g.fill();g.stroke();
-  st(.3);for(i=1;i<4;i++)line(P(11.4,13.36,.64+i*.2),P(12,13.36,.64+i*.2));st(.75);line(P(11.7,13.36,.64),P(11.7,13.3,.56));
+  [11.36,12.04].forEach(function(ax){var sd=ax<11.7?-1:1;st(.7,false,1.8);g.beginPath();var q1=P(ax-sd*.08,13.12,.47),q2=P(ax,13.2,.5),q3=P(ax,13.22,.7),q4=P(ax,13.1,.84);g.moveTo(q1[0],q1[1]);g.quadraticCurveTo(q2[0],q2[1],q3[0],q3[1]);g.quadraticCurveTo(P(ax,13.2,.82)[0],P(ax,13.2,.82)[1],q4[0],q4[1]);g.stroke();
+    prism([ax,12.86,.86],[1,0,0],[0,0,1],[0,.36,0],rrect(.09,.06,.028),.7);});   /* tube arms and their pads */
+  prism([11.7,13.33,.56],[1,0,0],[0,1,0],[0,0,.2],rrect(.08,.05,.02),.6);   /* the stem up to the back */
+  prism([11.7,13.32,.98],[1,0,0],[0,0,1],[0,.11,0],rrect(.6,.46,.15,5),.75);   /* back cushion */
+  st(.4);line(P(11.43,13.43,.94),P(11.97,13.43,.94));   /* a seam across the back */
   }
   if(phi>1.57)chairBack();
   // him: legs under the desk, torso, one hand on the keyboard and one on the mouse
   st(ac?1:.85,ac,ac?1.6:1.25);
-  line(P(11.58,12.95,.62),P(11.58,12.55,.62));line(P(11.58,12.55,.62),P(11.58,12.55,0));line(P(11.82,12.95,.62),P(11.82,12.55,.62));line(P(11.82,12.55,.62),P(11.82,12.55,0));
+  line(P(11.58,12.95,.62),P(11.58,12.55,.62));line(P(11.82,12.95,.62),P(11.82,12.55,.62));
   g.fillStyle=INK;path([P(11.46,13+ly,1.32),P(11.94,13+ly,1.32),P(11.84,13,.6),P(11.56,13,.6)],true);g.fill();g.stroke();
   var ty=reduce?0:Math.sin(t*9)*.012,nod=0,wa=eon?sm(1.05,1.55,en)*(1-sm(3.05,3.6,en)):0,mo2=mouseOff(t),lq=turn*turn*(3-2*turn),LP=function(u,v,q){return [u[0]+(v[0]-u[0])*q,u[1]+(v[1]-u[1])*q,u[2]+(v[2]-u[2])*q];},ln3=function(u,v){line(P(u[0],u[1],u[2]),P(v[0],v[1],v[2]));};
   if(sp>.05){line(P(11.46,13+ly,1.28),P(11.26,13.05+ly,1.28+.85*sp));line(P(11.94,13+ly,1.28),P(12.14,13.05+ly,1.28+.85*sp));}
@@ -82,7 +89,7 @@ function deskThing(t){
     g.beginPath();g.rect(x-.12*k,y-.3*k,.24*k,.3*k);g.fill();g.beginPath();g.moveTo(x-.12*k,y-.3*k);g.lineTo(x-.12*k,y);g.ellipse(x,y,.12*k,.05*k,0,Math.PI,0,true);g.lineTo(x+.12*k,y-.3*k);g.stroke();
     g.beginPath();g.ellipse(x,y-.3*k,.12*k,.05*k,0,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(x+.15*k,y-.15*k,.07*k,-1.3,1.3);g.stroke();
     for(i=0;i<2;i++){var u=(t*.35+i*.5)%1;st(.5*Math.sin(u*Math.PI));g.beginPath();g.moveTo(x-.04*k+i*.08*k,y-.36*k-u*.3*k);g.quadraticCurveTo(x+(i?.1:-.1)*k*Math.sin(t*2+i),y-.5*k-u*.3*k,x-.04*k+i*.08*k,y-.62*k-u*.3*k);g.stroke();}
-  }else if(d===1){ // plant
+  }else if(d===1){ /* reed diffuser (Eric likes it as it is; it was drawn as a plant) */
     for(i=0;i<5;i++){var an=-.9+i*.45+Math.sin(t*.8+i)*.04;g.beginPath();g.moveTo(x,y-.22*k);g.quadraticCurveTo(x+Math.sin(an)*.2*k,y-.5*k,x+Math.sin(an)*.4*k,y-(.5+.22*Math.cos(an))*k);g.stroke();}
     path([[x-.13*k,y-.22*k],[x+.13*k,y-.22*k],[x+.09*k,y],[x-.09*k,y]],true);g.fill();g.stroke();
   }else if(d===2&&DS===null){ // cat asleep on the monitor
@@ -102,9 +109,21 @@ function deskThing(t){
     g.beginPath();g.rect(x-.12*k,y-.06*k,.24*k,.06*k);g.fill();g.stroke();line([x,y-.06*k],[x,y-.26*k]);
     g.beginPath();g.moveTo(x-.15*k,y-.6*k);g.lineTo(x+.15*k,y-.6*k);g.quadraticCurveTo(x+.14*k,y-.28*k,x,y-.26*k);g.quadraticCurveTo(x-.14*k,y-.28*k,x-.15*k,y-.6*k);g.fill();g.stroke();
     g.beginPath();g.arc(x-.17*k,y-.47*k,.07*k,1.2,4.6);g.moveTo(x+.19*k,y-.54*k);g.arc(x+.17*k,y-.47*k,.07*k,-1.5,1.9);g.stroke();
-  }else{ // rubber duck
-    var bb=Math.sin(t*1.6)*.012*k;g.beginPath();g.ellipse(x,y-.13*k+bb,.2*k,.13*k,0,0,TAU);g.fill();g.stroke();g.beginPath();g.moveTo(x+.12*k,y-.2*k+bb);g.lineTo(x+.26*k,y-.3*k+bb);g.stroke();
-    g.beginPath();g.arc(x-.12*k,y-.32*k+bb,.1*k,0,TAU);g.fill();g.stroke();fl(.9,true);path([[x-.21*k,y-.34*k+bb],[x-.32*k,y-.3*k+bb],[x-.21*k,y-.27*k+bb]],true);g.fill();fl(1);g.beginPath();g.arc(x-.14*k,y-.35*k+bb,.014*k,0,TAU);g.fill();
+  }else{ /* a pillar candle (replaced the rubber duck, Eric 6 Dec 2026): a real-looking flame that sways and flickers, and a faint warm glow round it.
+     The flame and its glow are the one warm colour in the room, at Eric's request. Drawing only: the flicker is from the clock, nothing random */
+    var cw=.11*k,ch=.3*k,ty0=y-ch;
+    var fk=reduce?0:.5*Math.sin(t*11.3)+.3*Math.sin(t*17.9+1.3)+.2*Math.sin(t*6.1+.4),sw=reduce?0:Math.sin(t*1.7)*.5+Math.sin(t*3.9+.8)*.3,fh=(.17+.012*fk)*k,fx=x+sw*.012*k,bx=x,by=ty0-.035*k;
+    g.save();g.globalCompositeOperation="lighter";var gl=g.createRadialGradient(fx,by-fh*.4,0,fx,by-fh*.4,1.1*k);var ga=.13*(1+.12*fk);
+    gl.addColorStop(0,"rgba(255,170,90,"+ga+")");gl.addColorStop(.35,"rgba(255,140,60,"+ga*.4+")");gl.addColorStop(1,"rgba(255,120,40,0)");g.fillStyle=gl;g.fillRect(fx-1.1*k,by-fh*.4-1.1*k,2.2*k,2.2*k);g.restore();
+    g.fillStyle="rgb(5,5,6)";g.beginPath();g.moveTo(x-cw,ty0);g.lineTo(x-cw,y);g.ellipse(x,y,cw,cw*.42,0,Math.PI,0,true);g.lineTo(x+cw,ty0);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.ellipse(x,ty0,cw,cw*.42,0,0,TAU);g.fill();g.stroke();
+    st(.5);g.beginPath();g.ellipse(x,ty0+.012*k,cw*.62,cw*.25,0,0,TAU);g.stroke();   /* the pool of melted wax */
+    st(.8,false,1);line([x,ty0],[x+sw*.004*k,by+.01*k]);   /* wick */
+    /* the flame: a teardrop leaning with the sway, blue at its root, a white-yellow core, orange at the edge */
+    function tear(sc){var h=fh*sc,w2=.045*k*sc,tx=fx+sw*.03*k,ty=by-h;g.beginPath();g.moveTo(bx,by+.012*k*sc);g.bezierCurveTo(bx-w2*1.5,by-.05*k*sc,bx-w2,by-h*.62,tx,ty);g.bezierCurveTo(bx+w2,by-h*.62,bx+w2*1.5,by-.05*k*sc,bx,by+.012*k*sc);g.closePath();}
+    g.save();g.globalCompositeOperation="lighter";g.shadowColor="rgba(255,150,60,.9)";g.shadowBlur=.25*k;
+    var fg=g.createLinearGradient(0,by,0,by-fh);fg.addColorStop(0,"rgba(90,120,255,.85)");fg.addColorStop(.15,"rgba(255,150,50,.9)");fg.addColorStop(.6,"rgba(255,190,90,.95)");fg.addColorStop(1,"rgba(255,120,40,.6)");
+    tear(1);g.fillStyle=fg;g.fill();g.shadowBlur=0;tear(.55);g.fillStyle="rgba(255,245,215,.95)";g.fill();g.restore();
   }
 }
 function icon(k,x,y,r){
