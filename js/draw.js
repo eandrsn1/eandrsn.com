@@ -218,8 +218,10 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   if(!lite&&!lampOff&&dark<.5){g.save();path(top,true);g.clip();var lp0=P(13.65,11.95,0);g.globalCompositeOperation="lighter";g.translate(lp0[0],lp0[1]);g.scale(1,SY/CX);var wg=g.createRadialGradient(0,0,0,0,0,4.8*s);
     for(i=0;i<=12;i++){var pp=i/12;wg.addColorStop(pp,"rgba("+WARM+","+(i===12?0:.22*(Math.exp(-pp*pp*5)-Math.exp(-5))).toFixed(4)+")");}g.fillStyle=wg;g.fillRect(-4.8*s,-4.8*s,9.6*s,9.6*s);g.restore();}
   st(.6,ha);pbOn("desk");
-  [[10.5,11.5],[12.9,11.5],[10.5,12.4],[12.9,12.4]].forEach(function(q){line(P(q[0],q[1],0),P(q[0],q[1],.82));});
-  box(10.4,11.4,.82,2.6,1.1,.08);
+  /* the desk as solids (Eric, 6 Dec 2026: "not just stick legs"): a rail under the top, four square legs drawn far to near, then the top; filled opaque so nothing shows through */
+  var ik2=INK;INK="rgb(5,5,6)";box(10.53,11.53,.7,2.34,.84,.12);
+  [[10.45,11.45],[12.87,11.45],[10.45,12.37],[12.87,12.37]].sort(function(a,b){return a[0]+a[1]-b[0]-b[1];}).forEach(function(q){box(q[0],q[1],0,.08,.08,.82);});
+  box(10.4,11.4,.82,2.6,1.1,.08);INK=ik2;
   var dg=g.createLinearGradient(P(10.4,12,.9)[0],0,P(13,12,.9)[0],0);dg.addColorStop(0,"rgba("+WARM+",.02)");dg.addColorStop(1,"rgba("+WARM+","+(lampOff?0:.2)+")");g.fillStyle=dg;path([P(10.4,11.4,.9),P(13,11.4,.9),P(13,12.5,.9),P(10.4,12.5,.9)],true);g.fill();
   // monitor on a stand
   pbOn("mon");st(.6,ha);box(11.45,11.5,.9,.5,.25,.03);line(P(11.7,11.62,.93),P(11.7,11.62,1.1));
