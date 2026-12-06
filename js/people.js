@@ -13,7 +13,7 @@ function GRP(kind,pts){pts.forEach(function(p){S(kind,p[0],p[1],grpN);});grpN++;
 S("desk",12.85,16.2);S("desk",14.2,16.25);S("desk",11.2,14.5);
 GRP("chat",[[8.2,11],[9.1,10.8],[8.7,11.8]]);GRP("chat",[[17.7,15.4],[18.6,15.3],[18.2,16.2]]);
 GRP("chat",[[23.4,3.6],[24.2,3.9],[23.7,4.5]]);GRP("chat",[[9.8,16.3],[10.7,16.5],[10.2,17.2]]);
-var doors=[[7,18.4],[26.4,3.4]];
+var doors=[[7.4,18.4],[26.4,3.4]];
 var stay={set:[14,28],watch:[16,32],timeline:[10,20],torus:[12,24],selfie:[9,15],desk:[9,16],chat:[14,28]};
 var SHOW=["set","watch","timeline","selfie","desk","torus"];
 /* everyone is a visitor, walking round the studio as if it were a museum, and each has a temperament:

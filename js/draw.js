@@ -347,9 +347,9 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   // everyone in front of the torus
   G(8);zo=0;for(;pi<ppl.length;pi++)if(!(ppl[pi].y<0)&&!ppl[pi].dn)drawP(ppl[pi]);
   drawPops();popSays();if(DS!==null){drawPins(false);gx=gy=0;drawFreeB();}
-  if(DS!==null){unclip();pf=-1;heroDraw();pf=7;bOn(FB.d1);tp=[7,19,tA("d1")*TOPS.d1.sg,0];}
-  // front door (drawn last: it stands in front of the floor)
-  g.globalAlpha=reveal;st(.6);path([P(6.4,19,0),P(6.4,19,2.3),P(7.6,19,2.3),P(7.6,19,0)],false);g.stroke();fl(.9,true);path([P(6.7,19,2.45),P(7.3,19,2.45),P(7.3,19,2.7),P(6.7,19,2.7)],true);g.fill();
+  if(DS!==null){unclip();pf=-1;heroDraw();pf=7;bOn(FB.d1);tp=[7.4,19,tA("d1")*TOPS.d1.sg,0];}
+  /* front door (drawn last: it stands in front of the floor), at x 6.8 to 8: its top corner as far from the floor's edge on screen as the back door's (it stood at 6.4, touching it; Eric, 6 Dec 2026) */
+  g.globalAlpha=reveal;st(.6);path([P(6.8,19,0),P(6.8,19,2.3),P(8,19,2.3),P(8,19,0)],false);g.stroke();fl(.9,true);path([P(7.1,19,2.45),P(7.7,19,2.45),P(7.7,19,2.7),P(7.1,19,2.7)],true);g.fill();
 
   g.globalAlpha=1;zo=0;
   var D=DS!==null;tp=null;unclip();pfo=null;if(D){pf=-1;debris(clamp(t-dsPrev,0,.05));}
