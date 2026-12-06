@@ -62,3 +62,14 @@ document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e
 /* Touch screens: the panels scroll the browser's own way again (Eric, 4 Dec 2026). Taking the scrolling over in code (3 Dec) froze just the same:
    the cause was the room, which went on drawing 60 frames a second behind the panel and kept iPhone too busy to scroll. While a panel or a film
    is open on a touch screen the room now stops drawing (loop.js), and the panel is scrolled by iPhone itself. */
+
+/* play showreel (Eric, 6 Dec 2026): opens the showreel straight away, from the room, without the Work panel. It sits just right of the
+   refresh button, the same height; if that would run into the destroy button (a narrow phone) it stands just above refresh instead.
+   It fades out when the room starts to collapse, like the destroy button */
+(function(){var b=document.getElementById("sr"),re=document.getElementById("re"),dz=document.getElementById("dz");if(!b||!re)return;
+  function place(){var r=re.getBoundingClientRect();if(!r.width)return;var gap=Math.max(10,r.height*.28),w=b.offsetWidth,d=dz&&dz.classList.contains("on")&&!dz.classList.contains("gone")?dz.getBoundingClientRect():null;
+    if(d&&d.width&&r.right+gap+w>d.left-gap){b.style.left=r.left+"px";b.style.bottom=(innerHeight-r.top+gap)+"px";}else{b.style.left=(r.right+gap)+"px";b.style.bottom=(innerHeight-r.bottom)+"px";}}
+  addEventListener("resize",place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);setInterval(place,500);place();
+  b.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")ding("re1");});
+  b.addEventListener("click",function(){openFilm(document.querySelector('ol.work li[data-v="video/showreel.mp4"]'));});
+  setInterval(function(){if(DS!==null&&!b.classList.contains("gone"))b.classList.add("gone");},250);})();

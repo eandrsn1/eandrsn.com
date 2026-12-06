@@ -44,6 +44,9 @@ body.in .re{display:block}
 /* the destroy button: the refresh button's twin, bottom right, shown only after a minute of just watching (ui.js) */
 .re.dz,body.in .re.dz{display:none;left:auto;right:max(20px,1.85vmin)}
 body.in .re.dz.on{display:block}
+/* play showreel: the refresh button's twin, just to its right (placed by ui.js, which also lifts it above refresh where the destroy button leaves no room) */
+.re.sr{transition:opacity .3s ease,transform .3s ease}
+.re.sr.gone{opacity:0;transform:translateY(6px);pointer-events:none}
 .re.dz{transition:opacity .3s ease,transform .3s ease}
 .re.dz.gone{opacity:0;transform:translateY(6px);pointer-events:none}
 .say{position:fixed;left:0;top:0;z-index:6;padding:.73em 1.18em;background:rgba(5,5,6,.6);border:1px solid var(--tally);border-radius:6px;color:var(--tally);font-size:max(11px,1.02vmin);letter-spacing:.14em;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(var(--acc),.28);opacity:0;transition:opacity .18s}

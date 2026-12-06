@@ -3,9 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Eric Andersson is a video editor, 3D animator and producer based in London. Music videos, visualizers and edits.">
+<meta name="description" content="Eric Andersson is a London-based video editor, 3D animator and producer: music videos, visualizers, 3D product animation and social edits for brands and artists such as Natural Cycles, Byline Times, CREATURE and Veronika Slowikowska.">
+<link rel="canonical" href="https://eandrsn.com/">
+<!-- who this is, in the form search engines read (schema.org): shown to Google as a person with his roles, place and profiles (6 Dec 2026) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Person","@id":"https://eandrsn.com/#eric","name":"Eric Andersson","url":"https://eandrsn.com/","image":"https://eandrsn.com/og.png",
+  "jobTitle":"Video editor, 3D animator and producer","email":"mailto:hello@eandrsn.com",
+  "address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"},
+  "knowsAbout":["Video editing","Social media video editing","Long-form editing","3D animation","Blender","Compositing","Music videos","Music visualizers","Product animation","Video production"],
+  "sameAs":["https://www.instagram.com/eandrsn/","https://www.youtube.com/@eandrsn"]},
+ {"@type":"WebSite","@id":"https://eandrsn.com/#site","url":"https://eandrsn.com/","name":"Eric Andersson","publisher":{"@id":"https://eandrsn.com/#eric"},"inLanguage":"en"}]}
+</script>
 <meta property="og:title" content="Eric Andersson">
 <meta property="og:description" content="Video editor, 3D animator and producer based in London.">
+<meta property="og:site_name" content="Eric Andersson">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eandrsn.com/">
 <meta property="og:image" content="https://eandrsn.com/og.png">
@@ -22,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1796438636">
+<link rel="stylesheet" href="css/style.css?v=1796578323">
 <!-- visitor counts (Umami Cloud, cookieless; dashboard only for Eric at cloud.umami.is). Counts only on eandrsn.com, never the local or artifact preview -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="0332c51c-6e16-424f-a96a-0a2850683d43" data-domains="eandrsn.com,www.eandrsn.com"></script>
 </head>
@@ -43,6 +55,7 @@
 </nav>
 
 <button class="re" id="re">refresh</button>
+<button class="re sr" id="sr" type="button">play showreel</button>
 <button class="re dz" id="dz" type="button">destroy ;)</button>
 <!-- the cheat sheet: type "cheat" or "secret" (desktop only; it never shows on a phone). js/loader.js opens it, style.css .cheats -->
 <div class="cheats" id="cheats" role="dialog" aria-label="Cheat sheet" hidden>
@@ -131,37 +144,37 @@
   </div>
 </section>
 
-<script src="js/core.js?v=1796438636"></script>
-<script src="js/escalators.js?v=1796438636"></script>
-<script src="js/walk.js?v=1796438636"></script>
-<script src="js/people.js?v=1796438636"></script>
-<script src="js/destroy/slabs.js?v=1796438636"></script>
-<script src="js/destroy/cracks-props.js?v=1796438636"></script>
-<script src="js/destroy/survival.js?v=1796438636"></script>
-<script src="js/destroy/hero.js?v=1796438636"></script>
-<script src="js/destroy/sequence.js?v=1796438636"></script>
-<script src="js/destroy/smoke.js?v=1796438636"></script>
-<script src="js/destroy/falling.js?v=1796438636"></script>
-<script src="js/destroy/sound.js?v=1796438636"></script>
-<script src="js/destroy/structure.js?v=1796438636"></script>
-<script src="js/destroy/humans.js?v=1796438636"></script>
-<script src="js/destroy/phys.js?v=1796438636"></script>
-<script src="js/destroy/bodies.js?v=1796438636"></script>
-<script src="js/destroy/clock.js?v=1796438636"></script>
-<script src="js/secrets.js?v=1796438636"></script>
-<script src="js/work-player.js?v=1796438636"></script>
-<script src="js/balloon-pops.js?v=1796438636"></script>
-<script src="js/figures.js?v=1796438636"></script>
-<script src="js/act-props.js?v=1796438636"></script>
-<script src="js/eric-desk.js?v=1796438636"></script>
-<script src="js/timeline-shape.js?v=1796438636"></script>
-<script src="js/weather.js?v=1796438636"></script>
-<script src="js/screen.js?v=1796438636"></script>
-<script src="js/draw.js?v=1796438636"></script>
-<script src="js/pins.js?v=1796438636"></script>
-<script src="js/loop.js?v=1796438636"></script>
-<script src="js/ui.js?v=1796438636"></script>
-<script src="js/sound.js?v=1796438636"></script>
-<script src="js/loader.js?v=1796438636"></script>
+<script src="js/core.js?v=1796578323"></script>
+<script src="js/escalators.js?v=1796578323"></script>
+<script src="js/walk.js?v=1796578323"></script>
+<script src="js/people.js?v=1796578323"></script>
+<script src="js/destroy/slabs.js?v=1796578323"></script>
+<script src="js/destroy/cracks-props.js?v=1796578323"></script>
+<script src="js/destroy/survival.js?v=1796578323"></script>
+<script src="js/destroy/hero.js?v=1796578323"></script>
+<script src="js/destroy/sequence.js?v=1796578323"></script>
+<script src="js/destroy/smoke.js?v=1796578323"></script>
+<script src="js/destroy/falling.js?v=1796578323"></script>
+<script src="js/destroy/sound.js?v=1796578323"></script>
+<script src="js/destroy/structure.js?v=1796578323"></script>
+<script src="js/destroy/humans.js?v=1796578323"></script>
+<script src="js/destroy/phys.js?v=1796578323"></script>
+<script src="js/destroy/bodies.js?v=1796578323"></script>
+<script src="js/destroy/clock.js?v=1796578323"></script>
+<script src="js/secrets.js?v=1796578323"></script>
+<script src="js/work-player.js?v=1796578323"></script>
+<script src="js/balloon-pops.js?v=1796578323"></script>
+<script src="js/figures.js?v=1796578323"></script>
+<script src="js/act-props.js?v=1796578323"></script>
+<script src="js/eric-desk.js?v=1796578323"></script>
+<script src="js/timeline-shape.js?v=1796578323"></script>
+<script src="js/weather.js?v=1796578323"></script>
+<script src="js/screen.js?v=1796578323"></script>
+<script src="js/draw.js?v=1796578323"></script>
+<script src="js/pins.js?v=1796578323"></script>
+<script src="js/loop.js?v=1796578323"></script>
+<script src="js/ui.js?v=1796578323"></script>
+<script src="js/sound.js?v=1796578323"></script>
+<script src="js/loader.js?v=1796578323"></script>
 </body>
 </html>
