@@ -138,19 +138,46 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   function camAt(px,py,tx,ty,dolly,fr){
     var ph=Math.atan2(ty-py,tx-px)+Math.PI/2,dxp=2,lz=dolly?.3:0;rc=[2.6,7.8,px,py,Math.cos(ph),Math.sin(ph)];
     if(DS!==null){var ck=px>4.2&&!dolly?"cam2":"cam";tp=[px,py,0,tA(ck)*TOPS[ck].c];}
-    var lens=P(dxp+.6,7.12,1.73);rc=null;rc=[2.6,7.8,px,py,Math.cos(ph),Math.sin(ph)];
-    if(dolly){st(.85);box(dxp,7.4,.14,1.2,.8,.16);
-      st(.7);[[dxp+.12,7.5],[dxp+1.08,7.5],[dxp+.12,8.1],[dxp+1.08,8.1]].forEach(function(q){var wp=P(q[0],q[1],.08);g.fillStyle=INK;g.beginPath();g.arc(wp[0],wp[1],.07*s,0,TAU);g.fill();g.stroke();});}
-    var hd=P(dxp+.6,7.8,1.45);st(.8,false,1.2);[[dxp+.2,7.55],[dxp+1,7.55],[dxp+.6,8.12]].forEach(function(q){line(hd,P(q[0],q[1],lz));});
-    st(.5);line(P(dxp+.34,7.63,.72),P(dxp+.86,7.63,.72));line(P(dxp+.86,7.63,.72),P(dxp+.6,8,.72));line(P(dxp+.6,8,.72),P(dxp+.34,7.63,.72));
-    st(.85);box(dxp+.5,7.7,1.45,.2,.2,.08);
-    line(P(dxp+.72,7.95,1.5),P(dxp+.95,8.55,1.2));
-    box(dxp+.4,7.5,1.55,.4,.62,.36,.08);
-    box(dxp+.47,7.24,1.6,.26,.26,.26);
-    box(dxp+.34,7.12,1.54,.52,.12,.38);
-    box(dxp+.82,7.72,1.74,.05,.3,.2,.3);
-    st(.8,false,1.3);path([P(dxp+.6,7.56,1.91),P(dxp+.6,7.6,2.04),P(dxp+.6,8,2.04),P(dxp+.6,8.04,1.91)],false);g.stroke();
-    var tl=P(dxp+.6,7.5,1.96);fl(reduce?1:.5+.5*Math.sin(t*6),true);g.beginPath();g.arc(tl[0],tl[1],.05*s,0,TAU);g.fill();rc=null;tp=null;}
+    /* the camera as solid pieces (Eric, 6 Dec 2026: the old see-through stack of boxes "not modelled very good"): each piece is a closed solid
+       whose faces are listed counter-clockwise seen from outside, so a face is drawn only if it faces us (its outline turns the right way on
+       screen), filled black and outlined; the pieces are drawn far to near. Local frame: the lens looks along -y, the dolly runs along x,
+       its wheels sit on the two rails (y 7.5 and 8.1) */
+    var cx=dxp+.6,PCS3=[],K=12;
+    function wd(q){var X=q[0]-2.6,Y=q[1]-7.8;return px+X*Math.cos(ph)-Y*Math.sin(ph)+py+X*Math.sin(ph)+Y*Math.cos(ph)+q[2];}
+    function sbox(x0,y0,z0,x1,y1,z1,a){PCS3.push({d:wd([(x0+x1)/2,(y0+y1)/2,(z0+z1)/2]),a:a,f:[
+      [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],
+      [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],
+      [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]]});}
+    function scyl(x,z,r,y0,y1,a){var c=[],k;for(k=0;k<K;k++){var th=k/K*TAU;c.push([x+r*Math.cos(th),z+r*Math.sin(th)]);}PCS3.push({d:wd([x,(y0+y1)/2,z]),a:a,cyl:{c:c,y0:y0,y1:y1}});}
+    function vis(q){var A=0,i2;for(i2=0;i2<q.length;i2++){var u=q[i2],w=q[(i2+1)%q.length];A+=u[0]*w[1]-w[0]*u[1];}return A>0;}
+    function sP(v){return P(v[0],v[1],v[2]);}
+    function drawSolid(o){g.fillStyle="rgb(5,5,6)";st(o.a);
+      if(o.f){o.f.forEach(function(f){var q=f.map(sP);if(vis(q)){path(q,true);g.fill();g.stroke();}});return;}
+      var c=o.cyl.c,y0=o.cyl.y0,y1=o.cyl.y1,n=c.length,sv=[],k,f0=[],f1=[];
+      for(k=0;k<n;k++){f0.push(P(c[k][0],y0,c[k][1]));f1.push(P(c[k][0],y1,c[k][1]));}
+      var cv0=vis(f0),cv1=vis(f1.slice().reverse());
+      for(k=0;k<n;k++){var k2=(k+1)%n,q=[f0[k],f1[k],f1[k2],f0[k2]];sv.push(vis(q));if(sv[k]){path(q,true);g.fill();}}
+      for(k=0;k<n;k++){var k2b=(k+1)%n;if(sv[k]!==sv[(k+n-1)%n])line(f0[k],f1[k]);if(sv[k]&&!cv0)line(f0[k],f0[k2b]);if(sv[k]&&!cv1)line(f1[k],f1[k2b]);}
+      if(cv0){path(f0,true);g.fill();g.stroke();}if(cv1){path(f1,true);g.fill();g.stroke();}}
+    if(dolly){
+      [[2.12,7.42,7.52],[3.08,7.42,7.52],[2.12,8.08,8.18],[3.08,8.08,8.18]].forEach(function(w){scyl(w[0],.1,.1,w[1],w[2],.75);});
+      sbox(2.0,7.38,.13,3.2,8.22,.25,.85);
+      sbox(2.12,8.12,.25,2.17,8.17,.95,.7);sbox(3.03,8.12,.25,3.08,8.17,.95,.7);sbox(2.12,8.12,.9,3.08,8.17,.95,.7);   /* push bar */
+      sbox(cx-.14,7.66,.25,cx+.14,7.94,.38,.8);sbox(cx-.065,7.735,.38,cx+.065,7.865,1.24,.8);   /* column */
+    }else{
+      var hd=P(cx,7.8,1.24);st(.8,false,1.2);[[cx-.4,7.55],[cx+.4,7.55],[cx,8.12]].forEach(function(q){line(hd,P(q[0],q[1],0));});
+      st(.5);line(P(cx-.26,7.63,.72),P(cx+.26,7.63,.72));line(P(cx+.26,7.63,.72),P(cx,8,.72));line(P(cx,8,.72),P(cx-.26,7.63,.72));
+    }
+    sbox(cx-.15,7.66,1.24,cx+.15,7.94,1.36,.85);   /* fluid head */
+    sbox(cx-.025,7.94,1.28,cx+.025,8.5,1.32,.75);sbox(cx-.04,8.44,1.22,cx+.04,8.52,1.32,.75);   /* pan bar and grip */
+    sbox(cx-.17,7.5,1.36,cx+.17,8.1,1.72,.9);   /* body */
+    sbox(cx-.14,8.1,1.4,cx+.14,8.2,1.66,.8);   /* battery */
+    scyl(cx,1.54,.1,7.2,7.5,.9);scyl(cx,1.54,.125,7.12,7.2,.9);   /* lens, front ring */
+    sbox(cx-.16,6.99,1.38,cx+.16,7.11,1.7,.85);   /* matte box */
+    sbox(cx-.12,7.58,1.72,cx-.08,7.62,1.84,.8);sbox(cx-.12,7.9,1.72,cx-.08,7.94,1.84,.8);sbox(cx-.12,7.58,1.84,cx-.08,7.94,1.88,.8);   /* top handle */
+    sbox(cx+.02,7.96,1.74,cx+.17,8.0,1.9,.85);   /* little monitor */
+    PCS3.sort(function(u,w){return u.d-w.d;});st(.85,false,1.2);PCS3.forEach(drawSolid);
+    var tl=P(cx,7.52,1.73);fl(reduce?1:.5+.5*Math.sin(t*6),true);g.beginPath();g.arc(tl[0],tl[1],.04*s,0,TAU);g.fill();rc=null;tp=null;}
   if(pod){
     camAt(3.35,7.3,4.65,2.9,false,[P(4.05,3.4,.3),P(5.25,3.4,.3),P(5.25,3.4,1.95),P(4.05,3.4,1.95)]);
     camAt(5.05,6.95,2.75,2.9,false,[P(2.15,3.4,.3),P(3.35,3.4,.3),P(3.35,3.4,1.95),P(2.15,3.4,1.95)]);

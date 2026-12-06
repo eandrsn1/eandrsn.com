@@ -58,7 +58,7 @@ function noteGlyph(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);st(1,true,1.2)
 function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn&&DS===null;   /* lit from the very first frame (it used to wait for the song to finish loading, so it was dark for a moment after "enter") */if(DS!==null&&PB.spk)pbOn("spk");else{pf=-1;pfo=null;}   /* in the collapse it is a loose heavy body (bodies.js): drawn where it rests, carried to where its body is */
   function Q(u,v,w){return P(X+u*c,Y+v*c,w*c);}
   /* cabinet */
-  st(.8);box(X,Y,k.z*c,k.w*c,k.d*c,k.h*c,.08);
+  st(.8);var ik=INK;INK="rgb(5,5,6)";box(X,Y,k.z*c,k.w*c,k.d*c,k.h*c,.08);INK=ik;   /* filled solid black: the usual 90% fill let the floor's edge behind it show through faintly (Eric, 6 Dec 2026) */
   function F(u,v){return Q(k.w,u,k.z+v);}
   if(!faceOn([F(0,0),F(k.d,0),F(k.d,k.h),F(0,k.h)])){spkHit=null;unclip();pf=-1;pfo=null;return;}   /* turned away from us (it can be, in the collapse): its front and all that is on it are out of sight */
   st(.35);path([F(.04,.04),F(k.d-.04,.04),F(k.d-.04,k.h-.04),F(.04,k.h-.04)],true);g.stroke();   /* grille edge */
