@@ -50,7 +50,10 @@ function thunder(slot){var th=THUNDER[Math.floor(rnd(sess.seed*.043+97)*3)],   /
 var dingAt=0,dingEl=null,spinN=0,workN=0,workOn=false,otherPinAt=-1e9;   // otherPinAt: when the mouse last left the About or Instagram button
 /* bringing the big screen to life (hovering it or the Work button) makes one of six sounds, the same one all session (Eric, 4 Dec 2026: one sound per thing
    per session; they used to take turns) */
-var workSnd="confirm"+(1+Math.floor(rnd(sess.seed*.037+83)*6));
+/* the Work, About and Instagram buttons each have their own hover sound, never the same as each other, and every session deals them afresh from the eight
+   (Eric, 6 Dec 2026): a shuffle seeded by the session */
+var PINSND=(function(){var a=["confirm1","confirm2","confirm3","confirm4","confirm5","confirm6","ding","ding2"],i,j,x;for(i=a.length-1;i>0;i--){j=Math.floor(rnd(sess.seed*.037+83+i*7.3)*(i+1));x=a[i];a[i]=a[j];a[j]=x;}return {work:a[0],about:a[1],insta:a[2]};})();
+var workSnd=PINSND.work;
 function checkWork(){var on=hotPin==="work"||hotCv==="work";if(on&&!workOn)ding(workSnd);workOn=on;}
 function spinSound(){ding("spin3");}
 /* sounds of a kind share a pool; each session draws one from it and keeps it (Eric, 4 Dec 2026: one sound per thing per session; it used to draw afresh each time) */
@@ -63,7 +66,7 @@ function popSound(){var b=snd.pop;if(!AC||!b||AC.state!=="running")return;
 var POOL={note:["ding","ding2"],open:["open1","open2","open3","open4","open5"],close:["close2"]},PKS={note:.047,open:.053,close:.059};
 function pick(p){var a=POOL[p];return a[Math.floor(rnd(sess.seed*PKS[p]+101)*a.length)];}
 function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which==="close2"?.2:which&&which.indexOf("ding")<0?.3:.22;   /* the panel-closing sound, also on every film in the Work list, a third quieter (Eric, 3 Dec 2026) */src.connect(gn);gn.connect(uiBus);src.start();}
-document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(pick("note"));dingEl=el;});
+document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(PINSND[el.dataset.k]||pick("note"));dingEl=el;});
 sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
   if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
 document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else if(!vidOn)AC.resume();});

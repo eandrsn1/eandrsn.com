@@ -37,7 +37,7 @@ function drawPops(){
   }g.globalAlpha=1;}
 /* the owner of a popped balloon says something in a little speech bubble beside their head ("why?", "ok", "mean" or "..."; Eric, 6 Dec 2026).
    It stays still beside them for as long as they stand still and fades as soon as they walk on. person() leaves their head on screen in o.hd. */
-var PSAY=[],PSW=["why?","ok","mean","..."];
+var PSAY=[],PSW=["why?","ok.","mean.","..."];
 function popSay(o){var q=null,i;for(i=0;i<PSAY.length;i++)if(PSAY[i].o===o)q=PSAY[i];
   if(!q){var el=document.createElement("div");el.className="say sm";document.body.appendChild(el);q={o:o,el:el};PSAY.push(q);}
   q.el.textContent=PSW[(RND()*PSW.length)|0];q.x=o.x;q.y=o.y;q.t=T;q.end=0;q.el.classList.add("on");}
