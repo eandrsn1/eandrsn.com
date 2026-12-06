@@ -42,14 +42,14 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   var top=floor.map(function(p){return P(p[0],p[1],0);}),bot=floor.map(function(p){return P(p[0],p[1],-.45);});
   if(DS!==null){
     if(t-DS>21.5){g.globalAlpha=1;for(var pk2 in pinEls)pinEls[pk2].style.visibility="hidden";unclip();pf=-1;tp=null;smokeDraw();drawFreeB();heroDraw();g.globalAlpha=1;return;}   // nothing left
-    floorPieces(t);drawPins(true);escBack(t);esc2(false,t);unclip();pf=3;bOn(FB.d2);tp=[27,2.5,0,-tA("d2")*TOPS.d2.sg];
+    floorPieces(t);drawPins(true);escBack(t);esc2(false,t);unclip();pf=3;bOn(FB.d2);tp=[27,3.4,0,-tA("d2")*TOPS.d2.sg];
   }else{
   floorBase(top,bot);
   comet(t,0,top);partyFloor(t,top);
   escBack(t);esc2(false,t);
   }
-  // back door
-  st(.6);path([P(27,1.9,0),P(27,1.9,2.3),P(27,3.1,2.3),P(27,3.1,0)],false);g.stroke();fl(.9,true);path([P(27,2.2,2.45),P(27,2.8,2.45),P(27,2.8,2.7),P(27,2.2,2.7)],true);g.fill();
+  /* back door, at y 2.8 to 4 (it stood at 1.9 to 3.1, where the floor's back edge crossed it on screen) */
+  st(.6);path([P(27,2.8,0),P(27,2.8,2.3),P(27,4,2.3),P(27,4,0)],false);g.stroke();fl(.9,true);path([P(27,3.1,2.45),P(27,3.7,2.45),P(27,3.7,2.7),P(27,3.1,2.7)],true);g.fill();
 
   // green-screen corner
   G(1);
@@ -330,8 +330,11 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   st(.55,hi);box(24.5,6.85,0,2.3,.6,.35,.04);st(.45,hi);box(24.8,7,.35,1.7,.2,3.1);
   glow(.7+fz*.3,hi);st(.95,hi,1.5);path([F(0,0),F(1,0),F(1,1),F(0,1)],true);g.stroke();glow(0);
   fl(.06+fz*.6,hi);path([F(.08,.05),F(.92,.05),F(.92,.95),F(.08,.95)],true);g.fill();
-  st(.85,hi);path([F(.24,.36),F(.76,.36),F(.76,.64),F(.24,.64)],true);g.stroke();
-  pts=[];for(i=0;i<20;i++)pts.push(F(.5+.14*Math.cos(i/20*TAU),.5+.077*Math.sin(i/20*TAU)));path(pts,true);g.stroke();
+  /* the Instagram logo, in world units on the face: a rounded square .88 across (corners .26 round), the lens .44 across, the flash dot top right */
+  var Fw=function(dx,dz){return F(.5+dx/1.7,.5+dz/3.1);},lh=.44,lr=.26,lq;st(.85,hi);pts=[];
+  [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(function(c,k){for(lq=0;lq<=6;lq++){var la=(k+lq/6)*TAU/4;pts.push(Fw(c[0]*(lh-lr)+lr*Math.cos(la),c[1]*(lh-lr)+lr*Math.sin(la)));}});path(pts,true);g.stroke();
+  pts=[];for(i=0;i<24;i++)pts.push(Fw(.22*Math.cos(i/24*TAU),.22*Math.sin(i/24*TAU)));path(pts,true);g.stroke();
+  pts=[];for(i=0;i<10;i++)pts.push(Fw(.255+.045*Math.cos(i/10*TAU),.255+.045*Math.sin(i/10*TAU)));path(pts,true);fl(.85,hi);g.fill();
   var pc=F(.5,.5),pa=F(0,.5),pb=F(1,.5),pt2=F(.5,1);phoneHit=[pc[0],pc[1],Math.abs(pb[0]-pa[0])*.55,Math.abs(pt2[1]-pc[1])*1.05];
   var g0=g,gF=gf&&g.getTransform?gf:null,front=function(j){return rnd(j*7.7)<.5;};if(gF)gF.setTransform(g.getTransform());   /* gF: the layer in front of the Instagram button, where the browser can match its transform */
   for(var hbi=HB.length-1;hbi>=0;hbi--){if(T-HB[hbi].t>3.4)HB.splice(hbi,1);}HB.forEach(function(B){var hb=T-B.t,sd=B.sd,i;if(hb>=0&&hb<3.4&&!reduce)for(i=0;i<22;i++){g=gF&&front(i+sd)?gF:g0;if(g!==g0)gfUsed=true;var hu2=hb/2.3-rnd(i*3.7+sd)*.4;if(hu2<=0||hu2>=1)continue;var hq=P(25.65+(rnd(i*5.1+sd)-.5)*1.7*(.3+hu2)+Math.sin(hu2*6+i)*.2,7.2,3.4+hu2*(1.8+rnd(i*9.3+sd)*2.4));st(Math.sin(hu2*Math.PI)*.95,true,1.3);heart(hq[0],hq[1],(.09+hu2*.12+rnd(i)*.05)*s);g.stroke();}});

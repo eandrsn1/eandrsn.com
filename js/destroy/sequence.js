@@ -20,7 +20,7 @@ function destroy(){if(DS!==null||reduce||!document.body.classList.contains("in")
     w2:{pv:[.5,3],d:[1,0],L:4,w:2.5,t0:Math.min(w1+R(.5,1.9),A-1.7),dur:R(1.3,1.7)},
     sb:{pv:[2.39,6.28],d:[Math.sin(sa),Math.cos(sa)],L:3.1,w:.6,t0:R(3,5.2),dur:R(.8,1.1),c:Math.cos(sa),s:Math.sin(sa)},
     mon:{pv:[4.4,9.65],d:[0,-1],L:1.67,w:.55,t0:R(3.4,5.6),dur:.7,c:1},cam:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},cam2:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},
-    d1:{pv:[7,19],d:[0,-1],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1},d2:{pv:[27,2.5],d:[-1,0],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1}};
+    d1:{pv:[7,19],d:[0,-1],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1},d2:{pv:[27,3.4],d:[-1,0],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1}};
   /* The walls meet at a corner, so both cannot come down inwards at once. One goes first. The other waits for it and lands on top of it,
      or goes over backwards off the edge of the floor; sometimes both go backwards. The screen stands on the back edge too and can do the same. */
   (function(){var f=RND()<.5?"w1":"w2",sc=f==="w1"?"w2":"w1",ta=Math.min(TOPS.w1.t0,TOPS.w2.t0),tb=Math.max(TOPS.w1.t0,TOPS.w2.t0),wm=RND();TOPS[f].t0=ta;TOPS[sc].t0=tb;TOPS.w1.sg=TOPS.w2.sg=TOPS.scr.sg=1;

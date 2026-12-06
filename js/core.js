@@ -85,6 +85,9 @@ function G(i){unclip();g.globalAlpha=1;zo=0;reveal=1;gx=gy=0;pfo=null;pf=DS===nu
 /* touch devices (phone, iPad: no hover, a finger for a pointer) say "tap" where the site says "click". A laptop with a touch screen still has a trackpad, so it keeps "click". */
 /* visitor counts: an event for Umami (cloud.umami.is, Events; Eric, 6 Dec 2026). Nothing personal is sent; it only counts on eandrsn.com
    (the script's data-domains), and does nothing when the script has not loaded or is blocked */
+/* a balloon's fill (Eric, 6 Dec 2026: only 3% see-through): the colour it always had over the black room (35% accent on #050506), now 97%
+   opaque, so whoever walks behind it no longer shows through. Dims in a dark room as before; in the collapse, as before, it does not */
+function balFill(){var q=RED.split(","),m=.35*(dark&&DS===null?1-.88*dark:1),c=[5,5,6].map(function(b,i){return Math.round(b+(+q[i]-b)*m);});return "rgba("+c.join(",")+",.97)";}
 function trk(n,d){try{if(window.umami&&typeof umami.track==="function")umami.track(n,d);}catch(_){}}
 var TOUCH=!!(window.matchMedia&&matchMedia("(hover:none) and (pointer:coarse)").matches);if(TOUCH)document.documentElement.classList.add("touch");
 function tapW(s){return TOUCH?String(s).replace(/\bclick/g,"tap").replace(/\bClick/g,"Tap").replace(/\bCLICK/g,"TAP"):s;}

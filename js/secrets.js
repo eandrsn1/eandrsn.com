@@ -5,7 +5,7 @@ var balloons=[],pops=[],freeB=[],fbPrev=0;
 // a balloon nobody is holding: helium takes it straight up, string trailing, swaying a little as it goes
 function drawFreeB(){var dt=clamp(T-fbPrev,0,.05),i,b;fbPrev=T;for(i=freeB.length-1;i>=0;i--){b=freeB[i];b.vy=Math.max(-95,b.vy-70*dt);b.y+=b.vy*dt;b.x+=Math.sin(T*1.7+b.sd)*9*dt;if(b.y<-80){freeB.splice(i,1);continue;}
     var k=b.r,sw=Math.sin(T*2.3+b.sd)*.08*k;g.globalAlpha=1;g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=1;g.beginPath();g.moveTo(b.x,b.y+.24*k);g.quadraticCurveTo(b.x+sw*2,b.y+.6*k,b.x-sw,b.y+.95*k);g.stroke();
-    g.fillStyle="rgba("+RED+",.35)";g.strokeStyle="rgba("+RED+",.95)";g.lineWidth=1.4;g.beginPath();g.ellipse(b.x,b.y,.2*k,.24*k,0,0,TAU);g.fill();g.stroke();}}
+    g.fillStyle=balFill();g.strokeStyle="rgba("+RED+",.95)";g.lineWidth=1.4;g.beginPath();g.ellipse(b.x,b.y,.2*k,.24*k,0,0,TAU);g.fill();g.stroke();}}
 /* more secrets, none of them hinted at: type "eric" and he tips his cap; click the softbox and it goes dark for a few seconds;
    click the donut lamp to switch it; click the floor timeline to move the playhead; click the tip of the edge light to send it back
    the other way; click the moose and it stops and stares; hold R for three seconds for a shower of your own;

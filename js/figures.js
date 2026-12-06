@@ -125,7 +125,7 @@ function person(o){
   if(A7===5){g.save();g.translate(x,y0);g.rotate(-tilt*.5);st(.9,red,1.6);g.beginPath();g.moveTo(-.4*k,-.07*k);g.lineTo(-.32*k,0);g.lineTo(.32*k,0);g.lineTo(.4*k,-.07*k);g.stroke();st(.8,red,1);g.beginPath();g.arc(-.2*k,.05*k,.04*k,0,TAU);g.moveTo(.24*k,.05*k);g.arc(.2*k,.05*k,.04*k,0,TAU);g.stroke();g.restore();}
   if(o.special==="balloon"&&DS!==null&&o.src){if(o.src.bRel===undefined)o.src.bRel=T+R(.6,2.6);if(T>o.src.bRel||o.dsS==="fallen"||o.dsS==="loose"){freeB.push({x:rh[0]+.12*k,y:hdY-1.0*k,r:k,vy:0,sd:R(0,9),t:T});o.src.special=null;o.special=null;}}
   if(o.special==="balloon"){var bxx=rh[0]+.12*k+Math.sin(tt*1.3)*.05*k,byy=hdY-1.0*k;st(.6);g.beginPath();g.moveTo(rh[0],rh[1]);g.quadraticCurveTo(rh[0]+.02*k,byy+.5*k,bxx,byy+.22*k);g.stroke();
-    fl(.35,true);st(.95,true,1.4);if(DS!==null){g.fillStyle="rgba("+RED+",.35)";g.strokeStyle="rgba("+RED+",.95)";}g.beginPath();g.ellipse(bxx,byy,.2*k,.24*k,0,0,TAU);g.fill();g.stroke();if(o.src&&al>.5&&DS===null)balloons.push([bxx,byy,.24*k,o.src,x,y0,o.y>16&&o.x<3.2]);}
+    st(.95,true,1.4);if(DS!==null)g.strokeStyle="rgba("+RED+",.95)";g.fillStyle=balFill();g.beginPath();g.ellipse(bxx,byy,.2*k,.24*k,0,0,TAU);g.fill();g.stroke();if(o.src&&al>.5&&DS===null)balloons.push([bxx,byy,.24*k,o.src,x,y0,o.y>16&&o.x<3.2]);}
   if(o.special==="box"){g.fillStyle=INK;st(.9,false,1.3);g.beginPath();g.rect(x-.46*k,shY-.12*k,.92*k,.8*k);g.fill();g.stroke();st(.5);g.beginPath();g.moveTo(x-.46*k,shY+.08*k);g.lineTo(x+.46*k,shY+.08*k);g.moveTo(x,shY-.12*k);g.lineTo(x,shY+.08*k);g.stroke();}
   // what's on their mind
   var iy=hdY-hr-.34*s,is=.13*s;
