@@ -17,13 +17,17 @@ function kindAt(k){
     for(var i=0;i<=k;i++){cur=wpick(rnd(sess.seed*.731+i*7.13),-1);if(cur===prev&&cur!==0)cur=wpick(rnd(sess.seed*.377+i*3.7),prev);prev=cur;}
     kindMemo[k]=cur;}
   return KINDS[kindMemo[k]];}
+/* a held-key weather (loader.js) lasts WXHOLD seconds and is remembered in localStorage "ea-wx" {k, a, at}, so a refresh keeps it until its time is up */
+var WXHOLD=600;
+(function(){try{var o=JSON.parse(localStorage.getItem("ea-wx"));if(!o)return;var gone=(Date.now()-o.at)/1000;
+  if(gone>=0&&gone<WXHOLD&&["rain","storm","snow","aurora","clear"].indexOf(o.k)>=0)wxOv={kind:o.k,amt:+o.a||0,t0:-gone,dur:WXHOLD,auto:false,from:null};else localStorage.removeItem("ea-wx");}catch(_){}})();
 function weather(t){
   var w=Math.max(0,(Date.now()-sess.start)/1000),k=Math.floor(w/PHASE),u=w-k*PHASE,i,p,forced=PREVIEW[location.hash.slice(1)]||roll.sky;
   var ph=forced?[forced,1]:kindAt(k),fade=forced||reduce?1:clamp(Math.min(u,PHASE-u)/8,0,1),amt=ph[1],kind=ph[0];bolt=0;
-  // weather asked for with a held key: what was there fades out, the new weather fades in, stays a random while,
-  // turns into something else of its own choosing, and then the session's own weather comes back
+  // weather asked for with a held key: what was there fades out, the new weather fades in and stays 10 minutes (Eric, 7 Dec 2026; it used to stay
+  // under two minutes and then wander off to something else), also through a refresh, and then the session's own weather comes back
   if(wxOv&&!reduce){var we=T-wxOv.t0;
-    if(we>wxOv.dur){if(wxOv.auto){wxOv=null;wxBack=T;}else{var opt=[["clear",0],["rain",.35],["rain",1],["snow",.5],["snow",.9],["storm",1]].filter(function(q){return q[0]!==wxOv.kind;}),nk=opt[(RND()*opt.length)|0];wxOv={kind:nk[0],amt:nk[1],t0:T,dur:R(50,120),auto:true,from:null};we=0;}}
+    if(we>wxOv.dur){wxOv=null;wxBack=T;try{localStorage.removeItem("ea-wx");}catch(_){}}
     if(wxOv){if(we<0){kind=wxOv.from[0];amt=wxOv.from[1];fade=wxOv.from[2]*(-we/3);}else{kind=wxOv.kind;amt=wxOv.amt;fade=Math.min(1,we/4,(wxOv.dur-we)/4);}}}
   if(!wxOv&&T-wxBack<5)fade*=(T-wxBack)/5;
   skyNow.kind=kind;skyNow.amt=amt;skyNow.fade=fade;
