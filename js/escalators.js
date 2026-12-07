@@ -11,7 +11,7 @@ function escRail(x,front){
   var tc=[[15.1,0],[14.72,.08],[14.48,.38],[14.52,.72],[14.78,.93],[15.1,.95]],top=[],ci,cj;   /* the newel curve: a smooth spline through its six points, not six straight pieces */
   for(ci=0;ci<5;ci++){var c0=tc[Math.max(0,ci-1)],c1=tc[ci],c2=tc[ci+1],c3=tc[Math.min(5,ci+2)];for(cj=0;cj<8;cj++){var u=cj/8,u2=u*u,u3=u2*u,cr=function(a,b,c,d){return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u2+(3*b-a-3*c+d)*u3);};top.push(P(x,cr(c0[0],c1[0],c2[0],c3[0]),cr(c0[1],c1[1],c2[1],c3[1])));}}top.push(P(x,15.1,.95));
   g.fillStyle=gl;path(top,true);g.fill();st(.9,false,1.4);path(top,false);g.stroke();
-  g.fillStyle=gl;path([P(x,15.1,0),P(x,16,0),P(x,16,.95),P(x,15.1,.95)],true);g.fill();st(.9,false,1.4);line(P(x,15.1,.95),P(x,16,.95));st(.55);line(P(x,15.1,0),P(x,16,0));
+  g.fillStyle=gl;path([P(x,15.1,0),P(x,16,0),P(x,16,.95),P(x,15.1,.95)],true);g.fill();st(.9,false,1.4);line(P(x,15.1,.95),P(x,16,.95));st(.9);line(P(x,15.1,0),P(x,16,0));   /* the lower edge as white as the handrail (Eric, 7 Dec 2026: it was grey) */
   /* down the slope it fades into the dark smoothly: each length is shaded from how bright its top end is to how bright its bottom end is
      (it used to be one flat brightness per half unit, so the fade went down in visible steps, Eric 3 Dec 2026). The shading runs across the
      screen only, since the joins between lengths are upright on screen: shaded along the slope, the panel under the rail stepped at every join */
@@ -20,23 +20,27 @@ function escRail(x,front){
     var ye=21.5,ys=[],bs=[],ts=[],yy;for(yy=16;yy<=ye+1e-6;yy+=.25){ys.push(yy);bs.push(P(x,yy,escZ(0,yy)));ts.push(P(x,yy,escZ(0,yy)+.95));}
     var xa=bs[0][0],xb=bs[bs.length-1][0],grs=function(base,rgb){var q=g.createLinearGradient(xa,0,xb,0);for(var j=0;j<ys.length;j++)q.addColorStop(clamp((bs[j][0]-xa)/(xb-xa),0,1),"rgba("+rgb+","+(base*escFade(ys[j])).toFixed(3)+")");return q;};
     g.fillStyle=grs(front?.5:.3,"5,5,6");path(bs.concat(ts.slice().reverse()),true);g.fill();
-    st(1,false,1.4);g.strokeStyle=grs(.9,LINE);path(ts,false);g.stroke();st(1);g.strokeStyle=grs(.55,LINE);path(bs,false);g.stroke();return;}
+    st(1,false,1.4);g.strokeStyle=grs(.9,LINE);path(ts,false);g.stroke();st(1);g.strokeStyle=grs(.9,LINE);path(bs,false);g.stroke();return;}
   for(i=0;i<11;i++){y0=16+i*.5;y1=y0+.5;var a0=escFade(y0),a1=escFade(y1);if(a0<=.01)break;if(D)pf=escPc(ee,(y0+y1)/2).i;
     var b0=P(x,y0,escZ(0,y0)),b1=P(x,y1,escZ(0,y1)),t0=P(x,y0,escZ(0,y0)+.95),t1=P(x,y1,escZ(0,y1)+.95),fa=front?.5:.3;
     g.fillStyle=gr(b0,b1,fa*a0,fa*a1,"5,5,6");path([b0,b1,t1,t0],true);g.fill();
-    st(1,false,1.4);g.strokeStyle=gr(t0,t1,.9*a0,.9*a1,LINE);line(t0,t1);st(1);g.strokeStyle=gr(b0,b1,.55*a0,.55*a1,LINE);line(b0,b1);}
+    st(1,false,1.4);g.strokeStyle=gr(t0,t1,.9*a0,.9*a1,LINE);line(t0,t1);st(1);g.strokeStyle=gr(b0,b1,.9*a0,.9*a1,LINE);line(b0,b1);}
 }
 function escBack(t){
-  var k;
-  for(k=0;k<14;k++){var u=reduce?k/14:(((k/14-eT(t)*.1*edir)%1)+1)%1,y=16+6*u,z=-4*u,al=escFade(y);if(al<=.01)continue;if(DS!==null)pf=escPc(edir<0?1:0,y+.2).i;
+  var k,kk,mir=ym!==null;
+  escRail(1.2,false);   /* the far side first, so the steps hide it where they pass in front (it used to be drawn last and showed through them, Eric 7 Dec 2026) */
+  /* the steps, far to near. On the way out (mirrored) the steps run down away from us: far is further down, and the risers face away, so only the treads are drawn
+     (they used to be drawn near to far with their risers outlined, so they looked see-through) */
+  var us=[];for(k=0;k<14;k++)us.push(reduce?k/14:(((k/14-eT(t)*.1*edir)%1)+1)%1);us.sort(function(p,q){return mir?q-p:p-q;});
+  for(kk=0;kk<14;kk++){var u=us[kk],y=16+6*u,z=-4*u,al=escFade(y);if(al<=.01)continue;if(DS!==null)pf=escPc(edir<0?1:0,y+.2).i;
     var a=P(1.3,y,z),b=P(2.3,y,z),c=P(2.3,y+.43,z),d=P(1.3,y+.43,z),e=P(2.3,y+.43,z-.286),f=P(1.3,y+.43,z-.286);
+    if(mir){g.fillStyle="#050506";path([a,b,c,d],true);g.fill();st(.6*al);path([a,b,c,d],true);g.stroke();continue;}
     g.fillStyle="#050506";path([a,b,c,e,f,d],true);g.fill();st(.6*al);path([a,b,c,d],true);g.stroke();path([c,e,f,d],false);g.stroke();}
   // the level run: steps flatten out and slide under the comb plate
   if(DS!==null)pf=edir<0?3:5;
   g.fillStyle="#050506";path([P(1.3,14.95,0),P(2.3,14.95,0),P(2.3,16,0),P(1.3,16,0)],true);g.fill();
   st(.5);for(k=0;k<3;k++){var fy=15.1+((((k*.3-(reduce?0:eT(t))*.6*edir)%.9)+.9)%.9);line(P(1.3,fy,0),P(2.3,fy,0));}
   st(.8);path([P(1.3,14.95,0),P(2.3,14.95,0),P(2.3,15.1,0),P(1.3,15.1,0)],true);fl(.12);g.fill();g.stroke();
-  escRail(1.2,false);
 }
 function escFront(){
   escRail(2.4,true);
