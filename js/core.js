@@ -51,6 +51,9 @@ function resize(){
   if(typeof measure==="function")measure();
   bx=side+(W-side*2-(x1-x0)*s)/2-x0*s;
   by=top+(H-top-bot-(y1-y0)*s)/2-y0*s;
+  /* a portrait phone opens looking a little to the right of the room's middle (Eric, 7 Dec 2026, from a screenshot of his iPhone): the screen's centre falls 71% of the way
+     from the green-screen corner to the Work screen's left edge, so the desk sits on the left, the Work screen on the right and the 3D shape near the middle. Until he swipes, a resize keeps it there */
+  if(panMode&&!(typeof panUserT==="number"&&panUserT>0))pan=clamp(W/2-(bx+(8-.2)*CX*.71*s),-maxPan,maxPan);
 }
 function P(x,y,z){z=(z||0)+zo;if(rc){var X=x-rc[0],Y=y-rc[1];x=rc[2]+X*rc[4]-Y*rc[5];y=rc[3]+X*rc[5]+Y*rc[4];}x+=gx;y=ym===null?y+gy:ym-y;
   if(DS!==null){
