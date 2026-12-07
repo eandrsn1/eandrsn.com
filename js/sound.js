@@ -3,7 +3,8 @@
 // sound: rain loops that follow the weather, and a clap of thunder just after each lightning flash.
 // Browsers only allow audio after a click, so it all starts when you click enter.
 var vidOn=false,AC=null,master=null,uiBus=null,wxBus=null,snd={},gains={},sndBtn=document.getElementById("snd"),sndOn=true;
-try{sndOn=localStorage.getItem("ea-sound")!=="0";}catch(_){}
+/* mute lasts only for this tab (survives a refresh); every new visit starts with sound on (Eric, 7 Dec 2026). The old saved setting is cleared. */
+try{localStorage.removeItem("ea-sound");sndOn=sessionStorage.getItem("ea-sound")!=="0";}catch(_){}
 sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");
 function loadSnd(name){return fetch(name+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(res,rej){AC.decodeAudioData(b,res,rej);});}).then(function(buf){snd[name]=buf;}).catch(function(){});}
 // each loop file carries a little of itself before and after, so any window exactly L seconds long repeats without a seam
@@ -67,7 +68,7 @@ var POOL={note:["ding","ding2"],open:["open1","open2","open3","open4","open5"],c
 function pick(p){var a=POOL[p];return a[Math.floor(rnd(sess.seed*PKS[p]+101)*a.length)];}
 function ding(which){var b=snd[which||"ding"];if(!AC||!b||AC.state!=="running"||AC.currentTime-dingAt<.09)return;dingAt=AC.currentTime;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=which==="close2"?.2:which&&which.indexOf("ding")<0?.3:.22;   /* the panel-closing sound, also on every film in the Work list, a third quieter (Eric, 3 Dec 2026) */src.connect(gn);gn.connect(uiBus);src.start();}
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var el=e.target.closest?e.target.closest("a,button"):null;if(el&&el!==dingEl&&el.dataset.k!=="work"&&el.id!=="re"&&el.id!=="dz"&&(el.dataset.k||(el.getAttribute("href")||"").indexOf("mailto")===0||el.id==="enter"))ding(PINSND[el.dataset.k]||pick("note"));dingEl=el;});
-sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{localStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
+sndBtn.addEventListener("click",function(){sndOn=!sndOn;sndBtn.setAttribute("aria-pressed",sndOn?"true":"false");try{sessionStorage.setItem("ea-sound",sndOn?"1":"0");}catch(_){}
   if(master)master.gain.setTargetAtTime(sndOn&&!vidOn?1:0,AC.currentTime,.08);});
 document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else if(!vidOn)AC.resume();});
 
