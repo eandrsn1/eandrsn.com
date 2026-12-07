@@ -69,7 +69,7 @@ document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e
 (function(){var b=document.getElementById("sr"),re=document.getElementById("re"),dz=document.getElementById("dz");if(!b||!re)return;
   function place(){var r=re.getBoundingClientRect();if(!r.width)return;var gap=Math.max(10,r.height*.28),w=b.offsetWidth,d=dz&&dz.classList.contains("on")&&!dz.classList.contains("gone")?dz.getBoundingClientRect():null;
     if(d&&d.width&&r.right+gap+w>d.left-gap){b.style.left=r.left+"px";b.style.bottom=(window.innerHeight-r.top+gap)+"px";}else{b.style.left=(r.right+gap)+"px";b.style.bottom=(window.innerHeight-r.bottom)+"px";}}
-  addEventListener("resize",place);new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:["class"]});   /* placed the moment enter shows the room (body.in), before that frame is painted, so it appears with refresh; it used to wait for the half-second timer */
+  addEventListener("resize",place);if(window.MutationObserver)new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:["class"]});   /* placed the moment enter shows the room (body.in), before that frame is painted, so it appears with refresh; it used to wait for the half-second timer */
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);setInterval(place,500);place();
   b.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")ding("re1");});
   b.addEventListener("click",function(){openFilm(document.querySelector('ol.work li[data-v="video/showreel.mp4"]'),"showreel button");});

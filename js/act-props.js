@@ -42,14 +42,14 @@ function seated(cx,cy,d,t,talk,ph){
   if(talk&&!reduce){fl(.95);for(i=0;i<3;i++){g.beginPath();g.arc(hp[0]+nx+(i-1)*.14*k,hp[1]-hr-.3*k-Math.max(0,Math.sin(t*9-i*.9))*.07*k,.04*k,0,TAU);g.fill();}}
   
   }};if(!podUp[d>0?0:1])it.push(who);
-  /* the mic stand: a round weighted base and a pole beside the chair's front corner, then the boom: up to an elbow, down to the mic */
-  var sb=L(.66,.6,0),pt=L(.66,.6,.95),el=L(.96,.15,1.8),mt=L(.45,.2,1.4);
-  it.push({d:dep(.66,.6,.4),f:function(){prism(sb,A,B,[0,0,.035],circ(.15,14),.5);st(.6,false,1.2);line(P(sb[0],sb[1],.035),P(pt[0],pt[1],pt[2]));}});
+  /* the mic stand: a round weighted base and a pole beside the chair's front corner, then the boom: up to an elbow, down to the mic. On the chair's far side, away from the cameras (Eric, 7 Dec 2026) */
+  var sb=L(-.12,-.76,0),pt=L(-.12,-.76,1.05),el=L(.55,-.5,1.9),mt=L(.45,-.2,1.4);
+  it.push({d:dep(-.12,-.76,.4),f:function(){prism(sb,A,B,[0,0,.035],circ(.15,14),.5);st(.6,false,1.2);line(P(sb[0],sb[1],.035),P(pt[0],pt[1],pt[2]));}});
   var mic={d:d>0?9:dep(.1,0,.6)-.01,f:function(){
     st(.75,false,1.5);line(P(pt[0],pt[1],pt[2]),P(el[0],el[1],el[2]));line(P(el[0],el[1],el[2]),P(mt[0],mt[1],mt[2]));
     var e=P(el[0],el[1],el[2]);g.fillStyle="rgb(5,5,6)";g.beginPath();g.arc(e[0],e[1],.035*k,0,TAU);g.fill();st(.75);g.stroke();
     /* the mic: a fat cylinder pointing at the mouth, the flag a cube round it just behind the grille */
-    var m0=L(.44,.2,1.35),m1=L(.17,.07,1.42),ax=[m1[0]-m0[0],m1[1]-m0[1],m1[2]-m0[2]],al=Math.hypot(ax[0],ax[1],ax[2]),n=[ax[0]/al,ax[1]/al,ax[2]/al];
+    var m0=L(.44,-.2,1.35),m1=L(.17,-.07,1.42),ax=[m1[0]-m0[0],m1[1]-m0[1],m1[2]-m0[2]],al=Math.hypot(ax[0],ax[1],ax[2]),n=[ax[0]/al,ax[1]/al,ax[2]/al];
     var u=[-n[1],n[0],0],ul=Math.hypot(u[0],u[1]);u=[u[0]/ul,u[1]/ul,0];var v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
     function at(f){return [m0[0]+ax[0]*f,m0[1]+ax[1]*f,m0[2]+ax[2]*f];}
     var parts=[function(){prism(m0,u,v,ax.map(function(q){return q*.55;}),circ(.052,12),.85);},function(){prism(at(.55),u,v,ax.map(function(q){return q*.22;}),rrect(.13,.13,.012,1),.9,true);},function(){prism(at(.77),u,v,ax.map(function(q){return q*.23;}),circ(.058,12),.9);}];
