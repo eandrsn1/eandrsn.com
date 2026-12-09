@@ -57,8 +57,9 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   function wallDraw(j){var TW=DS===null?null:j?[.5,3,0,tA("w2")*TOPS.w2.sg]:[3,.5,-tA("w1")*TOPS.w1.sg,0],a2,b2,mi=j;G(1);st(.5);tp=TW;bOn(DS!==null?(j?FB.w2:FB.w1):null);
     path(j?[P(.5,.5,0),P(.5,5.5,0),P(.5,5.5,4),P(.5,.5,4)]:[P(.5,.5,0),P(5.5,.5,0),P(5.5,.5,4),P(.5,.5,4)],true);g.fillStyle="#050506";g.fill();fl(.025);g.fill();fl(.045,true);g.fill();g.stroke();
     var cur=Math.floor(t/.55)%24;
-    for(a2=1;a2<=4;a2++)for(b2=1;b2<=3;b2++){var m=j?P(.5,.5+a2,b2):P(.5+a2,.5,b2),q=.11*s,age=((cur-mi)%24+24)%24,on=age<6&&!reduce&&dark<.5;
-      st(on?.95-age*.1:.4,on&&age<3);line([m[0]-q,m[1]],[m[0]+q,m[1]]);line([m[0],m[1]-q],[m[0],m[1]+q]);mi+=2;}
+    for(a2=1;a2<=4;a2++)for(b2=1;b2<=3;b2++){var q=.11,age=((cur-mi)%24+24)%24,on=age<6&&!reduce&&dark<.5;
+      /* the plus lies flat on its wall: one arm along the wall, one upright (Eric, 9 Dec 2026; they used to face the camera) */
+      st(on?.95-age*.1:.4,on&&age<3);if(j){line(P(.5,.5+a2-q,b2),P(.5,.5+a2+q,b2));line(P(.5,.5+a2,b2-q),P(.5,.5+a2,b2+q));}else{line(P(.5+a2-q,.5,b2),P(.5+a2+q,.5,b2));line(P(.5+a2,.5,b2-q),P(.5+a2,.5,b2+q));}mi+=2;}
     if(DS!==null&&WCK[j]){var wo9=TOPS[j?"w2":"w1"],wc=WCK[j];if(wc.t<0&&wo9.th>=wo9.max-.01&&wo9.go)wc.t=T-DS;if(wc.t>=0){var wk9=T-DS-wc.t,wi,wj;for(wi=0;wi<wc.L.length;wi++){var wl=wc.L[wi],wg=clamp((wk9-wl.d)/.08,0,1);if(wg<=0)continue;var wn=Math.max(1,Math.round(wg*(wl.length-1)));
           st(.5,false,wl.w||.8);g.beginPath();for(wj=0;wj<=wn;wj++){var wp=j?P(.5,.5+wl[wj][0]*5,wl[wj][1]*4):P(.5+wl[wj][0]*5,.5,wl[wj][1]*4);if(wj)g.lineTo(wp[0],wp[1]);else g.moveTo(wp[0],wp[1]);}g.stroke();}}}
     tp=null;pfN();}
