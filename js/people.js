@@ -196,18 +196,24 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
        steps aside early (always to the same hand, so two people meeting head on both give way and pass), and slows if it is tight;
        and nobody ever ends up inside anybody else (Eric, 3 Dec 2026: they walked straight into each other, and adults through children) */
     var ux=wx/(Math.hypot(wx,wy)||1),uy=wy/(Math.hypot(wx,wy)||1),brk=0;
-    for(j=0;j<NB.length;j++){b=NB[j];if(b===a)continue;var rr=b.kid?.36:.44,rx=b.x-a.x,ry=b.y-a.y,dd=Math.hypot(rx,ry);if(dd>3.2||dd<.001)continue;
+    for(j=0;j<NB.length;j++){b=NB[j];if(b===a||b.parent===a)continue;var rr=b.kid?.36:.44,rx=b.x-a.x,ry=b.y-a.y,dd=Math.hypot(rx,ry);if(dd>3.2||dd<.001)continue;
       if(dd<rr+.3){var f=(rr+.3-dd)/.3*1.3;sx-=rx/dd*f;sy-=ry/dd*f;}                                                  /* personal space */
       var rvx=(b.vx||0)-wx,rvy=(b.vy||0)-wy,vv=rvx*rvx+rvy*rvy;if(vv<1e-4)continue;var tc=-(rx*rvx+ry*rvy)/vv;if(tc<=0||tc>2.6)continue;
       var cx=rx+rvx*tc,cy=ry+rvy*tc,need=rr+.32,cd=Math.hypot(cx,cy);if(cd>=need)continue;
-      var wq=(1-tc/2.6)*(need-cd)/need,sd=ux*cy-uy*cx>=0?1:-1;sx+=uy*sd*wq*sp*1.7;sy+=-ux*sd*wq*sp*1.7;if(tc<.9)brk=Math.max(brk,wq*(1-tc/.9));}   /* step aside: away from where they will be */
+      var wq=(1-tc/2.6)*(need-cd)/need,sd=ux*cy-uy*cx>=0?1:-1;sx+=uy*sd*wq*sp*1.7;sy+=-ux*sd*wq*sp*1.7;if(tc<.9)brk=Math.max(brk,wq*(1-tc/.9));}   /* step aside: away from where they will be. Not round their own children, who follow on their trail: turning back, a parent and child used to block each other on the spot */
     var sl=Math.hypot(sx,sy),sm2=sp*1.1;if(sl>sm2){sx*=sm2/sl;sy*=sm2/sl;}var q=Math.min(1,dt*4.5);a.vx+=(wx*(1-.6*brk)+sx-a.vx)*q;a.vy+=(wy*(1-.6*brk)+sy-a.vy)*q;
     var nx=a.x+a.vx*dt,ny=a.y+a.vy*dt;
     if(!wk(nx,ny)&&wk(a.x,a.y)){if(wk(nx,a.y)){ny=a.y;a.vy*=.5;}else if(wk(a.x,ny)){nx=a.x;a.vx*=.5;}else{a.vx=wx;a.vy=wy;nx=a.x+wx*dt;ny=a.y+wy*dt;}}   /* stepping aside into something: slide along it rather than snap round */
-    for(j=0;j<NB.length;j++){b=NB[j];if(b===a)continue;var rr2=b.kid?.34:.42,ex2=nx-b.x,ey2=ny-b.y,dd2=Math.hypot(ex2,ey2);if(dd2<rr2&&dd2>.001){var px2=nx+ex2/dd2*(rr2-dd2),py2=ny+ey2/dd2*(rr2-dd2);if(wk(px2,py2)){nx=px2;ny=py2;}}}   /* never inside anyone */
+    for(j=0;j<NB.length;j++){b=NB[j];if(b===a)continue;var rr2=b.parent===a?.22:b.kid?.34:.42,ex2=nx-b.x,ey2=ny-b.y,dd2=Math.hypot(ex2,ey2);if(dd2<rr2&&dd2>.001){var px2=nx+ex2/dd2*(rr2-dd2),py2=ny+ey2/dd2*(rr2-dd2);if(wk(px2,py2)){nx=px2;ny=py2;}}}   /* never inside anyone */
     var mv=Math.hypot(nx-a.x,ny-a.y);a.x=nx;a.y=ny;a.dist+=mv;
     var lt=a.trail[a.trail.length-1];if(!lt||Math.hypot(lt[0]-a.x,lt[1]-a.y)>.12){a.trail.push([a.x,a.y]);if(a.trail.length>26)a.trail.shift();}
     if(mv<.12*dt){a.stuck+=dt;if(a.stuck>1.4){a.path=findPath(a.x,a.y,a.goal.x,a.goal.y);a.stuck=0;}}else a.stuck=0;
+    /* no headway: someone hemmed in by others edges back and forth on the spot, and their legs flick between walking and standing
+       (Eric, 9 Dec 2026: "his legs are vibrating"). If they have got under .3 further in 1.6 s, they look for another way;
+       the second time, or if they are nearly there, they stop where they are and look from there */
+    if(DS===null){if(!a.pg||a.pg[3]!==a.goal)a.pg=[a.x,a.y,T,a.goal,0];else if(T-a.pg[2]>1.6){if(Math.hypot(a.x-a.pg[0],a.y-a.pg[1])<.3){a.pg[4]++;
+        if(a.goal.kind!=="leave"&&(a.pg[4]>=2||Math.hypot(a.goal.x-a.x,a.goal.y-a.y)<1.6)){a.state="act";a.tAct=dur(a);a.path=[];a.pg=null;continue;}
+        a.path=findPath(a.x,a.y,a.goal.x,a.goal.y);}a.pg[0]=a.x;a.pg[1]=a.y;a.pg[2]=T;}}
   }}
   // kids trail their parent, a step or two behind
   for(i=0;i<kids.length;i++){var k=kids[i],p=k.parent;k.alpha=p.alpha;if(p.state==="gone")continue;

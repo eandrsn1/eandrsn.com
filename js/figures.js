@@ -4,7 +4,7 @@ function person(o){
   if(o.perf&&DS===null&&!o._w){o._w=1;var Ts9=T;T=actT;person(o);T=Ts9;o._w=0;return;}   // the performer lives on their own clock, which winds down when the light goes off
   var air=0;if(DS!==null&&o.src){var own=o.src.parent||o.src;if(own.air){pfo=IDP;air=own.jz||0;}else if(own.pcI!==undefined)pf=own.pcI;}
   var p=P(o.x,o.y,escZ(o.x,o.y)+air),upP=DS!==null&&!air?P(o.x,o.y,escZ(o.x,o.y)+1):null,pcOwn=pf;pf=-1;pfo=null;if(o.hero&&HERO.sp&&(HERO.mode==="leap"||HERO.mode==="hang"||HERO.mode==="fall"))p=[HERO.sp[0],HERO.sp[1]];var k=s*(o.scale||1),kid=o.kid,fem=o.type==="f",red=o.red,t=T+(o.seed||0);
-  var mv=o.moving&&!reduce,ph=(o.dist||0)*(DS!==null&&!kid?(o.hero?(HERO.spr?2.1:2.5):4.4):kid?10:6.4),sw=mv?Math.sin(ph):0,bob=mv?Math.abs(Math.cos(ph))*.045*k:0,act=mv?"":o.act;
+  var mv=o.moving&&!reduce,ph=(o.dist||0)*(DS!==null&&!kid?(o.hero?(HERO.spr?2.1:2.5):4.4):kid?10:6.4),gw=o.gait===undefined?1:o.gait,sw=mv?Math.sin(ph)*gw:0,bob=mv?Math.abs(Math.cos(ph))*.045*k*gw:0,act=mv&&gw>.5?"":o.act;
   var A7=act==="green"?roll.act:-1;if(o.eric){drawEric(o);pfN();return;}if(o.dog)return drawDog(o);if(o.special==="moose")return drawMoose(o);
   var x=p[0],y0=p[1],ln=0,ja=1;
   // the juggler works in takes: a run of juggling, then catches the balls, shifts back onto the mark, settles, and goes again
