@@ -88,7 +88,7 @@ function actProps(t){
 /* the speaker: a big floor-standing monitor by the left edge, facing into the room. Woofer (surround, cone, dust cap), tweeter in its
    waveguide, a bass port, a grille line round the front and a small light that is on while the music plays. Clicking it switches the music off
    or on (secrets.js); while it plays, little notes float up out of it. */
-var SPK={x:7.45,y:.3,sc:3,w:.52,d:.6,z:0,h:.98,fx:1.8,fy:1.56};   /* on the back edge between the green screen and the Work screen, its front turned into the room (+y; Eric, 10 Dec 2026: was by the left edge at .3, 9.9, facing +x). fx, fy: its footprint in the world */   /* well inside one piece of floor: across the border of two (as it first was) it was dragged round, and left perched on one piece over the other's hole */   /* sc: its size (Eric: about three times the first one); the rest are in its own units */
+var SPK={x:6.78,y:.6,sc:2.4,w:.52,d:.6,z:0,h:.98,fx:1.44,fy:1.248};   /* on the back edge between the green screen and the Work screen, its front turned into the room (+y; Eric, 10 Dec 2026; centred in the gap, 1.1 from the green wall's end and from the screen, after he found it too close to the screen: was by the left edge at .3, 9.9, facing +x). fx, fy: its footprint in the world */   /* well inside one piece of floor: across the border of two (as it first was) it was dragged round, and left perched on one piece over the other's hole */   /* sc: its size (Eric: about three times the first one; then 2.4, a little smaller, 10 Dec 2026); fx = d*sc, fy = w*sc; the rest are in its own units */
 var SPKN={list:[],next:0,n:0};   /* the speaker's notes in the air (drawing only; nothing in the simulation reads them) */
 function noteGlyph(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);st(1,true,1.2);fl(1,true);g.beginPath();g.ellipse(-.3*r,.55*r,.42*r,.3*r,-.45,0,TAU);g.fill();
   g.beginPath();g.moveTo(.08*r,.48*r);g.lineTo(.08*r,-.9*r);g.quadraticCurveTo(.5*r,-.7*r,.62*r,-.25*r);g.stroke();g.restore();}
@@ -117,9 +117,9 @@ function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn
   g.globalAlpha=1;unclip();pf=-1;pfo=null;}
 /* the TV corner (Eric, 10 Dec 2026), where the speaker used to stand by the left edge: his own TV bench, IKEA's KALLAX TV bench (146.6 x 39.2 x 59.6 cm,
    white stained oak effect; drawn in white lines like everything else): four open cubes below, an open shelf above, a storage box in each end cube.
-   On it a 55-inch TV on two feet, its screen turned into the room showing the Letterboxd dots (orange, green, blue, white where they overlap,
-   as in Letterboxd's own logo file). Clicking the TV opens his Letterboxd. A couch faces it, its back to the room. World units are metres. */
-var TVB={x:.35,y:9.95,w:.39,d:1.47,h:.6},TVS={x:.5,y:10.07,w:.05,d:1.24,z:.66,h:.72},COU={x:2.6,y:9.7,w:.92,d:2},tvHit=null,LBURL="https://letterboxd.com/eandrsn/";
+   On it an 85-inch TV on two feet (way bigger, Eric 10 Dec 2026; it overhangs the bench, its feet stand on it), its screen turned into the room showing the Letterboxd dots (orange, green, blue, white where they overlap,
+   as in Letterboxd's own logo file). Clicking the TV opens his Letterboxd. A sofa faces it, its back to the room: IKEA's EKTORP 2-seat (179 x 88 x 88 cm, seat 45 cm high and 49 deep, arms 24 cm wide), thick arms with rounded edges, two plump seat cushions, two back cushions leaning on the frame. World units are metres. */
+var TVB={x:.35,y:9.95,w:.39,d:1.47,h:.6},TVS={x:.5,y:9.74,w:.06,d:1.89,z:.68,h:1.08},COU={x:2.62,y:9.795,w:.88,d:1.79},tvHit=null,LBURL="https://letterboxd.com/eandrsn/";
 function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
   if(DS!==null&&PB.tvb)pbOn("tvb");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.8);box(b.x,b.y,0,b.w,b.d,b.h);
@@ -133,27 +133,30 @@ function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
   INK=ik;
   /* the TV */
   if(DS!==null&&PB.tv)pbOn("tv");else{pf=-1;pfo=null;}
-  var v=TVS,Xs=v.x+v.w;INK="rgb(5,5,6)";st(.75);box(v.x-.07,v.y+.2,v.z-.06,.22,.05,.06);box(v.x-.07,v.y+v.d-.25,v.z-.06,.22,.05,.06);   /* its two feet */
+  var v=TVS,Xs=v.x+v.w;INK="rgb(5,5,6)";st(.75);box(v.x-.07,10.12,v.z-.08,.22,.05,.08);box(v.x-.07,11.2,v.z-.08,.22,.05,.08);   /* its two feet */
   box(v.x,v.y,v.z,v.w,v.d,v.h);INK=ik;
   var m=.022,sc=[P(Xs,v.y+v.d-m,v.z+m),P(Xs,v.y+m,v.z+m),P(Xs,v.y+m,v.z+v.h-m),P(Xs,v.y+v.d-m,v.z+v.h-m)];
   if(faceOn([P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)])){   /* the screen only while it is turned to us (it can turn away in the collapse) */
     g.fillStyle="#08080b";path(sc,true);g.fill();st(.35);g.stroke();
     var lit=DS===null?1:Math.max(0,1-dark*1.2),c0=P(Xs,v.y+v.d/2,v.z+v.h/2),eu=P(Xs,v.y+v.d/2-1,v.z+v.h/2),ev=P(Xs,v.y+v.d/2,v.z+v.h/2+1);
     if(lit>.01){g.save();g.translate(c0[0],c0[1]);g.transform(eu[0]-c0[0],eu[1]-c0[1],ev[0]-c0[0],ev[1]-c0[1],0,0);   /* face coordinates: u to the right across the screen, v up, in metres */
-      var r=.13,sp=.22,cs=["255,128,0","0,224,84","64,188,244"];g.globalAlpha=lit;
+      var r=.19,sp=.32,cs=["255,128,0","0,224,84","64,188,244"];g.globalAlpha=lit;
       for(i=0;i<3;i++){g.fillStyle="rgb("+cs[i]+")";g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.fill();}
       for(i=0;i<2;i++){g.save();g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.clip();g.fillStyle="#fff";g.beginPath();g.arc(i*sp,0,r,0,TAU);g.fill();g.restore();}   /* the overlaps: white, as in the logo */
       g.restore();g.globalAlpha=1;}}
   var hc=[];[v.x-.07,Xs].forEach(function(x){[v.y,v.y+v.d].forEach(function(y){[0,v.z+v.h].forEach(function(z){hc.push(P(x,y,z));});});});
   tvHit=DS===null?hull2(hc):null;   /* what can be clicked: the TV and the bench under it */
   unclip();pf=-1;pfo=null;}
-function drawCouch(){var c=COU,X=c.x,Y=c.y,ik=INK;
+function drawCouch(){var c=COU,X=c.x,Y=c.y,ik=INK,i,ar=.24,ins=c.d-2*ar,hw=ins/2,X1=[1,0,0],Y1=[0,1,0],Z1=[0,0,1];
   if(DS!==null&&PB.cch)pbOn("cch");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.75);
-  [[.06,.06],[c.w-.12,.06],[.06,c.d-.12],[c.w-.12,c.d-.12]].forEach(function(q){box(X+q[0],Y+q[1],0,.06,.06,.1);});   /* short legs */
-  box(X,Y,.1,c.w,.2,.55);   /* the far arm */
-  box(X+.02,Y+.2,.1,c.w-.04,c.d-.4,.22);   /* the base */
-  box(X+.04,Y+.2,.32,c.w-.3,(c.d-.4)/2,.14);box(X+.04,Y+.2+(c.d-.4)/2,.32,c.w-.3,(c.d-.4)/2,.14);   /* two seat cushions */
-  box(X+c.w-.26,Y+.2,.1,.26,c.d-.4,.75);   /* the back, turned to the room */
-  box(X,Y+c.d-.2,.1,c.w,.2,.55);   /* the near arm */
+  [[.05,.05],[c.w-.1,.05],[.05,c.d-.1],[c.w-.1,c.d-.1]].forEach(function(q){box(X+q[0],Y+q[1],0,.05,.05,.04);});   /* small feet under the cover */
+  function lean(w,h,r,t){return rrect(w,h,r,3).map(function(p){return [p[0]*Math.cos(t)+p[1]*Math.sin(t),-p[0]*Math.sin(t)+p[1]*Math.cos(t)];});}
+  /* drawn far to near, seen from behind it: far arm, base, seat cushions, back cushions, the back, near arm */
+  prism([X,Y+ar/2,.34],Y1,Z1,[c.w,0,0],rrect(ar,.6,.09,3),.75);
+  prism([X+c.w/2,Y+ar,.2],X1,Z1,[0,ins,0],rrect(c.w-.06,.32,.05,3),.6);
+  for(i=0;i<2;i++)prism([X+.35,Y+ar+i*hw,.44],X1,Z1,[0,hw,0],rrect(.64,.19,.08,3),.7);
+  for(i=0;i<2;i++)prism([X+.63,Y+ar+i*hw,.66],X1,Z1,[0,hw,0],lean(.24,.5,.1,.2),.7);
+  prism([X+c.w-.09,Y+ar,.35],X1,Z1,[0,ins,0],rrect(.18,.62,.06,3),.75);
+  prism([X,Y+c.d-ar/2,.34],Y1,Z1,[c.w,0,0],rrect(ar,.6,.09,3),.75);
   INK=ik;unclip();pf=-1;pfo=null;}

@@ -2,7 +2,7 @@
 /* the walkable grid and A* pathfinding */
 /* ---------- the floor as the crowd understands it: a walkable grid ---------- */
 var c=.5,NX=62,NY=38,walk=new Uint8Array(NX*NY);
-var obs=[[0,0,5.7,7.1],[9.1,0,17.9,.9],[7.1,3.5,19.9,8.3],[3.3,6.6,6.75,8.5],[11.9,13.2,16.1,14.9],[13,14.7,14,15.7],[21.6,13.3,24.4,16.1],[27.5,8,30,9],[1.05,14.4,1.25,16],[2.35,14.4,2.55,16],[20.35,0,20.55,1.6],[21.55,0,21.75,1.6],[7.45,.3,9.25,1.86],[.3,9.9,.8,11.47],[2.55,9.65,3.57,11.75]];   /* then the TV bench and the couch (10 Dec 2026) */   /* the last: the speaker, on the back edge between the green screen and the Work screen (Eric, 10 Dec 2026); before it was blocked here, people walked through it */
+var obs=[[0,0,5.7,7.1],[9.1,0,17.9,.9],[7.1,3.5,19.9,8.3],[3.3,6.6,6.75,8.5],[11.9,13.2,16.1,14.9],[13,14.7,14,15.7],[21.6,13.3,24.4,16.1],[27.5,8,30,9],[1.05,14.4,1.25,16],[2.35,14.4,2.55,16],[20.35,0,20.55,1.6],[21.55,0,21.75,1.6],[6.78,.6,8.22,1.85],[.3,9.9,.8,11.47],[2.57,9.75,3.55,11.64]];   /* then the TV bench and the couch (10 Dec 2026) */   /* the last: the speaker, on the back edge between the green screen and the Work screen (Eric, 10 Dec 2026); before it was blocked here, people walked through it */
 function inPoly(x,y){var k=false;for(var i=0,j=floor.length-1;i<floor.length;j=i++){var a=floor[i],b=floor[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])k=!k;}return k;}
 (function(){for(var iy=0;iy<NY;iy++)for(var ix=0;ix<NX;ix++){var x=(ix+.5)*c,y=(iy+.5)*c,ok=inPoly(x,y)&&inPoly(x-.35,y)&&inPoly(x+.35,y)&&inPoly(x,y-.35)&&inPoly(x,y+.35);
   for(var k=0;ok&&k<obs.length;k++){var o=obs[k];if(x>o[0]-.15&&x<o[2]+.15&&y>o[1]-.15&&y<o[3]+.15)ok=false;}walk[ix+iy*NX]=ok?1:0;}})();
