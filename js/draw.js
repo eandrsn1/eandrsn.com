@@ -252,7 +252,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
       if(T<a2.pdT&&a2.kds!==undefined)ds9=a2.kds;else{if(ds9==="fallen"&&a2.kds!=="fallen")a2.kfT=T;a2.kds=ds9;}if(ds9==="fallen")ft9=a2.kfT||ft9;}
     ppl.push({perf:false,cst:kid&&a2.kst?a2.kst[0]:par2.cst||0,rst:kid&&a2.kst?a2.kst[1]:par2.rst||0,dsS:ds9,hold:kid?[par2.x,par2.y,.7]:par2.hold,fallT:ft9,looseT:par2.looseT,src:a2,special:a2.special,dir:a2.dir||1,x:px9,y:py9,scale:a2.scale,type:a2.type,kid:kid||!!a2.kidSolo,dist:a2.dist,moving:gt9>.02,gait:gt9,lean:(a2.vx-a2.vy)/1.2,act:inAct&&gk?gk.kind:"",alpha:DS!==null?Math.max(a2.alpha,Math.min(1,(T-DS)*2)):a2.alpha*(a2.y>16&&a2.x<3.2?escFade(a2.y):a2.y<0?1-sm(1,4,-a2.y):1),seed:a2.seed,think:kid?null:a2.think,speaking:speaking&&!reduce&&DS===null,a:kid?.75:.8});
   }
-  podUp=[false,false];for(i=0;i<adults.length;i++){var ad9=adults[i];if(ad9.pod!==undefined&&DS!==null){if(ad9.dsS==="calm")continue;podUp[ad9.pod]=true;}if(ad9.state!=="gone")add(ad9,false);}
+  podUp=[false,false];sofaUp=[false,false];for(i=0;i<adults.length;i++){var ad9=adults[i];if(ad9.pod!==undefined&&DS!==null){if(ad9.dsS==="calm")continue;podUp[ad9.pod]=true;}if(ad9.sofa!==undefined&&DS!==null){if(ad9.dsS==="calm")continue;sofaUp[ad9.sofa]=true;}if(ad9.state!=="gone")add(ad9,false);}
   for(i=0;i<kids.length;i++)if(kids[i].parent.state!=="gone")add(kids[i],true);
   if(DS!==null)PETS.forEach(function(q){if(q.st!=="gone"&&q.st!=="leap"&&q.st!=="held")ppl.push({dog:true,pet:q,x:q.x,y:q.y,z:q.z,sit:!q.moving,dir:q.dir,sc:q.sc});});
   else if(roll.act===6){var da=reduce?1:actT*.8,dk9=actK;ppl.push({dog:true,x:4.3+.6*Math.cos(da),y:3.7+.45*Math.sin(da),z:reduce?0:dk9*Math.pow(Math.max(0,Math.sin(da*3)),6)*.28,sit:sbOff,dir:(-Math.sin(da)*.75-Math.cos(da)*.5)>=0?1:-1});}
@@ -261,9 +261,9 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   if(!pod)ppl.push({x:3.7,y:2.6,type:rnd(sess.seed*.041+13)<.5?"f":"m",act:(sbOff&&actK<.04)||DS!==null?"":"green",dist:0,moving:false,a:.8,seed:2,perf:true});   // the performer: always on their mark, lit by the softbox
   ppl.push({eric:true,x:13.5,y:15.1,type:"m",red:true,a:1,seed:1});
   var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&scr3([spB[0],spB[1],spB[2]+PB.spk.hh*1.3])[1]>H+40))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.fx/2,y:spB?spB[1]:SPK.y+SPK.fy/2});   /* the speaker: where its body is in the collapse, drawn whole until all of it has left the bottom of the picture */
-  [["tvset","tvb",TVB.x+TVB.w/2,TVB.y+TVB.d/2],["couch","cch",COU.x+COU.w/2,COU.y+COU.d/2]].forEach(function(q){var B=DS!==null&&PB[q[1]]&&PB[q[1]].body?PB[q[1]].body.p:null;if(B&&B[2]<-25)return;var o={x:B?B[0]:q[2],y:B?B[1]:q[3]};o[q[0]]=true;ppl.push(o);});   /* the TV corner: sorted in with the people like the speaker */
+  [["tvset","tvb",TVB.x+TVB.w/2,TVB.y+TVB.d/2],["couch","cch",COU.x+COU.w/2,COU.y+COU.d/2],["bkcase","bkc",BKC.x+BKC.w/2,BKC.y+BKC.d/2]].forEach(function(q){var B=DS!==null&&PB[q[1]]&&PB[q[1]].body?PB[q[1]].body.p:null;if(B&&B[2]<-25)return;var o={x:B?B[0]:q[2],y:B?B[1]:q[3]};o[q[0]]=true;ppl.push(o);});   /* the TV corner: sorted in with the people like the speaker */
   ppl.sort(function(p1,p2){return (p1.x+p1.y)-(p2.x+p2.y);});
-  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else if(o.tvset){drawTV(t);G(8);zo=0;}else if(o.couch){drawCouch();G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
+  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else if(o.tvset){drawTV(t);G(8);zo=0;}else if(o.couch){drawCouch(t);G(8);zo=0;}else if(o.bkcase){drawBook();G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
   var cx=20,cy=13.1,pi=0;
   // anyone further back than the torus is drawn first, so the torus covers them
   if(DS!==null){G(8);

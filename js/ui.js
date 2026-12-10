@@ -31,9 +31,10 @@ function setHot(k){if(k===hotCv)return;hotCv=k;checkWork();for(var n in pinEls)p
 cv.addEventListener("pointermove",function(e){if(DS!==null)return;var o=overModel(e);if(o&&!overObj){respin();spinSound();userSpin();}overObj=o;var k=o?null:overWhat(e);setHot(k);
   // over the big screen the pointer shows for a moment, then gets out of the way of the picture
   if(k==="work"){if(!curT&&!curGone)curT=setTimeout(function(){curT=null;curGone=true;cv.style.cursor="none";},650);cv.style.cursor=curGone?"none":"pointer";}
-  else{if(curT){clearTimeout(curT);curT=null;}curGone=false;cv.style.cursor=o||k||(tvHit&&inPolyS(tvHit,e.clientX,e.clientY))?"pointer":"";}});
+  else{if(curT){clearTimeout(curT);curT=null;}curGone=false;var tvO=!o&&!k&&!!tvHit&&inPolyS(tvHit,e.clientX,e.clientY);if(tvO&&!tvHot){dingAt=-1;ding("tvhover");}tvHot=tvO;   /* the TV screen: the logo lights up, with its own sound */
+  cv.style.cursor=o||k||tvO?"pointer":"";}});
 var curT=null,curGone=false;
-cv.addEventListener("pointerleave",function(e){var to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest(".pin"):null;if(to&&hotCv&&to.dataset.k===hotCv)hotPin=hotCv;   /* off the big screen straight onto the Work button: the hover is handed over, not ended (the same for the desk and the phone) */overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
+cv.addEventListener("pointerleave",function(e){tvHot=false;var to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest(".pin"):null;if(to&&hotCv&&to.dataset.k===hotCv)hotPin=hotCv;   /* off the big screen straight onto the Work button: the hover is handed over, not ended (the same for the desk and the phone) */overObj=false;setHot(null);cv.style.cursor="";if(curT){clearTimeout(curT);curT=null;}curGone=false;});
 // the screen, the desk and the phone are clickable themselves, not only their labels
 // sideways swipe on phones
 /* a swipe can start anywhere on the room, on the Work, About and Instagram buttons too (on a phone they cover a good part of it); a swipe that

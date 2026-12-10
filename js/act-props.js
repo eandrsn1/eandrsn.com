@@ -115,11 +115,11 @@ function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn
     for(i=SPKN.list.length-1;i>=0;i--){var q=SPKN.list[i],u=(t-q.t0)/4.2;if(u>=1||u<0){SPKN.list.splice(i,1);continue;}var ph=rnd(q.n*3.3)*TAU,np=Q(.3+Math.sin(u*6+ph)*.15,k.w+.05+u*.35,k.z+k.h+.04+u*.75);
       g.globalAlpha=Math.sin(u*Math.PI)*.9;noteGlyph(np[0],np[1],(.1+u*.07)*s,Math.sin(u*5+ph)*.3);}}
   g.globalAlpha=1;unclip();pf=-1;pfo=null;}
-/* the TV corner (Eric, 10 Dec 2026), where the speaker used to stand by the left edge: his own TV bench, IKEA's KALLAX TV bench (146.6 x 39.2 x 59.6 cm,
+/* the TV corner (Eric, 10 Dec 2026), where the speaker used to stand by the left edge: his own TV bench, IKEA's KALLAX TV bench (146.6 x 39.2 x 59.6 cm; drawn 25% wider, 1.84 m, at Eric's request,
    white stained oak effect; drawn in white lines like everything else): four open cubes below, an open shelf above, a storage box in each end cube.
-   On it an 85-inch TV on two feet (way bigger, Eric 10 Dec 2026; it overhangs the bench, its feet stand on it), its screen turned into the room showing the Letterboxd dots (orange, green, blue, white where they overlap,
-   as in Letterboxd's own logo file). Clicking the TV opens his Letterboxd. A sofa faces it, its back to the room: IKEA's EKTORP 2-seat (179 x 88 x 88 cm, seat 45 cm high and 49 deep, arms 24 cm wide), thick arms with rounded edges, two plump seat cushions, two back cushions leaning on the frame. World units are metres. */
-var TVB={x:.35,y:9.95,w:.39,d:1.47,h:.6},TVS={x:.5,y:9.74,w:.06,d:1.89,z:.68,h:1.08},COU={x:2.62,y:9.795,w:.88,d:1.79},tvHit=null,LBURL="https://letterboxd.com/eandrsn/";
+   On it a big TV on two feet (2.36 x 1.35 m, about 107 inches: way bigger, then 25% bigger again with the bench, same shape; Eric 10 Dec 2026; it overhangs the bench, its feet stand on it), its screen turned into the room showing the Letterboxd dots (orange, green, blue, white where they overlap,
+   as in Letterboxd's own logo file). Hovering the screen lights the logo up with a soft glow and plays tvhover.mp3 (Eric's Epidemic "Games, Video, Menu UI, Notification 01", cut to .7 s, +9 dB); clicking anywhere on the screen opens his Letterboxd, silently. A sofa faces it, its back to the room: IKEA's EKTORP 2-seat (179 x 88 x 88 cm, seat 45 cm high and 49 deep, arms 24 cm wide), thick arms with rounded edges, two plump seat cushions, two back cushions leaning on the frame; drawn wider and a little deeper than the real one (2.4 x .98 m) at Eric's request. Two people sit on it watching the TV (`sofaSit`); in the collapse they stay seated until they notice, then become ordinary visitors standing in front of it (as the podcast pair do, `a.sofa`, `sofaUp`). World units are metres. */
+var TVB={x:.35,y:9.765,w:.39,d:1.84,h:.6},TVS={x:.5,y:9.505,w:.06,d:2.36,z:.68,h:1.35},COU={x:2.6,y:9.485,w:.98,d:2.4},sofaUp=[false,false],SOFA=[{t:"m",y:10.262},{t:"f",y:11.108}]   /* where the two sit: across the seat between the arms (y + arm + .55 and 1.45 of half the seat); fixed, since the collapse places them from these */,tvHit=null,tvHot=false,tvGl=0,tvGT=0,LBURL="https://letterboxd.com/eandrsn/";   /* tvHot: the pointer is over the screen; tvGl: how lit the logo is (drawing only) */
 function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
   if(DS!==null&&PB.tvb)pbOn("tvb");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.8);box(b.x,b.y,0,b.w,b.d,b.h);
@@ -133,30 +133,61 @@ function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
   INK=ik;
   /* the TV */
   if(DS!==null&&PB.tv)pbOn("tv");else{pf=-1;pfo=null;}
-  var v=TVS,Xs=v.x+v.w;INK="rgb(5,5,6)";st(.75);box(v.x-.07,10.12,v.z-.08,.22,.05,.08);box(v.x-.07,11.2,v.z-.08,.22,.05,.08);   /* its two feet */
+  var v=TVS,Xs=v.x+v.w;INK="rgb(5,5,6)";st(.75);box(v.x-.07,10.05,v.z-.08,.22,.05,.08);box(v.x-.07,11.27,v.z-.08,.22,.05,.08);   /* its two feet */
   box(v.x,v.y,v.z,v.w,v.d,v.h);INK=ik;
   var m=.022,sc=[P(Xs,v.y+v.d-m,v.z+m),P(Xs,v.y+m,v.z+m),P(Xs,v.y+m,v.z+v.h-m),P(Xs,v.y+v.d-m,v.z+v.h-m)];
   if(faceOn([P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)])){   /* the screen only while it is turned to us (it can turn away in the collapse) */
     g.fillStyle="#08080b";path(sc,true);g.fill();st(.35);g.stroke();
     var lit=DS===null?1:Math.max(0,1-dark*1.2),c0=P(Xs,v.y+v.d/2,v.z+v.h/2),eu=P(Xs,v.y+v.d/2-1,v.z+v.h/2),ev=P(Xs,v.y+v.d/2,v.z+v.h/2+1);
     if(lit>.01){g.save();g.translate(c0[0],c0[1]);g.transform(eu[0]-c0[0],eu[1]-c0[1],ev[0]-c0[0],ev[1]-c0[1],0,0);   /* face coordinates: u to the right across the screen, v up, in metres */
-      var r=.19,sp=.32,cs=["255,128,0","0,224,84","64,188,244"];g.globalAlpha=lit;
-      for(i=0;i<3;i++){g.fillStyle="rgb("+cs[i]+")";g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.fill();}
+      var r=.2375,sp=.4,cs=["255,128,0","0,224,84","64,188,244"],gd=Math.min(.1,Math.max(0,t-tvGT));tvGT=t;tvGl=tvHot&&DS===null?1:tvGl*Math.exp(-gd*7);   /* on at once, eases off (as every hover here) */
+      g.globalAlpha=lit*(.72+.28*tvGl);
+      for(i=0;i<3;i++){if(tvGl>.01&&!lite){g.shadowColor="rgba("+cs[i]+","+(.9*tvGl)+")";g.shadowBlur=26*tvGl;}g.fillStyle="rgb("+cs[i]+")";g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.fill();}g.shadowBlur=0;
       for(i=0;i<2;i++){g.save();g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.clip();g.fillStyle="#fff";g.beginPath();g.arc(i*sp,0,r,0,TAU);g.fill();g.restore();}   /* the overlaps: white, as in the logo */
       g.restore();g.globalAlpha=1;}}
-  var hc=[];[v.x-.07,Xs].forEach(function(x){[v.y,v.y+v.d].forEach(function(y){[0,v.z+v.h].forEach(function(z){hc.push(P(x,y,z));});});});
-  tvHit=DS===null?hull2(hc):null;   /* what can be clicked: the TV and the bench under it */
+  tvHit=DS===null&&faceOn([P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)])?[P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)]:null;   /* what can be clicked: the whole screen, nothing else */
   unclip();pf=-1;pfo=null;}
-function drawCouch(){var c=COU,X=c.x,Y=c.y,ik=INK,i,ar=.24,ins=c.d-2*ar,hw=ins/2,X1=[1,0,0],Y1=[0,1,0],Z1=[0,0,1];
+/* a bookcase of DVDs on the right of the TV, against the left edge (Eric, 10 Dec 2026): 80 cm wide, 28 deep, 1.3 m tall, four shelves of DVD cases,
+   some fuller than others, the last case on a part-full shelf leaning on its neighbours. White lines like everything else; its front faces +x */
+var BKC={x:.3,y:8.6,w:.28,d:.8,h:1.3},BKF=[.92,.64,.83,.5];
+function drawBook(){var b=BKC,X1=b.x+b.w,ik=INK,i,j,tt=.022,sh=(b.h-.06-5*tt)/4;
+  if(DS!==null&&PB.bkc)pbOn("bkc");else{pf=-1;pfo=null;}
+  INK="rgb(5,5,6)";st(.8);box(b.x,b.y,0,b.w,b.d,b.h);INK=ik;
+  function F(y,z){return P(X1,y,z);}
+  for(i=0;i<4;i++){var z0=.06+tt+i*(sh+tt),z1=z0+sh,y0=b.y+tt,y1=b.y+b.d-tt;
+    st(.6);path([F(y0,z0),F(y1,z0),F(y1,z1),F(y0,z1)],true);g.stroke();
+    var n=Math.round(BKF[i]*(y1-y0-.02)/.028),hc=.19;
+    for(j=0;j<n;j++){var yy=y1-.012-j*.028,hh=hc+((j*7+i*3)%5===0?.02:0)-((j*5+i)%7===0?.012:0);   /* a box set a little taller here and there */
+      st((j*13+i*5)%4===0?.75:.45);line(F(yy,z0),F(yy,z0+hh));line(F(yy-.022,z0),F(yy-.022,z0+hh));line(F(yy,z0+hh),F(yy-.022,z0+hh));}
+    if(n<(y1-y0-.02)/.028-2){var yl=y1-.012-n*.028,ang=.33;   /* the last one leans over */
+      var pA=F(yl,z0),pB=F(yl-hc*Math.sin(ang),z0+hc*Math.cos(ang)),pC=F(yl-hc*Math.sin(ang)-.022*Math.cos(ang),z0+hc*Math.cos(ang)-.022*Math.sin(ang)),pD=F(yl-.022/Math.cos(ang),z0);
+      st(.55);path([pA,pB,pC,pD],true);g.stroke();}}
+  unclip();pf=-1;pfo=null;}
+/* someone sitting on the sofa, facing the TV (-x), seen mostly from behind: legs along the seat and down to the floor, the body leaning back a little,
+   hands on the thighs, hands in the lap (hidden from behind), the head now and then giving a small nod or turning a little towards the other one. A woman has long hair down her back */
+function sofaSit(cy,type,ph,t,shins){var X=COU.x,hx=X+.5,kx=X-.07,sz=.56,k=s,i,oy,w=type==="f";
+  st(.85,false,1.25);g.fillStyle=INK;
+  if(shins){for(i=0;i<2;i++){oy=i?.1:-.1;line(P(kx,cy+oy,sz),P(kx-.04,cy+oy,0));}return;}   /* the shins come first: seen from behind, the sofa's base is in front of them */
+  for(i=0;i<2;i++){oy=i?.1:-.1;line(P(hx,cy+oy,sz),P(kx,cy+oy,sz));}   /* thighs along the seat to knees just past its front edge (X+.03), shins down in front of it: knees over the cushion put the shins through it (Eric, 10 Dec 2026) */
+  var tw=w?.14:.17,bw=w?.16:.12;
+   /* (no arms: seen from behind, their hands in their laps, the body hides them; drawn, they showed as an X across the back) */
+  path([P(hx+.06,cy-tw,1.2),P(hx+.06,cy+tw,1.2),P(hx,cy+bw,sz),P(hx,cy-bw,sz)],true);g.fill();g.stroke();   /* the body, leaning back */
+  var nd=reduce?0:Math.max(0,Math.sin(t*.7+ph)-.8)*5,tr=reduce?0:Math.max(0,Math.sin(t*.23+ph*2)-.85)*6.6*(ph<1?1:-1);
+  var hp=P(hx+.08,cy+tr*.05,1.43),hr=.18*k,dy=Math.abs(Math.sin(t*5))*.025*k*nd;
+  if(w){g.beginPath();g.moveTo(hp[0]-hr*.95,hp[1]+dy);var h2=P(hx+.08,cy,1.12);g.lineTo(h2[0]-hr*.8,h2[1]);g.lineTo(h2[0]+hr*.8,h2[1]);g.lineTo(hp[0]+hr*.95,hp[1]+dy);g.closePath();g.fill();g.stroke();}   /* long hair */
+  g.beginPath();g.arc(hp[0],hp[1]+dy,hr,0,TAU);g.fill();g.stroke();}
+function drawCouch(t){var c=COU,X=c.x,Y=c.y,ik=INK,i,ar=.26,ins=c.d-2*ar,hw=ins/2,X1=[1,0,0],Y1=[0,1,0],Z1=[0,0,1];
   if(DS!==null&&PB.cch)pbOn("cch");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.75);
   [[.05,.05],[c.w-.1,.05],[.05,c.d-.1],[c.w-.1,c.d-.1]].forEach(function(q){box(X+q[0],Y+q[1],0,.05,.05,.04);});   /* small feet under the cover */
-  function lean(w,h,r,t){return rrect(w,h,r,3).map(function(p){return [p[0]*Math.cos(t)+p[1]*Math.sin(t),-p[0]*Math.sin(t)+p[1]*Math.cos(t)];});}
-  /* drawn far to near, seen from behind it: far arm, base, seat cushions, back cushions, the back, near arm */
-  prism([X,Y+ar/2,.34],Y1,Z1,[c.w,0,0],rrect(ar,.6,.09,3),.75);
+  function lean(w,h,r,t2){return rrect(w,h,r,3).map(function(p){return [p[0]*Math.cos(t2)+p[1]*Math.sin(t2),-p[0]*Math.sin(t2)+p[1]*Math.cos(t2)];});}
+  /* drawn far to near, seen from behind it: far arm, base, seat cushions, the two people, back cushions, the back, near arm */
+  prism([X,Y+ar/2,.35],Y1,Z1,[c.w,0,0],rrect(ar,.62,.1,3),.75);
+  INK=ik;for(i=0;i<2;i++)if(!sofaUp[i])sofaSit(SOFA[i].y,SOFA[i].t,i*2.3+.4,t,true);INK="rgb(5,5,6)";st(.75);
   prism([X+c.w/2,Y+ar,.2],X1,Z1,[0,ins,0],rrect(c.w-.06,.32,.05,3),.6);
-  for(i=0;i<2;i++)prism([X+.35,Y+ar+i*hw,.44],X1,Z1,[0,hw,0],rrect(.64,.19,.08,3),.7);
-  for(i=0;i<2;i++)prism([X+.63,Y+ar+i*hw,.66],X1,Z1,[0,hw,0],lean(.24,.5,.1,.2),.7);
+  for(i=0;i<2;i++)prism([X+.38,Y+ar+i*hw,.44],X1,Z1,[0,hw,0],rrect(.7,.19,.08,3),.7);
+  INK=ik;for(i=0;i<2;i++)if(!sofaUp[i])sofaSit(SOFA[i].y,SOFA[i].t,i*2.3+.4,t,false);INK="rgb(5,5,6)";st(.75);
+  for(i=0;i<2;i++)prism([X+.7,Y+ar+i*hw,.66],X1,Z1,[0,hw,0],lean(.24,.5,.1,.2),.7);
   prism([X+c.w-.09,Y+ar,.35],X1,Z1,[0,ins,0],rrect(.18,.62,.06,3),.75);
-  prism([X,Y+c.d-ar/2,.34],Y1,Z1,[c.w,0,0],rrect(ar,.6,.09,3),.75);
+  prism([X,Y+c.d-ar/2,.35],Y1,Z1,[c.w,0,0],rrect(ar,.62,.1,3),.75);
   INK=ik;unclip();pf=-1;pfo=null;}

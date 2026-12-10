@@ -50,7 +50,7 @@ function reshape(){
        when its own piece went. The break between the green screen and the Work screen stays left of the speaker; the one between the green screen
        and the left piece stays behind the TV and the sofa. Only clamps where the drawn value lands, so the random stream is unchanged */
     if(key==="7,0"||key==="6.9,2.9")nx=Math.min(nx,SPK.x-.75);
-    if(key==="0,8.8"||key==="3.4,9.1")ny=Math.min(ny,8.75);
+    if(key==="0,8.8")ny=Math.min(ny,8.1);if(key==="3.4,9.1")ny=Math.min(ny,8.6);   /* (the DVD bookcase by the TV starts at y 8.6) */
     mv[key]=[nx,ny];});
   for(pi=0;pi<9;pi++){var pc=PCS[pi];pc.p=pc.p.map(function(v){return mv[v[0]+","+v[1]].slice();});pc.c=polyC(pc.p);pc.j=[];
     pc.p.forEach(function(a,k){var b=pc.p[(k+1)%pc.p.length],crack=!(onE(a[0],a[1])&&onE(b[0],b[1])&&onE((a[0]+b[0])/2,(a[1]+b[1])/2)),l=Math.hypot(b[0]-a[0],b[1]-a[1]),fw=a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]),A=fw?a:b,B=fw?b:a,key=A[0]+","+A[1]+">"+B[0]+","+B[1],m;
@@ -104,7 +104,7 @@ function hulls(){var a=roll.act,c=[
     [.5,.3,5.5,.5,4,"w1"],[.3,.5,.5,5.5,4,"w2"],                                                                          // the two green walls
     [1.1,14.4,1.3,16,.95],[2.3,14.4,2.5,16,.95],[20.4,0,20.6,1.6,.95],[21.6,0,21.8,1.6,.95],                              // escalator newels
     [6.8,17.9,8,18,2.3,"d1"],[26.9,2.8,27,4,2.3,"d2"],[6.78,.6,8.22,1.85,2.35],   // ... the speaker between the green screen and the Work screen
-    [.35,9.95,.74,11.42,.6],[.43,9.74,.6,11.63,1.76],[2.62,9.795,3.5,11.585,.88]];   // ... and the TV corner: bench, TV, couch
+    [.35,9.765,.74,11.605,.6],[.43,9.505,.6,11.865,2.03],[2.6,9.485,3.58,11.885,.9],[.3,8.6,.58,9.4,1.3]];   // ... and the DVD bookcase   // ... and the TV corner: bench, TV, couch
   if(a===1)c.push([2.8,2.75,4.75,4.1,.95]);else if(a===7)c.push([2.2,2.3,3.3,3.5,1],[4.1,2.3,5.2,3.5,1],[3.35,2.55,4.05,3.25,.42]);
   else{c.push([3.45,2.35,3.95,2.85,1.6,"perf"]);if(a===0)c.push([2.75,3.5,3.35,3.9,.34],[4.05,2.75,4.25,2.95,1.36]);if(a===2)c.push([4.5,2.15,5.2,2.55,.62]);}
   ["cam","cam2"].forEach(function(k){var o=TOPS[k];if(o&&o.pv)c.push([o.pv[0]-.6,o.pv[1]-.45,o.pv[0]+.6,o.pv[1]+.45,2.05,k]);});
