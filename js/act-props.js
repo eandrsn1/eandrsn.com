@@ -176,16 +176,23 @@ function sitShown(a){return !!a.sit&&a.state==="act"&&(DS===null||a.dsS==="calm"
 function sofaSit(a,t,part){var X=COU.x,v=sitAmt(a),sc=a.scale||1,k=s*sc,fem=a.type==="f",cy=a.y,sx=a.x,i,ph=(a.seed||0);
   if(part===1&&v<.5)return;   /* part 0: drawn before the sofa (all of someone still standing in front of it, or the shins of someone seated); 1: the rest of someone seated */
   function L(p0,p1){return p0+(p1-p0)*v;}
-  var hX=L(sx,X+.5),hZ=L(fem?.52:.78,.56)*sc,kX=L(sx,X-.07),kZ=L(.4,.56)*sc,fX=L(sx,X-.11),sX=L(sx,X+.58),sZ=L(1.32,1.12)*sc,hr=.18*k;
+  var hX=L(sx,X+.5),hZ=L(fem?.52:.78,.6)*sc,kX=L(sx,X-.07),kZ=L(.4,.56)*sc,fX=L(sx,X-.11),sX=L(sx,X+.58),sZ=L(1.32,1.2)*sc,hr=.18*k;
   var nd=v<1||reduce?0:Math.max(0,Math.sin(t*.7+ph)-.8)*5,tr=v<1||reduce?0:Math.max(0,Math.sin(t*.23+ph*2)-.85)*6.6*(cy<10.7?1:-1),dy=Math.abs(Math.sin(t*5))*.025*k*nd;
   st(.85,false,1.25);g.fillStyle=INK;var lw=(fem?.09:.07)*k,H0=P(hX,cy,hZ);
   if(part===0){for(i=0;i<2;i++)line(P(kX,cy+(i?.1:-.1),kZ),P(fX,cy+(i?.1:-.1),0));if(v>=.5)return;}   /* shins */
-  for(i=0;i<2;i++){var kn2=P(kX,cy+(i?.1:-.1),kZ);g.beginPath();g.moveTo(H0[0]+(i?lw:-lw),H0[1]);g.lineTo(kn2[0],kn2[1]);g.stroke();}   /* thighs */
+  if(v<.75)for(i=0;i<2;i++){var kn2=P(kX,cy+(i?.1:-.1),kZ);g.beginPath();g.moveTo(H0[0]+(i?lw:-lw),H0[1]);g.lineTo(kn2[0],kn2[1]);g.stroke();}   /* thighs, while sitting down; seated they lie on the seat out of sight (as sticks they poked up between the back cushions as spikes) */
   var S0=P(sX,cy,sZ),shW=(fem?.17:.23)*k,hipW=(fem?.31:.13)*k;
   if(v<.5)for(i=0;i<2;i++){var hd=P(L(sx,X+.22),cy+(i?1:-1)*L(.2,.13)*sc,L(.62,.6)*sc);g.beginPath();g.moveTo(S0[0]+(i?shW:-shW),S0[1]);g.lineTo(hd[0],hd[1]);g.stroke();}   /* arms, down at the sides, while still standing (seated, from behind, the hands in the lap are hidden) */
-  path([[S0[0]-shW,S0[1]],[S0[0]+shW,S0[1]],[H0[0]+hipW,H0[1]],[H0[0]-hipW,H0[1]]],true);g.fill();g.stroke();
+  /* seated, seen from behind (Eric, 10 Dec 2026: it looked weird): the back is drawn in the room, its shoulders running along the sofa (y), not as
+     person()'s flat card facing the screen, which stood across the diagonal sofa with its corners poking out as spikes. Rounded shoulders, and the
+     arms hanging at the sides as part of its outline (the sofa's back hides the elbows). Standing it is person()'s trapezoid; between, one blends into the other */
+  var w=ease(clamp((v-.25)/.6,0,1)),sw=fem?.27:.31,hw=fem?.21:.19,rd=.09,az=.8;
+  function bl(fx,fy,wp){var q=P(wp[0],wp[1],wp[2]*sc);return [fx+(q[0]-fx)*w,fy+(q[1]-fy)*w];}
+  path([bl(H0[0]-hipW,H0[1],[hX+.02,cy+sw-.02,hZ/sc]),bl(H0[0]-hipW,H0[1],[sX-.05,cy+sw+.01,az]),bl(S0[0]-shW,S0[1],[sX,cy+sw,sZ/sc-rd]),bl(S0[0]-shW*.6,S0[1],[sX,cy+sw-rd*.4,sZ/sc-.02]),bl(S0[0]-shW*.3,S0[1],[sX,cy+sw-rd,sZ/sc]),
+    bl(S0[0]+shW*.3,S0[1],[sX,cy-sw+rd,sZ/sc]),bl(S0[0]+shW*.6,S0[1],[sX,cy-sw+rd*.4,sZ/sc-.02]),bl(S0[0]+shW,S0[1],[sX,cy-sw,sZ/sc-rd]),bl(H0[0]+hipW,H0[1],[sX-.05,cy-sw-.01,az]),bl(H0[0]+hipW,H0[1],[hX+.02,cy-sw+.02,hZ/sc])],true);g.fill();g.stroke();   /* the arms hang inside the outline of the back */
   var hp=P(sX+.02*v,cy+tr*.05,sZ+.28*sc),hx=hp[0],hy=hp[1]+dy;
-  if(fem){g.beginPath();g.moveTo(hx-hr*.95,hy);g.lineTo(hx-hr*.8,S0[1]+.06*k);g.lineTo(hx+hr*.8,S0[1]+.06*k);g.lineTo(hx+hr*.95,hy);g.closePath();g.fill();g.stroke();}   /* long hair down her back */
+  if(fem){var b1=bl(hx-hr*1.1,S0[1]+.16*k,[sX+.01,cy+.14,sZ/sc-.19]),b2=bl(hx+hr*1.1,S0[1]+.16*k,[sX+.01,cy-.14,sZ/sc-.19]),bm=bl(hx,S0[1]+.2*k,[sX+.01,cy,sZ/sc-.22]);
+    g.beginPath();g.moveTo(hx-hr,hy);g.bezierCurveTo(hx-hr*1.1,hy+hr,b1[0]-.02*k,b1[1]-.1*k,b1[0],b1[1]);g.quadraticCurveTo(bm[0],bm[1]+.03*k,b2[0],b2[1]);g.bezierCurveTo(b2[0]+.02*k,b2[1]-.1*k,hx+hr*1.1,hy+hr,hx+hr,hy);g.closePath();g.fill();g.stroke();}   /* long hair falling over her shoulders, widening a little, rounded at the ends */
   g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill();g.stroke();}
 /* the coffee table between the sofa and the TV (Eric, 10 Dec 2026): 90 x 45 cm, 42 high; a rounded top 4 cm thick on four round legs, a shelf
    below with two magazines on it, and on top a bowl of popcorn and the remote */
