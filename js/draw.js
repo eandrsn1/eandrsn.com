@@ -187,28 +187,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
     st(.22);for(a=56;a<=90;a+=3.4)line(P(SUB[0]+4.3*Math.cos(a*Math.PI/180),SUB[1]+4.3*Math.sin(a*Math.PI/180),0),P(SUB[0]+5.1*Math.cos(a*Math.PI/180),SUB[1]+5.1*Math.sin(a*Math.PI/180),0));
     camAt(dpx,dpy,SUB[0],SUB[1],true,[P(2.5,3.1,.2),P(4.9,3.1,.2),P(4.9,3.1,2.5),P(2.5,3.1,2.5)]);
   }
-  if(DS!==null){PS(5);tp=[4.4,9.65,tA("mon")*TOPS.mon.c,0];}
-  // video village: the monitor the crew watches
-  st(.6);box(4.15,9.5,0,.5,.3,.03);line(P(4.4,9.65,.03),P(4.4,9.65,1.05));
-  st(.6);box(3.9,9.63,1.05,1,.05,.62);
-  function V(u4,v4){return P(3.9+u4,9.68,1.05+.62*v4);}
-  g.fillStyle="rgba(5,5,6,.92)";path([V(0,0),V(1,0),V(1,1),V(0,1)],true);g.fill();st(.6);g.stroke();
-  fl(.1);path([V(.05,.08),V(.95,.08),V(.95,.92),V(.05,.92)],true);g.fill();
-  // the camera's picture: the performer, framing marks and a record light
-  // a rough version of what the camera sees, so it changes with whoever is being filmed
-  var A8=roll.act,mt=reduce?1:t;
-  function fig(u,up){a=V(u,.66);g.beginPath();g.arc(a[0],a[1],.05*s,0,TAU);g.stroke();line(V(u,.56),V(u,.24));if(up){line(V(u-.07,.52),V(u-.14,.7));line(V(u+.07,.52),V(u+.14,.7));}else line(V(u-.07,.5),V(u+.07,.5));}
-  st(.8);
-  if(A8===7){line(V(.5,.08),V(.5,.92));[.27,.73].forEach(function(u){a=V(u,.6);g.beginPath();g.arc(a[0],a[1],.07*s,0,TAU);g.stroke();path([V(u-.14,.12),V(u-.08,.4),V(u+.08,.4),V(u+.14,.12)],false);g.stroke();});}
-  else if(A8===0){fig(.48);line(V(.62,.2),V(.62,.6));a=V(.62,.62);fl(.9);g.beginPath();g.arc(a[0],a[1],.022*s,0,TAU);g.fill();}
-  else if(A8===1){fig(.58);path([V(.28,.2),V(.42,.2),V(.42,.36),V(.28,.36)],true);g.stroke();path([V(.36,.4),V(.48,.4),V(.48,.5),V(.36,.5)],true);g.stroke();line(V(.74,.2),V(.74,.56));line(V(.67,.56),V(.81,.56));}
-  else if(A8===2){fig(.5);st(.9,false,1.6);line(V(.38,.5),V(.6,.3));}
-  else if(A8===3){fig(.5+.02*Math.sin(mt*3),true);}
-  else if(A8===4){fig(.5);fl(.9);for(i=0;i<3;i++){a=V(.5+.11*Math.sin(mt*2.6+i*2.1),.8+.08*Math.abs(Math.cos(mt*2.6+i*2.1)));g.beginPath();g.arc(a[0],a[1],.018*s,0,TAU);g.fill();}}
-  else if(A8===5){fig(.5);line(V(.38,.2),V(.62,.2));line(V(.36,.24),V(.38,.2));line(V(.64,.24),V(.62,.2));}
-  else{fig(.6);line(V(.24,.32),V(.38,.32));line(V(.26,.32),V(.26,.2));line(V(.36,.32),V(.36,.2));a=V(.4,.37);fl(.9);g.beginPath();g.arc(a[0],a[1],.022*s,0,TAU);g.fill();}
-  st(.4);[[.12,.18,1,1],[.88,.18,-1,1],[.88,.82,-1,-1],[.12,.82,1,-1]].forEach(function(q){line(V(q[0],q[1]),V(q[0]+q[2]*.08,q[1]));line(V(q[0],q[1]),V(q[0],q[1]+q[3]*.12));});
-  a=V(.2,.74);fl(reduce?1:.5+.5*Math.sin(t*6),true);g.beginPath();g.arc(a[0],a[1],.03*s,0,TAU);g.fill();
+  /* (the crew monitor behind the camera operator, "video village", was removed at Eric's request, 10 Dec 2026) */
   // flight cases
   
 
@@ -281,9 +260,10 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   if(pod)ppl.push({x:4.3,y:8.15,type:"m",dist:0,moving:false,a:.8,seed:3});else ppl.push({x:opx,y:opy,type:"m",dist:dd*8,moving:!reduce&&DS===null&&dd>.01&&dd<.99,lean:du<.5?1:-1,dir:du<.5?1:-1,a:.8,seed:3});
   if(!pod)ppl.push({x:3.7,y:2.6,type:rnd(sess.seed*.041+13)<.5?"f":"m",act:(sbOff&&actK<.04)||DS!==null?"":"green",dist:0,moving:false,a:.8,seed:2,perf:true});   // the performer: always on their mark, lit by the softbox
   ppl.push({eric:true,x:13.5,y:15.1,type:"m",red:true,a:1,seed:1});
-  var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&scr3([spB[0],spB[1],spB[2]+PB.spk.hh*1.3])[1]>H+40))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.w*SPK.sc/2,y:spB?spB[1]:SPK.y+SPK.d*SPK.sc/2});   /* the speaker: where its body is in the collapse, drawn whole until all of it has left the bottom of the picture */
+  var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&scr3([spB[0],spB[1],spB[2]+PB.spk.hh*1.3])[1]>H+40))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.fx/2,y:spB?spB[1]:SPK.y+SPK.fy/2});   /* the speaker: where its body is in the collapse, drawn whole until all of it has left the bottom of the picture */
+  [["tvset","tvb",TVB.x+TVB.w/2,TVB.y+TVB.d/2],["couch","cch",COU.x+COU.w/2,COU.y+COU.d/2]].forEach(function(q){var B=DS!==null&&PB[q[1]]&&PB[q[1]].body?PB[q[1]].body.p:null;if(B&&B[2]<-25)return;var o={x:B?B[0]:q[2],y:B?B[1]:q[3]};o[q[0]]=true;ppl.push(o);});   /* the TV corner: sorted in with the people like the speaker */
   ppl.sort(function(p1,p2){return (p1.x+p1.y)-(p2.x+p2.y);});
-  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
+  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else if(o.tvset){drawTV(t);G(8);zo=0;}else if(o.couch){drawCouch();G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
   var cx=20,cy=13.1,pi=0;
   // anyone further back than the torus is drawn first, so the torus covers them
   if(DS!==null){G(8);

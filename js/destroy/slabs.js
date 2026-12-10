@@ -94,10 +94,11 @@ function hulls(){var a=roll.act,c=[
     [7.5,4.0,19.5,6.55,.34],                                                                                              // the raised clips of the timeline
     [9.5,.2,17.5,.5,5.2,"scr"],                                                                                           // the big screen
     [27.6,8.15,29.9,8.75,.35],[27.9,8.3,29.6,8.5,3.45,"ph"],                                                              // phone plinth, phone
-    [2.2,6.1,2.6,6.5,2.5,"sb"],[3.9,9.6,4.9,9.72,1.67,"mon"],                                                            // softbox stand, crew monitor
+    [2.2,6.1,2.6,6.5,2.5,"sb"],                                                                                          // softbox stand (the crew monitor was removed, Eric 10 Dec 2026)
     [.5,.3,5.5,.5,4,"w1"],[.3,.5,.5,5.5,4,"w2"],                                                                          // the two green walls
     [1.1,14.4,1.3,16,.95],[2.3,14.4,2.5,16,.95],[20.4,0,20.6,1.6,.95],[21.6,0,21.8,1.6,.95],                              // escalator newels
-    [6.8,17.9,8,18,2.3,"d1"],[26.9,2.8,27,4,2.3,"d2"],[.3,9.9,1.86,11.7,2.94]];   // ... and the speaker by the left edge
+    [6.8,17.9,8,18,2.3,"d1"],[26.9,2.8,27,4,2.3,"d2"],[7.45,.3,9.25,1.86,2.94],   // ... the speaker between the green screen and the Work screen
+    [.35,9.95,.74,11.42,.6],[.43,10.07,.6,11.31,1.38],[2.6,9.7,3.52,11.7,.85]];   // ... and the TV corner: bench, TV, couch
   if(a===1)c.push([2.8,2.75,4.75,4.1,.95]);else if(a===7)c.push([2.2,2.3,3.3,3.5,1],[4.1,2.3,5.2,3.5,1],[3.35,2.55,4.05,3.25,.42]);
   else{c.push([3.45,2.35,3.95,2.85,1.6,"perf"]);if(a===0)c.push([2.75,3.5,3.35,3.9,.34],[4.05,2.75,4.25,2.95,1.36]);if(a===2)c.push([4.5,2.15,5.2,2.55,.62]);}
   ["cam","cam2"].forEach(function(k){var o=TOPS[k];if(o&&o.pv)c.push([o.pv[0]-.6,o.pv[1]-.45,o.pv[0]+.6,o.pv[1]+.45,2.05,k]);});

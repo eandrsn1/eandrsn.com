@@ -10,12 +10,12 @@
    Drawing is unchanged: each prop is still drawn in its resting place and P() carries it to where its body is (the M and o of its handle). */
 /* full size of each prop in floor units: across x, across y, height */
 var PBD={desk:[2.6,1.1,.9],mon:[1.5,.25,1.18],kbd:[.8,.26,.035],mouse:[.12,.2,.05],thing:[.25,.25,.35],drw:[.8,.8,.6],lamp:[.5,.5,.1],chair:[.6,.6,1],
-  hh:[.24,.24,1.05],sn:[.44,.44,1],rt:[.4,.4,1.2],ft:[.5,.5,1.1],kk:[.5,.44,.8],cr:[.3,.3,1.5],mic:[.3,.3,1.4],wdg:[.6,.4,.34],amp:[.7,.4,.62],ch1:[1.1,1.2,1],ch2:[1.1,1.2,1],tbl:[.7,.7,.42],sbh:[.6,.6,.6],spk:[1.56,1.8,2.94]};
+  hh:[.24,.24,1.05],sn:[.44,.44,1],rt:[.4,.4,1.2],ft:[.5,.5,1.1],kk:[.5,.44,.8],cr:[.3,.3,1.5],mic:[.3,.3,1.4],wdg:[.6,.4,.34],amp:[.7,.4,.62],ch1:[1.1,1.2,1],ch2:[1.1,1.2,1],tbl:[.7,.7,.42],sbh:[.6,.6,.6],spk:[1.8,1.56,2.94],tvb:[.39,1.47,.6],tv:[.22,1.24,.78],cch:[.92,2,.85]};
 var PLT=[],WELD=[],gAcc=[0,0,0],gPh=[0,0,0,0,0],FLOORMU=.7;
 /* the things that topple: thickness and mass. Each is fixed to its slab until its moment comes (o.go, still decided by quake), then it is a box
    hinged along its bottom edge on the side it falls to: it comes down under gravity, lands on whatever is really there, and is stopped by what is
    heavy enough to stop it. The screen, walls and doors break free of the hinge when their slab goes. The playhead pane is light, not a body. */
-var TPH={scr:[.3,160],ph:[.2,90],w1:[.2,60],w2:[.2,60],sb:[.4,9],mon:[.12,12],cam:[.5,18],cam2:[.5,18],d1:[.1,30],d2:[.1,30]},TPB={};
+var TPH={scr:[.3,160],ph:[.2,90],w1:[.2,60],w2:[.2,60],sb:[.4,9],cam:[.5,18],cam2:[.5,18],d1:[.1,30],d2:[.1,30]},TPB={};
 function qmul(a,b){return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];}
 function rot9(R9,v){return [R9[0]*v[0]+R9[1]*v[1]+R9[2]*v[2],R9[3]*v[0]+R9[4]*v[1]+R9[5]*v[2],R9[6]*v[0]+R9[7]*v[1]+R9[8]*v[2]];}
 function tpGo(k,o,dq){var T9=TPH[k],t=T9[0],d=o.d,z0=k==="ph"?.35:0,L=o.L-z0,w=(k==="sb"?.2:o.w)*(k==="w1"||k==="w2"?.9:.96),   /* z0: the phone stands on its plinth. A little narrower than drawn, so a wall is not jammed against the wall it meets at the corner */
@@ -52,7 +52,8 @@ function pbInit(){PB={};PH.clear();PLT=[];WELD=[];TPB={};clipB=null;var a=roll.a
   function mk(k,x,y,z0,h,m,stab,mu){pbMake(k,x,y,z0,h,m,mu);}
   mk("desk",13.5,14.05,0,.9,45,2.6,7);mk("mon",13.5,13.74,.9,1.2,5,.32,3.2);mk("kbd",13.5,14.33,.9,.05,.8,3,2.2);mk("mouse",14.15,14.32,.9,.04,.1,3,1.4);
   (function(){var d=roll.desk,q=[[.22,.35,.75,2.2,1],[.5,1.2,.7,3,0],null,[.34,.5,.55,3,0],[.6,.9,.32,1.6,1],[.45,.8,.4,2.5,0]][d];if(!q)return;   // cup, plant, (the cat is its own creature), horse, lava lamp, trophy: height, weight, steadiness, grip, does it roll
-    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",.3+.78,9.9+.9,0,2.94,60,1.2,6);PB.spk.pin=true;PB.spk.pinS=PB.spk.home;PB.spk.wA=0;PB.spk.wp=R(0,TAU);PB.spk.body.kin=true;   /* the big speaker by the left edge */
+    mk("thing",14.52,14.15,.9,q[0],q[1],q[2],q[3]);PB.thing.rolls=q[4];PB.thing.cup=d===0;})();mk("drw",15.45,14.05,0,.6,18,1.5,5.5);mk("lamp",15.45,14.05,.6,.1,.7,3,1.8);mk("chair",13.5,15.15,0,1,8,.95,.7);mk("spk",7.45+.9,.3+.78,0,2.94,60,1.2,6);PB.spk.pin=true;PB.spk.pinS=PB.spk.home;PB.spk.wA=0;PB.spk.wp=R(0,TAU);PB.spk.body.kin=true;   /* the big speaker on the back edge, between the green screen and the Work screen */
+  mk("tvb",.545,10.685,0,.6,25,2,6);mk("tv",.525,10.69,.6,.78,16,.6,3);mk("cch",3.06,10.7,0,.85,45,2.4,7);   /* the TV corner by the left edge: the KALLAX bench, the TV on it, the couch */
   if(a===1){mk("hh",2.95,3.05,0,1.05,3,.3,3);mk("sn",3.3,3.3,0,1,4,.55,3);mk("rt",3.78,3.25,0,1.2,5,.7,3.5);mk("ft",4.3,3.25,0,1.1,7,.8,3.5);mk("kk",3.78,3.72,0,.8,11,1.2,2.2);mk("cr",4.62,2.75,0,1.5,3,.24,3);}
   else if(a===0){mk("mic",4.15,2.85,0,1.4,2.5,.3,3);mk("wdg",3.05,3.7,0,.34,7,2,4.5);}
   else if(a===2){mk("amp",4.85,2.35,0,.62,12,1.3,4.5);}

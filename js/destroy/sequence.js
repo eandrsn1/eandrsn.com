@@ -19,7 +19,7 @@ function destroy(){if(DS!==null||reduce||!document.body.classList.contains("in")
     w1:{pv:[3,.5],d:[0,1],L:4,w:2.5,t0:w1,dur:R(1.3,1.7)},
     w2:{pv:[.5,3],d:[1,0],L:4,w:2.5,t0:Math.min(w1+R(.5,1.9),A-1.7),dur:R(1.3,1.7)},
     sb:{pv:[2.39,6.28],d:[Math.sin(sa),Math.cos(sa)],L:3.1,w:.6,t0:R(3,5.2),dur:R(.8,1.1),c:Math.cos(sa),s:Math.sin(sa)},
-    mon:{pv:[4.4,9.65],d:[0,-1],L:1.67,w:.55,t0:R(3.4,5.6),dur:.7,c:1},cam:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},cam2:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},
+    cam:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},cam2:{d:[1,0],L:2.1,w:.45,t0:R(3.8,6),dur:.8,c:1},
     d1:{pv:[7.4,19],d:[0,-1],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1},d2:{pv:[27,3.4],d:[-1,0],L:2.3,w:.6,sg:1,t0:RND()<.8?R(3.6,9):99,dur:1}};
   /* The walls meet at a corner, so both cannot come down inwards at once. One goes first. The other waits for it and lands on top of it,
      or goes over backwards off the edge of the floor; sometimes both go backwards. The screen stands on the back edge too and can do the same. */
@@ -27,7 +27,7 @@ function destroy(){if(DS!==null||reduce||!document.body.classList.contains("in")
     function out(o){o.sg=-1;o.d=[-o.d[0],-o.d[1]];o.out=true;}
     if(wm<.42)TOPS[sc].wait=f;else if(wm<.7)out(TOPS[sc]);else if(wm<.84){out(TOPS.w1);out(TOPS.w2);}else{out(TOPS[f]);}
     if(RND()<.24)out(TOPS.scr);if(RND()<.35)out(TOPS.d1);if(RND()<.35)out(TOPS.d2);TOPS.phd={pv:null,d:[RND()<.5?1:-1,0],L:.7,w:2.4,t0:3.3+R(.05,.5),dur:1};})();   // the playhead: a standing pane of light, over it goes when the power cuts
-  if(RND()<.5){TOPS.mon.c=-1;TOPS.mon.d=[0,1];}["cam","cam2"].forEach(function(k){if(RND()<.5){TOPS[k].c=-1;TOPS[k].d=[-1,0];}});
+  ["cam","cam2"].forEach(function(k){if(RND()<.5){TOPS[k].c=-1;TOPS[k].d=[-1,0];}});
   TOPS.cam.pv=roll.act===7?[3.35,7.3]:[3.7+4.7*Math.cos(dth0()),2.6+4.7*Math.sin(dth0())];if(roll.act===7)TOPS.cam2.pv=[5.05,6.95];else delete TOPS.cam2;
   dollyT=T;for(var tk2 in TOPS){TOPS[tk2].max=Math.PI/2;TOPS[tk2].ang=0;}perfHit=null;hulls();fbInit();pbInit();petsInit();mkCracks();heroInit(gT);strInit();
   if(roll.act===7)[[2.75,3.85],[4.65,3.85]].forEach(function(q,i){var a=mk("f");a.role="V";a.state="act";a.x=q[0];a.y=q[1];a.pod=i;a.alpha=1;a.kids=a.kids||[];a.trail=a.trail||[];adults.push(a);});

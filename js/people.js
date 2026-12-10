@@ -8,7 +8,7 @@ function GRP(kind,pts){pts.forEach(function(p){S(kind,p[0],p[1],grpN);});grpN++;
 [[28.2,10.1],[29.1,10.4],[28.6,10.9]].forEach(function(p){S("selfie",p[0],p[1]);});
 [[20.9,13.8],[25.2,15],[22.2,17],[24.6,12.8],[25.3,16.2]].forEach(function(p){S("torus",p[0],p[1]);});
 
-[[3.3,10.4],[4.3,10.6],[5.3,10.4],[2.5,10],[6.4,2.4],[6.5,3.8],[6.3,5.3]].forEach(function(p){S("set",p[0],p[1]);});     // the film set: from behind the camera, or in from the side
+[[4.1,9.45],[4.3,10.6],[5.3,10.4],[1.7,9.35],[6.4,2.4],[6.5,3.8],[6.3,5.3]].forEach(function(p){S("set",p[0],p[1]);});     // the film set: from behind the camera, or in from the side
 [[8.5,9],[10.5,9.1],[13.4,9],[16.4,9.1],[18.8,9],[20.6,5],[20.7,6.8]].forEach(function(p){S("timeline",p[0],p[1]);});
 S("desk",12.85,16.2);S("desk",14.2,16.25);S("desk",11.2,14.5);
 GRP("chat",[[8.2,11],[9.1,10.8],[8.7,11.8]]);GRP("chat",[[17.7,15.4],[18.6,15.3],[18.2,16.2]]);
