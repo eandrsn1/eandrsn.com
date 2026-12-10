@@ -140,9 +140,10 @@ function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
     g.fillStyle="#08080b";path(sc,true);g.fill();st(.35);g.stroke();
     var lit=DS===null?1:Math.max(0,1-dark*1.2),c0=P(Xs,v.y+v.d/2,v.z+v.h/2),eu=P(Xs,v.y+v.d/2-1,v.z+v.h/2),ev=P(Xs,v.y+v.d/2,v.z+v.h/2+1);
     if(lit>.01){g.save();g.translate(c0[0],c0[1]);g.transform(eu[0]-c0[0],eu[1]-c0[1],ev[0]-c0[0],ev[1]-c0[1],0,0);   /* face coordinates: u to the right across the screen, v up, in metres */
-      var r=.2375,sp=.4,cs=["255,128,0","0,224,84","64,188,244"],gd=Math.min(.1,Math.max(0,t-tvGT));tvGT=t;tvGl=tvHot&&DS===null?1:tvGl*Math.exp(-gd*7);   /* on at once, eases off (as every hover here) */
-      g.globalAlpha=lit*(.72+.28*tvGl);
-      for(i=0;i<3;i++){if(tvGl>.01&&!lite){g.shadowColor="rgba("+cs[i]+","+(.9*tvGl)+")";g.shadowBlur=26*tvGl;}g.fillStyle="rgb("+cs[i]+")";g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.fill();}g.shadowBlur=0;
+      var r=.2375,sp=.4,cs=["255,128,0","0,224,84","64,188,244"],gd=Math.min(.1,Math.max(0,t-tvGT));tvGT=t;tvGl=tvHot&&DS===null?1:Math.max(0,tvGl-gd/.32);var ge=tvGl*tvGl*(3-2*tvGl);   /* on at once; off as a quick dim over about .3 s, eased, all three dots alike (Eric, 10 Dec 2026: it used to drop three quarters in the first frame) */
+      g.globalAlpha=lit;
+      for(i=0;i<3;i++){var cc=cs[i].split(",").map(function(q){q=+q;return Math.round(q+(255-q)*.28*ge);}).join(",");   /* lit: each colour lighter by the same share. Resting at full colour: dimmed by alpha the orange went a muddy brown and seemed to go out before the others */
+        if(ge>.01&&!lite){g.shadowColor="rgba("+cs[i]+","+(.9*ge)+")";g.shadowBlur=26*ge;}g.fillStyle="rgb("+cc+")";g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.fill();}g.shadowBlur=0;
       for(i=0;i<2;i++){g.save();g.beginPath();g.arc((i-1)*sp,0,r,0,TAU);g.clip();g.fillStyle="#fff";g.beginPath();g.arc(i*sp,0,r,0,TAU);g.fill();g.restore();}   /* the overlaps: white, as in the logo */
       g.restore();g.globalAlpha=1;}}
   tvHit=DS===null&&faceOn([P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)])?[P(Xs,v.y,v.z),P(Xs,v.y+v.d,v.z),P(Xs,v.y+v.d,v.z+v.h),P(Xs,v.y,v.z+v.h)]:null;   /* what can be clicked: the whole screen, nothing else */
