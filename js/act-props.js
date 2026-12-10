@@ -119,7 +119,7 @@ function drawSpeaker(t){var k=SPK,c=k.sc,X=k.x,Y=k.y,i,a,pts,on=!musicOff&&sndOn
    white stained oak effect; drawn in white lines like everything else): four open cubes below, an open shelf above, a storage box in each end cube.
    On it a big TV on two feet (2.36 x 1.35 m, about 107 inches: way bigger, then 25% bigger again with the bench, same shape; Eric 10 Dec 2026; it overhangs the bench, its feet stand on it), its screen turned into the room showing the Letterboxd dots (orange, green, blue, white where they overlap,
    as in Letterboxd's own logo file). Hovering the screen lights the logo up with a soft glow and plays tvhover.mp3 (Eric's Epidemic "Games, Video, Menu UI, Notification 01", cut to .7 s, +9 dB); clicking anywhere on the screen opens his Letterboxd, silently. A sofa faces it, its back to the room: IKEA's EKTORP 2-seat (179 x 88 x 88 cm, seat 45 cm high and 49 deep, arms 24 cm wide), thick arms with rounded edges, two plump seat cushions, two back cushions leaning on the frame; drawn wider and a little deeper than the real one (2.4 x .98 m) at Eric's request. Two people sit on it watching the TV (`sofaSit`); in the collapse they stay seated until they notice, then become ordinary visitors standing in front of it (as the podcast pair do, `a.sofa`, `sofaUp`). World units are metres. */
-var TVB={x:.35,y:9.765,w:.39,d:1.84,h:.6},TVS={x:.5,y:9.505,w:.06,d:2.36,z:.68,h:1.35},COU={x:2.6,y:9.485,w:.98,d:2.4},sofaUp=[false,false],SOFA=[{t:"m",y:10.262},{t:"f",y:11.108}]   /* where the two sit: across the seat between the arms (y + arm + .55 and 1.45 of half the seat); fixed, since the collapse places them from these */,tvHit=null,tvHot=false,tvGl=0,tvGT=0,LBURL="https://letterboxd.com/eandrsn/";   /* tvHot: the pointer is over the screen; tvGl: how lit the logo is (drawing only) */
+var TVB={x:.35,y:9.765,w:.39,d:1.84,h:.6},TVS={x:.5,y:9.505,w:.06,d:2.36,z:.68,h:1.35},COU={x:2.6,y:9.485,w:.98,d:2.4},TBL={x:1.2,y:10.235,w:.45,d:.9,h:.42},tvHit=null,tvHot=false,tvGl=0,tvGT=0,LBURL="https://letterboxd.com/eandrsn/";   /* tvHot: the pointer is over the screen; tvGl: how lit the logo is (drawing only) */
 function drawTV(t){var b=TVB,X1=b.x+b.w,i,ik=INK,tt=.025,cw=(b.d-5*tt)/4,zs=.37;
   if(DS!==null&&PB.tvb)pbOn("tvb");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.8);box(b.x,b.y,0,b.w,b.d,b.h);
@@ -157,26 +157,51 @@ function drawBook(){var b=BKC,X1=b.x+b.w,ik=INK,i,j,tt=.022,sh=(b.h-.06-5*tt)/4;
   function F(y,z){return P(X1,y,z);}
   for(i=0;i<4;i++){var z0=.06+tt+i*(sh+tt),z1=z0+sh,y0=b.y+tt,y1=b.y+b.d-tt;
     st(.6);path([F(y0,z0),F(y1,z0),F(y1,z1),F(y0,z1)],true);g.stroke();
-    var n=Math.round(BKF[i]*(y1-y0-.02)/.028),hc=.19;
-    for(j=0;j<n;j++){var yy=y1-.012-j*.028,hh=hc+((j*7+i*3)%5===0?.02:0)-((j*5+i)%7===0?.012:0);   /* a box set a little taller here and there */
-      st((j*13+i*5)%4===0?.75:.45);line(F(yy,z0),F(yy,z0+hh));line(F(yy-.022,z0),F(yy-.022,z0+hh));line(F(yy,z0+hh),F(yy-.022,z0+hh));}
-    if(n<(y1-y0-.02)/.028-2){var yl=y1-.012-n*.028,ang=.33;   /* the last one leans over */
-      var pA=F(yl,z0),pB=F(yl-hc*Math.sin(ang),z0+hc*Math.cos(ang)),pC=F(yl-hc*Math.sin(ang)-.022*Math.cos(ang),z0+hc*Math.cos(ang)-.022*Math.sin(ang)),pD=F(yl-.022/Math.cos(ang),z0);
-      st(.55);path([pA,pB,pC,pD],true);g.stroke();}}
+    /* DVDs (redrawn 10 Dec 2026): each case a filled spine, 1.9 cm, in a tone of its own (a few in the accent), half with a title band near the top,
+       now and then one a little taller (a box set) or shorter; on a part-full shelf the last one leans over, on the emptiest a few lie in a stack */
+    var W=.019,n=Math.round(BKF[i]*(y1-y0-.01)/W),hc=.19,yl=y1-.006-n*W;
+    for(j=0;j<n;j++){var h1=((j*73+i*151+11)%97)/97,h2=((j*37+i*59+5)%89)/89,yy=y1-.006-j*W,hh=hc+(h2<.1?.025:h2>.94?-.025:0),ac=h1<.08;
+      if(ac)fl(.8,true);else fl(.16+.5*h1);path([F(yy,z0),F(yy-W+.004,z0),F(yy-W+.004,z0+hh),F(yy,z0+hh)],true);g.fill();
+      if(h2>.45&&h2<.94){fl(ac?.95:.9);path([F(yy-.003,z0+hh*.74),F(yy-W+.007,z0+hh*.74),F(yy-W+.007,z0+hh*.83),F(yy-.003,z0+hh*.83)],true);g.fill();}}
+    if(i===3){for(j=0;j<4;j++){var zs=z0+j*.017;fl(j===1?.8:.2+.12*j,j===1);path([F(yl-.02,zs),F(yl-.21,zs),F(yl-.21,zs+.014),F(yl-.02,zs+.014)],true);g.fill();}}   /* a stack lying flat */
+    else if(yl-y0>.12){var ang=.33,pA=F(yl,z0),pB=F(yl-hc*Math.sin(ang),z0+hc*Math.cos(ang)),pC=F(yl-hc*Math.sin(ang)-W*Math.cos(ang),z0+hc*Math.cos(ang)-W*Math.sin(ang)),pD=F(yl-W/Math.cos(ang),z0);
+      fl(.45);path([pA,pB,pC,pD],true);g.fill();}}   /* the last one leans over */
   unclip();pf=-1;pfo=null;}
-/* someone sitting on the sofa, facing the TV (-x), seen mostly from behind: legs along the seat and down to the floor, the body leaning back a little,
-   hands on the thighs, hands in the lap (hidden from behind), the head now and then giving a small nod or turning a little towards the other one. A woman has long hair down her back */
-function sofaSit(cy,type,ph,t,shins){var X=COU.x,hx=X+.5,kx=X-.07,sz=.56,k=s,i,oy,w=type==="f";
-  st(.85,false,1.25);g.fillStyle=INK;
-  if(shins){for(i=0;i<2;i++){oy=i?.1:-.1;line(P(kx,cy+oy,sz),P(kx-.04,cy+oy,0));}return;}   /* the shins come first: seen from behind, the sofa's base is in front of them */
-  for(i=0;i<2;i++){oy=i?.1:-.1;line(P(hx,cy+oy,sz),P(kx,cy+oy,sz));}   /* thighs along the seat to knees just past its front edge (X+.03), shins down in front of it: knees over the cushion put the shins through it (Eric, 10 Dec 2026) */
-  var tw=w?.14:.17,bw=w?.16:.12;
-   /* (no arms: seen from behind, their hands in their laps, the body hides them; drawn, they showed as an X across the back) */
-  path([P(hx+.06,cy-tw,1.2),P(hx+.06,cy+tw,1.2),P(hx,cy+bw,sz),P(hx,cy-bw,sz)],true);g.fill();g.stroke();   /* the body, leaning back */
-  var nd=reduce?0:Math.max(0,Math.sin(t*.7+ph)-.8)*5,tr=reduce?0:Math.max(0,Math.sin(t*.23+ph*2)-.85)*6.6*(ph<1?1:-1);
-  var hp=P(hx+.08,cy+tr*.05,1.43),hr=.18*k,dy=Math.abs(Math.sin(t*5))*.025*k*nd;
-  if(w){g.beginPath();g.moveTo(hp[0]-hr*.95,hp[1]+dy);var h2=P(hx+.08,cy,1.12);g.lineTo(h2[0]-hr*.8,h2[1]);g.lineTo(h2[0]+hr*.8,h2[1]);g.lineTo(hp[0]+hr*.95,hp[1]+dy);g.closePath();g.fill();g.stroke();}   /* long hair */
-  g.beginPath();g.arc(hp[0],hp[1]+dy,hr,0,TAU);g.fill();g.stroke();}
+/* the sofa is an exhibit (Eric, 10 Dec 2026): a visitor walks up to a seat (slots "sofa" in people.js, 2.33 in front of it), turns and sits down
+   over .9 s, watches the TV for a while, gets up the same way and moves on; another may come and take the seat. Two are already sitting when you arrive.
+   a.sit = {t0, dn}: dn 1 sitting down (then seated), -1 getting up. While a.sit is shown the sofa draws them, not person(); in the collapse they stay
+   seated until they notice, then they are ordinary people again (as the podcast pair). Drawn in person()'s flat style so sitting blends into standing */
+function sitAmt(a){var u=ease(clamp((T-a.sit.t0)/.9,0,1));return a.sit.dn>0?u:1-u;}
+function sitShown(a){return !!a.sit&&a.state==="act"&&(DS===null||a.dsS==="calm");}
+function sofaSit(a,t,part){var X=COU.x,v=sitAmt(a),sc=a.scale||1,k=s*sc,fem=a.type==="f",cy=a.y,sx=a.x,i,ph=(a.seed||0);
+  if(part===1&&v<.5)return;   /* part 0: drawn before the sofa (all of someone still standing in front of it, or the shins of someone seated); 1: the rest of someone seated */
+  function L(p0,p1){return p0+(p1-p0)*v;}
+  var hX=L(sx,X+.5),hZ=L(fem?.52:.78,.56)*sc,kX=L(sx,X-.07),kZ=L(.4,.56)*sc,fX=L(sx,X-.11),sX=L(sx,X+.58),sZ=L(1.32,1.12)*sc,hr=.18*k;
+  var nd=v<1||reduce?0:Math.max(0,Math.sin(t*.7+ph)-.8)*5,tr=v<1||reduce?0:Math.max(0,Math.sin(t*.23+ph*2)-.85)*6.6*(cy<10.7?1:-1),dy=Math.abs(Math.sin(t*5))*.025*k*nd;
+  st(.85,false,1.25);g.fillStyle=INK;var lw=(fem?.09:.07)*k,H0=P(hX,cy,hZ);
+  if(part===0){for(i=0;i<2;i++)line(P(kX,cy+(i?.1:-.1),kZ),P(fX,cy+(i?.1:-.1),0));if(v>=.5)return;}   /* shins */
+  for(i=0;i<2;i++){var kn2=P(kX,cy+(i?.1:-.1),kZ);g.beginPath();g.moveTo(H0[0]+(i?lw:-lw),H0[1]);g.lineTo(kn2[0],kn2[1]);g.stroke();}   /* thighs */
+  var S0=P(sX,cy,sZ),shW=(fem?.17:.23)*k,hipW=(fem?.31:.13)*k;
+  if(v<.5)for(i=0;i<2;i++){var hd=P(L(sx,X+.22),cy+(i?1:-1)*L(.2,.13)*sc,L(.62,.6)*sc);g.beginPath();g.moveTo(S0[0]+(i?shW:-shW),S0[1]);g.lineTo(hd[0],hd[1]);g.stroke();}   /* arms, down at the sides, while still standing (seated, from behind, the hands in the lap are hidden) */
+  path([[S0[0]-shW,S0[1]],[S0[0]+shW,S0[1]],[H0[0]+hipW,H0[1]],[H0[0]-hipW,H0[1]]],true);g.fill();g.stroke();
+  var hp=P(sX+.02*v,cy+tr*.05,sZ+.28*sc),hx=hp[0],hy=hp[1]+dy;
+  if(fem){g.beginPath();g.moveTo(hx-hr*.95,hy);g.lineTo(hx-hr*.8,S0[1]+.06*k);g.lineTo(hx+hr*.8,S0[1]+.06*k);g.lineTo(hx+hr*.95,hy);g.closePath();g.fill();g.stroke();}   /* long hair down her back */
+  g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill();g.stroke();}
+/* the coffee table between the sofa and the TV (Eric, 10 Dec 2026): 90 x 45 cm, 42 high; a rounded top 4 cm thick on four round legs, a shelf
+   below with two magazines on it, and on top a bowl of popcorn and the remote */
+function drawTable(t){var b=TBL,X=b.x,Y=b.y,ik=INK,X1=[1,0,0],Y1=[0,1,0],Z1=[0,0,1],m=.06,lr=.022,i;
+  if(DS!==null&&PB.ctb)pbOn("ctb");else{pf=-1;pfo=null;}
+  INK="rgb(5,5,6)";
+  function leg(x,y){prism([x,y,0],X1,Y1,[0,0,b.h-.04],circ(lr,10),.7);}
+  leg(X+m,Y+m);leg(X+b.w-m,Y+m);leg(X+m,Y+b.d-m);   /* the far legs */
+  prism([X+b.w/2,Y+b.d/2,.1],X1,Y1,[0,0,.02],rrect(b.w-.08,b.d-.08,.02,2),.55);   /* the shelf */
+  st(.5);box(X+.12,Y+.2,.12,.22,.3,.012);box(X+.14,Y+.24,.132,.21,.29,.01);   /* two magazines, the top one askew */
+  leg(X+b.w-m,Y+b.d-m);   /* the near leg */
+  prism([X+b.w/2,Y+b.d/2,b.h-.04],X1,Y1,[0,0,.04],rrect(b.w,b.d,.05,3),.8);   /* the top */
+  var bc=[X+.3,Y+.32,b.h];prism(bc,X1,Y1,[0,0,.07],circ(.1,16),.7);   /* a bowl of popcorn, heaped */
+  fl(.85);for(i=0;i<9;i++){var an=i*2.4,rr=i?.055+.02*(i%3):0,q=P(bc[0]+Math.cos(an)*rr,bc[1]+Math.sin(an)*rr,b.h+.075+(i?0:.02));g.beginPath();g.arc(q[0],q[1],Math.max(1,.018*s),0,TAU);g.fill();}
+  st(.6);box(X+.22,Y+.6,b.h,.05,.17,.018);   /* the remote */
+  INK=ik;unclip();pf=-1;pfo=null;}
 function drawCouch(t){var c=COU,X=c.x,Y=c.y,ik=INK,i,ar=.26,ins=c.d-2*ar,hw=ins/2,X1=[1,0,0],Y1=[0,1,0],Z1=[0,0,1];
   if(DS!==null&&PB.cch)pbOn("cch");else{pf=-1;pfo=null;}
   INK="rgb(5,5,6)";st(.75);
@@ -184,10 +209,10 @@ function drawCouch(t){var c=COU,X=c.x,Y=c.y,ik=INK,i,ar=.26,ins=c.d-2*ar,hw=ins/
   function lean(w,h,r,t2){return rrect(w,h,r,3).map(function(p){return [p[0]*Math.cos(t2)+p[1]*Math.sin(t2),-p[0]*Math.sin(t2)+p[1]*Math.cos(t2)];});}
   /* drawn far to near, seen from behind it: far arm, base, seat cushions, the two people, back cushions, the back, near arm */
   prism([X,Y+ar/2,.35],Y1,Z1,[c.w,0,0],rrect(ar,.62,.1,3),.75);
-  INK=ik;for(i=0;i<2;i++)if(!sofaUp[i])sofaSit(SOFA[i].y,SOFA[i].t,i*2.3+.4,t,true);INK="rgb(5,5,6)";st(.75);
+  var who=adults.filter(sitShown).sort(function(p,q){return p.y-q.y;});INK=ik;who.forEach(function(a){sofaSit(a,t,0);});INK="rgb(5,5,6)";st(.75);
   prism([X+c.w/2,Y+ar,.2],X1,Z1,[0,ins,0],rrect(c.w-.06,.32,.05,3),.6);
   for(i=0;i<2;i++)prism([X+.38,Y+ar+i*hw,.44],X1,Z1,[0,hw,0],rrect(.7,.19,.08,3),.7);
-  INK=ik;for(i=0;i<2;i++)if(!sofaUp[i])sofaSit(SOFA[i].y,SOFA[i].t,i*2.3+.4,t,false);INK="rgb(5,5,6)";st(.75);
+  INK=ik;who.forEach(function(a){sofaSit(a,t,1);});INK="rgb(5,5,6)";st(.75);
   for(i=0;i<2;i++)prism([X+.7,Y+ar+i*hw,.66],X1,Z1,[0,hw,0],lean(.24,.5,.1,.2),.7);
   prism([X+c.w-.09,Y+ar,.35],X1,Z1,[0,ins,0],rrect(.18,.62,.06,3),.75);
   prism([X,Y+c.d-ar/2,.35],Y1,Z1,[c.w,0,0],rrect(ar,.62,.1,3),.75);

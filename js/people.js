@@ -10,11 +10,12 @@ function GRP(kind,pts){pts.forEach(function(p){S(kind,p[0],p[1],grpN);});grpN++;
 
 [[4.1,9.45],[4.3,10.6],[5.3,10.4],[1.7,9.35],[6.4,2.4],[6.5,3.8],[6.3,5.3]].forEach(function(p){S("set",p[0],p[1]);});     // the film set: from behind the camera, or in from the side
 [[8.5,9],[10.5,9.1],[13.4,9],[16.4,9.1],[18.8,9],[20.6,5],[20.7,6.8]].forEach(function(p){S("timeline",p[0],p[1]);});
+S("sofa",2.2,10.262);S("sofa",2.2,11.108);   /* the two seats on the sofa: where you stand to sit down (act-props.js) */
 S("desk",12.85,16.2);S("desk",14.2,16.25);S("desk",11.2,14.5);
 GRP("chat",[[8.2,11],[9.1,10.8],[8.7,11.8]]);GRP("chat",[[17.7,15.4],[18.6,15.3],[18.2,16.2]]);
 GRP("chat",[[23.4,3.6],[24.2,3.9],[23.7,4.5]]);GRP("chat",[[9.8,16.3],[10.7,16.5],[10.2,17.2]]);
 var doors=[[7.4,18.4],[26.4,3.4]];
-var stay={set:[14,28],watch:[16,32],timeline:[10,20],torus:[12,24],selfie:[9,15],desk:[9,16],chat:[14,28]};
+var stay={sofa:[30,70],set:[14,28],watch:[16,32],timeline:[10,20],torus:[12,24],selfie:[9,15],desk:[9,16],chat:[14,28]};
 var SHOW=["set","watch","timeline","selfie","desk","torus"];
 /* everyone is a visitor, walking round the studio as if it were a museum, and each has a temperament:
    sp how briskly they walk, pat how long they linger, n how many things they see before going, soc how much they seek company
@@ -45,8 +46,8 @@ function nearBusy(q,rad){return slots.some(function(z){return z!==q&&z.by&&Math.
 function next(a){
   var pr=a.per,kinds,f,w=[],tot=0,i,k;
   a.left--;if(a.left<=0){leave(a);return;}
-  kinds=SHOW.concat(["chat"]);
-  for(i=0;i<kinds.length;i++){k=kinds[i];var wt=k===a.last?0:k==="chat"?pr.soc*1.6:pr.fav&&pr.fav.indexOf(k)>=0?3:1;if(wt&&!freeOf([k],a.goal).length)wt=0;w.push(wt);tot+=wt;}
+  kinds=SHOW.concat(["chat","sofa"]);
+  for(i=0;i<kinds.length;i++){k=kinds[i];var wt=k===a.last?0:k==="sofa"?(a.kids.length||a.special?0:.7):k==="chat"?pr.soc*1.6:pr.fav&&pr.fav.indexOf(k)>=0?3:1;if(wt&&!freeOf([k],a.goal).length)wt=0;w.push(wt);tot+=wt;}
   if(!tot){a.tAct=R(5,10);return;}
   var r=RND()*tot;for(i=0;i<kinds.length;i++){r-=w[i];if(r<=0&&w[i])break;}
   f=freeOf([kinds[Math.min(i,kinds.length-1)]],a.goal);
@@ -70,6 +71,7 @@ function spawn(a){var d=doors[RND()<.5?0:1];a.type=RND()<.5?"f":"m";a.scale=a.ty
     a.x=sl.x;a.y=sl.y;sl.by=a;a.goal=sl;a.last=sl.kind;a.tAct=R(4,26);if(cdef[2])a.kids.length=0;persona(a);a.left=1+((RND()*a.per.n[1])|0);
     if(cdef[2]){a.speed*=.88;cdef[2].forEach(function(kt,j){var k=mk(kt,true);k.parent=a;k.gap=.55+j*.5;k.x=a.x+.5+j*.45;k.y=a.y+.3+j*.2;a.trail.unshift([k.x,k.y]);a.kids.push(k);kids.push(k);});}
     adults.push(a);});
+  [0,2].forEach(function(n,i){var a=adults[n],q=slots.filter(function(z){return z.kind==="sofa";})[i];if(a.goal)a.goal.by=null;a.x=q.x;a.y=q.y;q.by=a;a.goal=q;a.last="sofa";a.sit={t0:-99,dn:1};a.tAct=R(15,45);});   /* two are on the sofa when you arrive */
   // two more visitors who are on their way: the first rides up the escalator a few seconds after you enter
   [["m",4],["f",40]].forEach(function(d,i){var a=mk(d[0]);a.role="V";a.state="gone";a.alpha=0;a.tAct=d[1];a.viaEsc=true;a.x=1.8;a.y=21.6;
     if(i===1&&roll.visitor){a.special=roll.visitor;a.tAct=14;}   // one session in seven, someone unusual comes up the escalator
@@ -186,7 +188,9 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
     if(a.state==="rideOut"){a.vx=a.vy=0;a.x+=(21.1-a.x)*Math.min(1,dt*3);a.y-=.6*dt;
       var rt3=a.trail[a.trail.length-1];if(!rt3||Math.hypot(rt3[0]-a.x,rt3[1]-a.y)>.12){a.trail.push([a.x,a.y]);if(a.trail.length>26)a.trail.shift();}
       if(a.y<-4.6){a.state="gone";a.alpha=0;a.tAct=R(2,7);}continue;}
-    if(a.state==="act"){a.vx*=.7;a.vy*=.7;a.tAct-=dt;if(a.tAct<=0)next(a);continue;}
+    if(a.state==="act"){a.vx*=.7;a.vy*=.7;
+      if(a.goal&&a.goal.kind==="sofa"&&!a.sit){if(Math.hypot(a.goal.x-a.x,a.goal.y-a.y)<.35){a.x=a.goal.x;a.y=a.goal.y;a.sit={t0:T,dn:1};}else a.tAct=0;}   /* at a seat: sit down (only from the spot in front of it) */
+      a.tAct-=dt;if(a.tAct<=0){if(a.sit&&a.sit.dn>0){a.sit={t0:T,dn:-1};a.tAct=.95;continue;}a.sit=null;next(a);}continue;}   /* done watching: get up first, then move on */
     if(a.stun>T){a.vx*=.6;a.vy*=.6;continue;}
     var tg=a.path[0],dx=tg[0]-a.x,dy=tg[1]-a.y,d=Math.hypot(dx,dy);
     if(d<.14){a.path.shift();if(!a.path.length){if(a.goal.kind==="leave")a.state=a.goal.esc?"rideOut":"leaving";else{a.state="act";a.tAct=dur(a);}continue;}
