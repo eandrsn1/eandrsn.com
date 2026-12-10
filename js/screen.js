@@ -32,7 +32,7 @@ function shot(m,d,U,red){
   function TF(cx,cy,sc,rot,sx){var c=Math.cos(rot),s2=Math.sin(rot);return function(x,y){x*=sx*sc;y*=sc;return Q(cx+(x*c-y*s2)/A,cy+x*s2+y*c);};}
   function ring(T,x,y,r,n,sy){var o=[];n=n||24;for(var k=0;k<n;k++){var an=k/n*TAU;o.push(T(x+r*Math.cos(an),y+r*(sy||1)*Math.sin(an)));}return o;}
   /* a stick figure like the people on the floor: round head, trapezoid body, straight limbs. Feet at (fu,fv), h tall (in v).
-     p: lean (shoulders sideways), lh/rh hands and lf/rf feet ([u,v]), le/re elbows, f (a dress), hair (long hair), cap,
+     p: lean (shoulders sideways), lh/rh hands and lf/rf feet ([u,v]), le/re elbows, f (a dress), cap (nobody has hair: Eric, 10 Dec 2026; a hair option on a call is ignored),
      sit (1 or -1: on a chair facing that way), fsit (on the floor, knees up, facing that way), hb (head bob), big (head size, for a cartoon character) */
   function fig(fu,fv,h,p){p=p||{};var kk=h/A,ln=p.lean||0,dir=p.sit||p.fsit||0,hv=p.fsit?fv+.05*h:p.sit?fv+.27*h:fv+.47*h,hu=fu+ln*.5,su=fu+ln,sv=hv+.32*h+(p.hb||0)*.3,
       bg=p.big||1,hr=.085*h*bg,hdu=su+ln*.25,hdv=sv+.065*h+hr+(p.hb||0)*.7;
@@ -41,13 +41,11 @@ function shot(m,d,U,red){
     if(p.sit){var kn=[hu+dir*.26*kk,hv+.02*h];L(hu-.03*kk,hv,kn[0],kn[1]);L(kn[0],kn[1],kn[0]+dir*.02*kk,fv);L(hu+.03*kk,hv,kn[0]+.02*kk,kn[1]-.01);L(kn[0]+.02*kk,kn[1]-.01,kn[0]+(dir*.02+.02)*kk,fv);}
     else if(p.fsit){var k2=[hu+dir*.2*kk,fv+.3*h];L(hu,hv,k2[0],k2[1]);L(k2[0],k2[1],hu+dir*.4*kk,fv);L(hu+.02*kk,hv,k2[0]+.03*kk,k2[1]-.01);L(k2[0]+.03*kk,k2[1]-.01,hu+dir*.4*kk+.03*kk,fv);}
     else if(!p.f){L(hu-.035*kk,hv,lf[0],lf[1]);L(hu+.035*kk,hv,rf[0],rf[1]);}
-    if(p.hair){ink();var hb2=hdv-hr*(1.2+1.3*(p.hl||1));PG([[hdu-hr*1.05/A,hdv],[hdu-hr*1.2/A,hb2],[hdu+hr*1.2/A,hb2],[hdu+hr*1.05/A,hdv]],true);g.fill();g.stroke();}
     ink();if(p.f&&!dir){PG([[su-.08*kk,sv],[su+.08*kk,sv],[hu+.15*kk,fv+.22*h],[hu-.15*kk,fv+.22*h]],true);g.fill();g.stroke();L(hu-.05*kk,fv+.22*h,lf[0],lf[1]);L(hu+.05*kk,fv+.22*h,rf[0],rf[1]);}
     else{PG([[su-.1*kk,sv],[su+.1*kk,sv],[hu+.06*kk,hv],[hu-.06*kk,hv]],true);g.fill();g.stroke();}
     if(p.le){L(su-.09*kk,sv-.02*h,p.le[0],p.le[1]);L(p.le[0],p.le[1],lh[0],lh[1]);}else L(su-.09*kk,sv-.02*h,lh[0],lh[1]);
     if(p.re){L(su+.09*kk,sv-.02*h,p.re[0],p.re[1]);L(p.re[0],p.re[1],rh[0],rh[1]);}else L(su+.09*kk,sv-.02*h,rh[0],rh[1]);
     ink();path(C(hdu,hdv,hr/A,16),true);g.fill();g.stroke();
-    if(p.hair){st(.9,red,1.3);path(E(hdu,hdv,hr/A*1.02,hr*1.02,12,Math.PI*.15,Math.PI*.85),false);g.stroke();L(hdu-hr*.9/A,hdv+hr*.35,hdu+hr*.9/A,hdv+hr*.35);}
     if(p.cap){fl(.5,red);path(E(hdu,hdv+hr*.2,hr/A*1.02,hr*.85,10,0,Math.PI),true);g.fill();g.stroke();L(hdu,hdv+hr*.2,hdu+(p.cap)*hr*1.9/A,hdv+hr*.15);}
     return {head:[hdu,hdv,hr],sh:[su,sv]};}
   st(.9,red,1.3);

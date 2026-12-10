@@ -231,5 +231,5 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
   }
 }
 
-// pictogram people: men, women (dress, long hair), kids (small, big head)
+// pictogram people: men, women (dress; nobody has hair), kids (small, big head)
 

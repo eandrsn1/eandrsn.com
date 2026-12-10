@@ -191,8 +191,6 @@ function sofaSit(a,t,part){var X=COU.x,v=sitAmt(a),sc=a.scale||1,k=s*sc,fem=a.ty
   path([bl(H0[0]-hipW,H0[1],[hX+.02,cy+sw-.02,hZ/sc]),bl(H0[0]-hipW,H0[1],[sX-.05,cy+sw+.01,az]),bl(S0[0]-shW,S0[1],[sX,cy+sw,sZ/sc-rd]),bl(S0[0]-shW*.6,S0[1],[sX,cy+sw-rd*.4,sZ/sc-.02]),bl(S0[0]-shW*.3,S0[1],[sX,cy+sw-rd,sZ/sc]),
     bl(S0[0]+shW*.3,S0[1],[sX,cy-sw+rd,sZ/sc]),bl(S0[0]+shW*.6,S0[1],[sX,cy-sw+rd*.4,sZ/sc-.02]),bl(S0[0]+shW,S0[1],[sX,cy-sw,sZ/sc-rd]),bl(H0[0]+hipW,H0[1],[sX-.05,cy-sw-.01,az]),bl(H0[0]+hipW,H0[1],[hX+.02,cy-sw+.02,hZ/sc])],true);g.fill();g.stroke();   /* the arms hang inside the outline of the back */
   var hp=P(sX+.02*v,cy+tr*.05,sZ+.28*sc),hx=hp[0],hy=hp[1]+dy;
-  if(fem){var b1=bl(hx-hr*1.1,S0[1]+.16*k,[sX+.01,cy+.14,sZ/sc-.19]),b2=bl(hx+hr*1.1,S0[1]+.16*k,[sX+.01,cy-.14,sZ/sc-.19]),bm=bl(hx,S0[1]+.2*k,[sX+.01,cy,sZ/sc-.22]);
-    g.beginPath();g.moveTo(hx-hr,hy);g.bezierCurveTo(hx-hr*1.1,hy+hr,b1[0]-.02*k,b1[1]-.1*k,b1[0],b1[1]);g.quadraticCurveTo(bm[0],bm[1]+.03*k,b2[0],b2[1]);g.bezierCurveTo(b2[0]+.02*k,b2[1]-.1*k,hx+hr*1.1,hy+hr,hx+hr,hy);g.closePath();g.fill();g.stroke();}   /* long hair falling over her shoulders, widening a little, rounded at the ends */
   g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill();g.stroke();}
 /* the coffee table between the sofa and the TV (Eric, 10 Dec 2026): 90 x 45 cm, 42 high; a rounded top 4 cm thick on four round legs, a shelf
    below with two magazines on it, and on top a bowl of popcorn and the remote */
