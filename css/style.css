@@ -173,7 +173,8 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
   /* on a phone the panels come up from the bottom as a sheet, leaving a strip of the room showing above */
   .sheet{top:auto;left:0;right:0;width:100%;height:88vh;height:88dvh;border-left:0;border-top:1px solid var(--faint);border-radius:18px 18px 0 0;transform:translateY(103%);padding-bottom:env(safe-area-inset-bottom)}
   .sheet::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--faint)}
-  .sheet header{padding-top:26px}
+  .sheet header{padding-top:26px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}   /* the top strip drags the sheet (ui.js) */
+  .sheet::before{background:rgba(255,255,255,.32)}
 }
 /* a phone held sideways: the whole room, as on a desktop, but drawn much smaller, so the labels and buttons shrink with it and cover less of it */
 @media (max-height:500px) and (min-width:560px){

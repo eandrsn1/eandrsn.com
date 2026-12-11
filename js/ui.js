@@ -85,3 +85,23 @@ document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e
   else if(t.closest("#dz"))trk("destroy");
   else if(t.closest("#sr"))trk("showreel button");
   else if((a=t.closest("a[href^='http']"))){var h="";try{h=new URL(a.href).hostname.replace(/^www\./,"");}catch(_){}trk("link out",{to:h,where:a.closest("#about")?"about":a.closest("#work")?"work":"page"});}},true);
+/* on a phone the Work and About panels come up from the bottom as a sheet: its top strip (the handle and the title row, not the Close button) can
+   be dragged (Eric, 11 Dec 2026). The sheet follows the finger down, and a little way up with growing resistance; let go past a quarter of its
+   height, or with a flick downwards, and it slides away and closes; otherwise it springs back. The dim over the room fades with it */
+(function(){
+  function bottom(){return innerWidth<=700&&!(innerHeight<=500&&innerWidth>=560);}   /* the bottom-sheet layout in style.css */
+  var EZ="cubic-bezier(.2,.8,.2,1)";
+  Object.keys(sheets).forEach(function(k){var sh=sheets[k],hd=sh.querySelector("header"),drag=null;
+    function setY(y){sh.style.transform="translateY("+y+"px)";scrim.style.opacity=String(clamp(1-y/sh.offsetHeight,0,1));}
+    function tidy(){sh.style.transition="";sh.style.transform="";scrim.style.transition="";scrim.style.opacity="";}
+    hd.addEventListener("pointerdown",function(e){if(!bottom()||!sh.classList.contains("on")||e.button>0||(e.target.closest&&e.target.closest("button")))return;
+      drag={id:e.pointerId,y0:e.clientY,y:0,s:[[e.timeStamp,e.clientY]]};try{hd.setPointerCapture(e.pointerId);}catch(_){}sh.style.transition="none";scrim.style.transition="none";e.preventDefault();});
+    hd.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==drag.id)return;var d=e.clientY-drag.y0;drag.y=d>=0?d:-28*(1-Math.exp(d/90));setY(drag.y);
+      drag.s.push([e.timeStamp,e.clientY]);if(drag.s.length>6)drag.s.shift();});
+    function end(e){if(!drag||e.pointerId!==drag.id)return;var dr=drag,h=sh.offsetHeight,b=dr.s[dr.s.length-1],a=dr.s[0],q;for(q=dr.s.length-1;q>=0&&b[0]-dr.s[q][0]<=110;q--)a=dr.s[q];var v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;drag=null;   /* px a ms over the last few moves */
+      if(e.type!=="pointercancel"&&(dr.y>h*.25||(v>.4&&dr.y>12))){var ms=Math.round(clamp((h-dr.y)/Math.max(1.6,v*1.2),140,320));
+        sh.style.transition="transform "+ms+"ms "+EZ;scrim.style.transition="opacity "+ms+"ms";sh.style.transform="translateY(103%)";scrim.style.opacity="0";
+        setTimeout(function(){go(null);tidy();},ms+20);}
+      else{sh.style.transition="transform .34s "+EZ;scrim.style.transition="opacity .34s";sh.style.transform="";scrim.style.opacity="";setTimeout(function(){if(!drag){sh.style.transition="";scrim.style.transition="";}},360);}}
+    hd.addEventListener("pointerup",end);hd.addEventListener("pointercancel",end);});
+})();
