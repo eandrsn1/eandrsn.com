@@ -180,7 +180,8 @@ function sofaSit(a,t,part){var X=COU.x,v=sitAmt(a),sc=a.scale||1,k=s*sc,fem=a.ty
   var nd=v<1||reduce?0:Math.max(0,Math.sin(t*.7+ph)-.8)*5,tr=v<1||reduce?0:Math.max(0,Math.sin(t*.23+ph*2)-.85)*6.6*(cy<10.7?1:-1),dy=Math.abs(Math.sin(t*5))*.025*k*nd;
   st(.85,false,1.25);g.fillStyle=INK;var lw=(fem?.09:.07)*k,H0=P(hX,cy,hZ);
   if(part===0){for(i=0;i<2;i++)line(P(kX,cy+(i?.1:-.1),kZ),P(fX,cy+(i?.1:-.1),0));if(v>=.5)return;}   /* shins */
-  if(v<.75)for(i=0;i<2;i++){var kn2=P(kX,cy+(i?.1:-.1),kZ);g.beginPath();g.moveTo(H0[0]+(i?lw:-lw),H0[1]);g.lineTo(kn2[0],kn2[1]);g.stroke();}   /* thighs, while sitting down; seated they lie on the seat out of sight (as sticks they poked up between the back cushions as spikes) */
+  if(v<.75)for(i=0;i<2;i++){var kn2=P(kX,cy+(i?.1:-.1),kZ);g.beginPath();g.moveTo(H0[0]+(i?lw:-lw),H0[1]);g.lineTo(kn2[0],kn2[1]);g.stroke();}   /* thighs, while sitting down */
+  else if(part===1)for(i=0;i<2;i++)line(P(hX,cy+(i?.1:-.1),hZ),P(kX,cy+(i?.1:-.1),kZ));   /* seated (Eric, 11 Dec 2026: the shins were left unconnected): the thighs lie along the seat from the hips to the knees, drawn after the seat cushions so the back cushions hide the hips */
   var S0=P(sX,cy,sZ),shW=(fem?.17:.23)*k,hipW=(fem?.31:.13)*k;
   if(v<.5)for(i=0;i<2;i++){var hd=P(L(sx,X+.22),cy+(i?1:-1)*L(.2,.13)*sc,L(.62,.6)*sc);g.beginPath();g.moveTo(S0[0]+(i?shW:-shW),S0[1]);g.lineTo(hd[0],hd[1]);g.stroke();}   /* arms, down at the sides, while still standing (seated, from behind, the hands in the lap are hidden) */
   /* seated, seen from behind (Eric, 10 Dec 2026: it looked weird): the back is drawn in the room, its shoulders running along the sofa (y), not as
