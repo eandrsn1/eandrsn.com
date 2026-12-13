@@ -21,7 +21,7 @@ function circ(r,n){var o=[],i;for(i=0;i<n;i++)o.push([r*Math.cos(i/n*TAU),r*Math
    accent colour, as NC's is their purple) on an angled two-part boom arm. Every piece is solid and the pieces, the sitter and the mic
    are drawn far to near, so nothing shows through anything */
 function seated(cx,cy,d,t,talk,ph){
-  var k=s,hx=cx-.12*d,kx=cx+.38*d,i,oy,tw=d*.44,cs=Math.cos(tw),sn=Math.sin(tw);rc=[cx,cy,cx,cy,cs,sn];   // each chair is angled a little towards its camera
+  var k=s,hx=cx-.12*d,kx=cx+.54*d,i,oy,tw=d*.44,cs=Math.cos(tw),sn=Math.sin(tw);rc=[cx,cy,cx,cy,cs,sn];   // each chair is angled a little towards its camera
   function L(a,b,z){return [cx+a*d,cy+b,z];}
   function dep(a,b,z){var X=a*d,Y=b;return X*cs-Y*sn+X*sn+Y*cs+z*.3;}   /* nearness on screen of a point given in the chair's own frame */
   var A=[d,0,0],B=[0,1,0],Z=[0,0,1],it=[];
@@ -31,7 +31,7 @@ function seated(cx,cy,d,t,talk,ph){
   it.push({d:dep(.1,0,.5),f:function(){prism(L(-.25,-.34,.4),[0,0,1],A,[0,.68,0],rrect(.15,.7,.07).map(function(q){return [q[0]+.075,q[1]+.35];}),.5);}});   /* seat cushion */
   [-1,1].forEach(function(sd){it.push({d:dep(.1,.43*sd,.55),f:function(){prism(L(-.25,.43*sd,.56),B,[0,0,1],[.7*d,0,0],rrect(.18,.34,.085),.55);}});});   /* the arms: thick rolls */
   var who={d:dep(.1,0,.6),f:function(){
-    st(.85,false,1.25);for(i=0;i<2;i++){oy=i?.11:-.11;line(P(hx,cy+oy,.54),P(kx,cy+oy,.54));line(P(kx,cy+oy,.54),P(kx+.05*d,cy+oy,0));}
+    st(.85,false,1.25);for(i=0;i<2;i++){oy=i?.11:-.11;line(P(hx,cy+oy,.54),P(kx,cy+oy,.54));}
   g.fillStyle=INK;path([P(hx,cy-.3,.56),P(hx,cy+.3,.56),P(kx-.1*d,cy+.22,.56),P(kx-.1*d,cy-.22,.56)],true);g.fill();g.stroke();   // both are women: a dress, its skirt over the knees
   path([P(hx,cy-.15,1.22),P(hx,cy+.15,1.22),P(hx,cy+.3,.52),P(hx,cy-.3,.52)],true);g.fill();g.stroke();
   var ge=talk&&!reduce?Math.sin(t*3.1+ph)*.08:0;line(P(hx,cy-.16,1.17),P(cx+.14*d,cy-.13,.7+Math.max(0,ge)));line(P(hx,cy+.16,1.17),P(cx+.14*d,cy+.13,.7+Math.max(0,-ge)));
@@ -41,7 +41,7 @@ function seated(cx,cy,d,t,talk,ph){
   g.fillStyle=INK;g.beginPath();g.arc(hp[0]+nx,hp[1]+ny,hr,0,TAU);g.fill();g.stroke();
   if(talk&&!reduce){fl(.95);for(i=0;i<3;i++){g.beginPath();g.arc(hp[0]+nx+(i-1)*.14*k,hp[1]-hr-.3*k-Math.max(0,Math.sin(t*9-i*.9))*.07*k,.04*k,0,TAU);g.fill();}}
   
-  }};if(!podUp[d>0?0:1])it.push(who);
+  }};if(!podUp[d>0?0:1]){it.push(who);it.push({d:d>0?8.9:-.65,f:function(){st(.85,false,1.25);for(i=0;i<2;i++){oy=i?.11:-.11;line(P(kx,cy+oy,.54),P(kx+.05*d,cy+oy,0));}}});}   /* the shins, past the seat's front edge (Eric, 13 Dec 2026: knees inside the chair put the shins through its base and arm): drawn last for the chair facing us, before the base for the one facing away */
   /* the mic stand: a round weighted base and a pole beside the chair's front corner, then the boom: up to an elbow, down to the mic. On the chair's far side, away from the cameras (Eric, 7 Dec 2026) */
   var sb=L(-.12,-.76,0),pt=L(-.12,-.76,1.05),el=L(.55,-.5,1.9),mt=L(.45,-.2,1.4);
   it.push({d:dep(-.12,-.76,.4),f:function(){prism(sb,A,B,[0,0,.035],circ(.15,14),.5);st(.6,false,1.2);line(P(sb[0],sb[1],.035),P(pt[0],pt[1],pt[2]));}});
@@ -60,7 +60,7 @@ function seated(cx,cy,d,t,talk,ph){
 function podcast(t){
   var seg=Math.floor(t/4.6),who=rnd(seg*3.3+sess.seed*.01)<.5?0:1,both=rnd(seg*7.1)<.12,p;if(sbOff){who=-1;both=false;}
   pbOn("ch1");seated(2.75,2.9,1,t,who===0||both,0);
-  pbOn("tbl");st(.6);p=P(3.7,2.9,.42);g.fillStyle=INK;g.beginPath();g.ellipse(p[0],p[1],.34*CX*s,.34*SY*s,0,0,TAU);g.fill();g.stroke();line(P(3.7,2.9,0),P(3.7,2.9,.42));
+  pbOn("tbl");st(.6);line(P(3.7,2.9,0),P(3.7,2.9,.42));p=P(3.7,2.9,.42);g.fillStyle=INK;g.beginPath();g.ellipse(p[0],p[1],.34*CX*s,.34*SY*s,0,0,TAU);g.fill();g.stroke();   /* the pole first, so the top hides it (it showed through, Eric 13 Dec 2026) */
   pbOn("ch2");seated(4.65,2.9,-1,t,who===1||both,2.4);pfN();
 }
 function actProps(t){
