@@ -267,6 +267,9 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   var spB=DS!==null&&PB.spk&&PB.spk.body?PB.spk.body.p:null;if(!(spB&&scr3([spB[0],spB[1],spB[2]+PB.spk.hh*1.3])[1]>H+40))ppl.push({spk:true,x:spB?spB[0]:SPK.x+SPK.fx/2,y:spB?spB[1]:SPK.y+SPK.fy/2});   /* the speaker: where its body is in the collapse, drawn whole until all of it has left the bottom of the picture */
   [["tvset","tvb",TVB.x+TVB.w/2,TVB.y+TVB.d/2],["couch","cch",COU.x+COU.w/2,COU.y+COU.d/2],["bkcase","bkc",BKC.x+BKC.w/2,BKC.y+BKC.d/2],["ctable","ctb",TBL.x+TBL.w/2,TBL.y+TBL.d/2]].forEach(function(q){var B=DS!==null&&PB[q[1]]&&PB[q[1]].body?PB[q[1]].body.p:null;if(B&&B[2]<-25)return;var o={x:B?B[0]:q[2],y:B?B[1]:q[3]};o[q[0]]=true;ppl.push(o);});   /* the TV corner: sorted in with the people like the speaker */
   var deskB=DS!==null&&PB.desk&&PB.desk.body?PB.desk.body.p:null;if(!(deskB&&deskB[2]<-25))ppl.push({desk:true,x:deskB?deskB[0]+.525:14.025,y:deskB?deskB[1]:14.05});
+  /* the act's set props, each with its footprint (x0,y0,x1,y1), where its body is in the collapse */
+  (function(){var A=roll.act,L=A===0?[["mic",4.15,2.85,.17,.17],["wdg",3.05,3.7,.3,.2]]:A===1?[["kit",3.78,3.33,.84,.38,"kk"]]:A===2?[["amp",4.85,2.35,.35,.2]]:A===7?[["ch1",2.75,2.9,.5,.52],["tbl",3.7,2.9,.34,.34],["ch2",4.65,2.9,.5,.52]]:[];
+    L.forEach(function(q){var b=PB[q[5]||q[0]],bp=DS!==null&&b&&b.body?b.body.p:null;if(bp&&bp[2]<-25)return;ppl.push({prop:q[0],x:bp?bp[0]:q[1],y:bp?bp[1]:q[2],hx:q[3],hy:q[4]});});})();
   var phX=ph+phG[0],phY=phG[1];if(DS===null)ppl.push({pane:true,x:phX,y:phY+4.825});
   /* what is in front of what (Eric, 10 Dec 2026: people under the speaker, on the desk, passing each other the wrong way round). There is no depth
      buffer, so the order things are drawn in is the occlusion. Each thing standing on the floor has a footprint: a person a small square, the
@@ -275,8 +278,8 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
      people, else along the axis they overlap least. A big thing sorted by its middle alone got this wrong near its ends. A topological sort,
      ties to the nearer-the-back, so the order holds even when the rules cannot all be met (then it falls back on depth) */
   function fpr(o){var hx=.18,hy=.18;if(o.spk){hx=SPK.fx/2;hy=SPK.fy/2;}else if(o.tvset){hx=.2;hy=1.18;}else if(o.couch){hx=COU.w/2;hy=COU.d/2;}else if(o.bkcase){hx=BKC.w/2;hy=BKC.d/2;}
-    else if(o.ctable){hx=TBL.w/2;hy=TBL.d/2;}else if(o.desk){hx=1.825;hy=.55;}else if(o.pane){hx=.02;hy=2.325;}return [o.x-hx,o.y-hy,o.x+hx,o.y+hy];}
-  function dsort(L){var n=L.length,Bx=L.map(fpr),K=L.map(function(o){return o.x+o.y;}),pt=L.map(function(o){return !(o.spk||o.tvset||o.couch||o.bkcase||o.ctable||o.desk||o.pane);}),ind=[],adj=[],i2,j2,out=[],dn2=[];
+    else if(o.ctable){hx=TBL.w/2;hy=TBL.d/2;}else if(o.desk){hx=1.825;hy=.55;}else if(o.pane){hx=.02;hy=2.325;}else if(o.prop){hx=o.hx;hy=o.hy;}return [o.x-hx,o.y-hy,o.x+hx,o.y+hy];}
+  function dsort(L){var n=L.length,Bx=L.map(fpr),K=L.map(function(o){return o.x+o.y;}),pt=L.map(function(o){return !(o.spk||o.tvset||o.couch||o.bkcase||o.ctable||o.desk||o.pane||o.prop);}),ind=[],adj=[],i2,j2,out=[],dn2=[];
     for(i2=0;i2<n;i2++){ind.push(0);adj.push([]);dn2.push(false);}
     for(i2=0;i2<n;i2++)for(j2=i2+1;j2<n;j2++){var A=Bx[i2],B=Bx[j2],r=0;if(A[2]-A[1]<=B[0]-B[3]||B[2]-B[1]<=A[0]-A[3])continue;   /* not sharing any of the screen's width */
       if(A[2]<=B[0])r=-1;else if(B[2]<=A[0])r=1;else if(A[3]<=B[1])r=-1;else if(B[3]<=A[1])r=1;
@@ -288,7 +291,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
       dn2[bi]=true;out.push(L[bi]);for(j2=0;j2<adj[bi].length;j2++)ind[adj[bi][j2]]--;}
     return out;}
   ppl=dsort(ppl);
-  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else if(o.tvset){drawTV(t);G(8);zo=0;}else if(o.couch){drawCouch(t);G(8);zo=0;}else if(o.bkcase){drawBook();G(8);zo=0;}else if(o.ctable){drawTable(t);G(8);zo=0;}else if(o.desk){deskDraw();G(8);zo=0;}else if(o.pane){paneDraw();G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
+  function drawP(o){if(o.spk){drawSpeaker(t);G(8);zo=0;}else if(o.tvset){drawTV(t);G(8);zo=0;}else if(o.couch){drawCouch(t);G(8);zo=0;}else if(o.bkcase){drawBook();G(8);zo=0;}else if(o.ctable){drawTable(t);G(8);zo=0;}else if(o.desk){deskDraw();G(8);zo=0;}else if(o.pane){paneDraw();G(8);zo=0;}else if(o.prop){unclip();pf=-1;if(DS!==null)PS(0);actProps(DS===null?actT:t,o.prop);unclip();G(8);zo=0;}else{zo=partyHop(o);person(o);zo=0;}}
   var cx=20,cy=13.1,pi=0;
   // anyone further back than the torus is drawn first, so the torus covers them
   if(DS!==null){G(8);
@@ -298,7 +301,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   /* the playhead is a pane of frosted glass, drawn in depth order with the people: whoever is behind it is already drawn, and the pane goes over
      them blurred and dimmed where it covers them. (It used to draw everyone behind it first of all, out of order: someone just in front of
      the speaker ended up under it.) The blur only when someone is behind it */
-  function paneDraw(){var i,bh=false,px0=phX,py0=phY;for(i=0;i<ppl.length;i++){var pq=ppl[i];if(pq.pane)break;if(!pq.spk&&!pq.desk&&!pq.tvset&&!pq.couch&&!pq.bkcase&&!pq.ctable&&!(pq.y<0)&&pq.x<px0-.05&&pq.x>px0-6&&pq.y>2.2+py0&&pq.y<7.45+py0)bh=true;}
+  function paneDraw(){var i,bh=false,px0=phX,py0=phY;for(i=0;i<ppl.length;i++){var pq=ppl[i];if(pq.pane)break;if(!pq.prop&&!pq.spk&&!pq.desk&&!pq.tvset&&!pq.couch&&!pq.bkcase&&!pq.ctable&&!(pq.y<0)&&pq.x<px0-.05&&pq.x>px0-6&&pq.y>2.2+py0&&pq.y<7.45+py0)bh=true;}
     gx=phG[0];gy=phG[1];var pnl=[P(ph,2.5,0),P(ph,7.15,0),P(ph,7.15,PHH),P(ph,2.5,PHH)];gx=gy=0;g.save();path(pnl,true);g.clip();
     if(bh&&!lite&&g.filter!==undefined){var bm=Math.ceil(7*dpr)+2,bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(i=0;i<4;i++){bx0=Math.min(bx0,pnl[i][0]);bx1=Math.max(bx1,pnl[i][0]);by0=Math.min(by0,pnl[i][1]);by1=Math.max(by1,pnl[i][1]);}
       /* only the pane's own patch of the picture (plus three blur widths) is blurred, not the whole screen */
@@ -306,7 +309,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
       if(bx1>bx0&&by1>by0){g.setTransform(1,0,0,1,0,0);g.filter="blur("+(2.2*dpr).toFixed(1)+"px)";g.drawImage(cv,bx0,by0,bx1-bx0,by1-by0,bx0,by0,bx1-bx0,by1-by0);g.filter="none";g.setTransform(dpr,0,0,dpr,0,0);}}
     g.fillStyle="rgba(5,5,6,.42)";g.fillRect(0,0,W,H);fl(.07,true);g.fillRect(0,0,W,H);g.restore();st(1,true,1.6);path(pnl,true);g.stroke();}
   G(8);zo=0;for(i=0;i<ppl.length;i++)if(!(ppl[i].y<0)&&!ppl[i].dn&&ppl[i].x+ppl[i].y<37.7){drawP(ppl[i]);ppl[i].dn=true;}   /* everyone further back than the torus (at 23, 14.7), so it covers them */
-  g.globalAlpha=1;escFront();unclip();pf=-1;comet(t,1);if(DS!==null)PS(0);actProps(DS===null?actT:t);unclip();pf=-1;
+  g.globalAlpha=1;escFront();unclip();pf=-1;comet(t,1);
   if(wLate[0]||wLate[1]){var wo=wLate[0]&&wLate[1]&&TOPS.w2.ang>TOPS.w1.ang?[1,0]:[0,1];if(wLate[wo[0]])wallDraw(wo[0]);if(wLate[wo[1]])wallDraw(wo[1]);}
 
   // 3D viewport

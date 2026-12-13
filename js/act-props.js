@@ -57,21 +57,22 @@ function seated(cx,cy,d,t,talk,ph){
   it.push(mic);
   it.sort(function(p,q){return p.d-q.d;});it.forEach(function(o){o.f();});rc=null;
 }
-function podcast(t){
+function podcast(t,w){
   var seg=Math.floor(t/4.6),who=rnd(seg*3.3+sess.seed*.01)<.5?0:1,both=rnd(seg*7.1)<.12,p;if(sbOff){who=-1;both=false;}
-  pbOn("ch1");seated(2.75,2.9,1,t,who===0||both,0);
-  pbOn("tbl");st(.6);line(P(3.7,2.9,0),P(3.7,2.9,.42));p=P(3.7,2.9,.42);g.fillStyle=INK;g.beginPath();g.ellipse(p[0],p[1],.34*CX*s,.34*SY*s,0,0,TAU);g.fill();g.stroke();   /* the pole first, so the top hides it (it showed through, Eric 13 Dec 2026) */
-  pbOn("ch2");seated(4.65,2.9,-1,t,who===1||both,2.4);pfN();
+  if(w==="ch1"){pbOn("ch1");seated(2.75,2.9,1,t,who===0||both,0);}
+  if(w==="tbl"){pbOn("tbl");st(.6);line(P(3.7,2.9,0),P(3.7,2.9,.42));p=P(3.7,2.9,.42);g.fillStyle=INK;g.beginPath();g.ellipse(p[0],p[1],.34*CX*s,.34*SY*s,0,0,TAU);g.fill();g.stroke();}   /* the pole first, so the top hides it (it showed through, Eric 13 Dec 2026) */
+  if(w==="ch2"){pbOn("ch2");seated(4.65,2.9,-1,t,who===1||both,2.4);}pfN();
 }
-function actProps(t){
-  var a=roll.act,p,q,k=s,i;if(reduce)t=1;if(a===7){podcast(t);return;}
+/* w: which prop to draw. Each is its own item in the depth-sorted list in draw.js (Eric, 13 Dec 2026: the amp was drawn over a visitor standing in front of it, as every prop was drawn after all the people) */
+function actProps(t,w){
+  var a=roll.act,p,q,k=s,i;if(reduce)t=1;if(a===7){podcast(t,w);return;}
   function drum(x,y,z,r,h){p=P(x,y,z);g.fillStyle=INK;g.beginPath();g.ellipse(p[0],p[1]+h*k,r*CX*k,r*SY*k,0,0,TAU);g.fill();g.stroke();g.beginPath();g.rect(p[0]-r*CX*k,p[1],2*r*CX*k,h*k);g.fill();
     g.beginPath();g.moveTo(p[0]-r*CX*k,p[1]);g.lineTo(p[0]-r*CX*k,p[1]+h*k);g.moveTo(p[0]+r*CX*k,p[1]);g.lineTo(p[0]+r*CX*k,p[1]+h*k);g.stroke();g.beginPath();g.ellipse(p[0],p[1],r*CX*k,r*SY*k,0,0,TAU);g.fill();g.stroke();}
   st(.8,false,1.2);
-  if(a===0){   // singer: a mic on a round-based stand, and a wedge monitor at their feet
-    pbOn("mic");p=P(4.15,2.85,0);q=P(4.15,2.85,1.36);g.beginPath();g.ellipse(p[0],p[1],.17*CX*k,.17*SY*k,0,0,TAU);g.stroke();line(p,q);var mc=[q[0]-.2*k,q[1]-.12*k];line(q,mc);st(.95,false,3);line(mc,[mc[0]-.09*k,mc[1]-.03*k]);st(.8,false,1.2);
-    pbOn("wdg");box(2.75,3.5,0,.6,.4,.12,.05);path([P(2.75,3.5,.12),P(3.35,3.5,.12),P(3.35,3.75,.34),P(2.75,3.75,.34)],true);g.stroke();line(P(2.75,3.9,.12),P(2.75,3.75,.34));line(P(3.35,3.9,.12),P(3.35,3.75,.34));pfN();}
-  else if(a===1){   // drum kit: hi-hat, snare, rack tom, floor tom, kick and a crash
+  if(a===0){   /* singer: a mic on a round-based stand, and a wedge monitor at their feet */
+    if(w==="mic"){pbOn("mic");p=P(4.15,2.85,0);q=P(4.15,2.85,1.36);g.beginPath();g.ellipse(p[0],p[1],.17*CX*k,.17*SY*k,0,0,TAU);g.stroke();line(p,q);var mc=[q[0]-.2*k,q[1]-.12*k];line(q,mc);st(.95,false,3);line(mc,[mc[0]-.09*k,mc[1]-.03*k]);st(.8,false,1.2);}
+    if(w==="wdg"){pbOn("wdg");box(2.75,3.5,0,.6,.4,.12,.05);path([P(2.75,3.5,.12),P(3.35,3.5,.12),P(3.35,3.75,.34),P(2.75,3.75,.34)],true);g.stroke();line(P(2.75,3.9,.12),P(2.75,3.75,.34));line(P(3.35,3.9,.12),P(3.35,3.75,.34));}pfN();}
+  else if(a===1){if(w!=="kit")return;   /* drum kit: hi-hat, snare, rack tom, floor tom, kick and a crash */
     var bt=DS!==null?0:Math.max(0,Math.sin(t*9));
     pbOn("hh");p=P(2.95,3.05,0);q=P(2.95,3.05,1.02);line(p,q);[[-.14,.06],[.14,.06],[0,-.1]].forEach(function(e){line(p,[p[0]+e[0]*k,p[1]+e[1]*k]);});
     g.beginPath();g.ellipse(q[0],q[1],.26*CX*k,.26*SY*k*.7,0,0,TAU);g.stroke();g.beginPath();g.ellipse(q[0],q[1]-(.02+.03*bt)*k,.26*CX*k,.26*SY*k*.7,0,0,TAU);g.stroke();
@@ -79,7 +80,7 @@ function actProps(t){
     pbOn("rt");drum(3.78,3.25,1.02,.22,.2);pbOn("ft");drum(4.3,3.25,.68,.33,.42);
     pbOn("kk");p=P(3.78,3.72,.4);g.fillStyle=INK;g.beginPath();g.arc(p[0],p[1],.4*k*(1+.015*bt),0,TAU);g.fill();g.stroke();st(.4);g.beginPath();g.arc(p[0],p[1],.31*k,0,TAU);g.stroke();st(.8,false,1.2);
     pbOn("cr");p=P(4.62,2.75,0);q=P(4.62,2.75,1.5);line(p,q);[[-.14,.06],[.14,.06],[0,-.1]].forEach(function(e){line(p,[p[0]+e[0]*k,p[1]+e[1]*k]);});g.beginPath();g.ellipse(q[0],q[1],.38*CX*k,.38*SY*k*.6,-.14+(DS!==null?0:Math.sin(t*4.5)*.07),0,TAU);g.stroke();pfN();}
-  else if(a===2){   // guitarist: a small amp behind, lead trailing to it
+  else if(a===2){if(w!=="amp")return;   /* guitarist: a small amp behind, lead trailing to it */
     pbOn("amp");st(.7);box(4.5,2.15,0,.7,.4,.62,.05);p=P(4.85,2.55,.34);g.beginPath();g.arc(p[0],p[1],.17*k,0,TAU);g.stroke();st(.4);g.beginPath();g.arc(p[0],p[1],.09*k,0,TAU);g.stroke();
     st(.45);q=P(3.9,2.75,0);p=P(4.5,2.6,.1);g.beginPath();g.moveTo(q[0],q[1]);g.quadraticCurveTo(q[0]+.2*k,q[1]+.2*k,p[0],p[1]);g.stroke();pfN();}
   else if(a===6){/* the dog is drawn with the people */}
