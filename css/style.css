@@ -240,6 +240,7 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 .xm .l1{font-size:min(10vw,15vh)}
 .xm .l2{font-size:min(12.5vw,19vh);margin-top:-.42em}
 .xm .l3{font-size:min(4.2vw,6.4vh);margin-top:-.55em;margin-left:5em}
+.xm .l3.wide{margin-left:0;white-space:nowrap}
 .xm .l3 .tx{text-shadow:0 0 .1em rgba(var(--acc),.8),0 0 .35em rgba(var(--acc),.4),0 .03em .02em rgba(0,0,0,.7)}
 .xm .tx{display:inline-block;position:relative;text-shadow:0 0 .08em rgba(var(--acc),.9),0 0 .4em rgba(var(--acc),.5),0 .03em .02em rgba(0,0,0,.7)}
 .xm.on .tx{animation:xmBloom 1.6s ease-out var(--land,1.75s) both}

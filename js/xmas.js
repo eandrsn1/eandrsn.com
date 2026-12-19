@@ -18,6 +18,7 @@ var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.
    the song really gets going (its big hit), where the name lands and the star is fully lit. Both get going properly about 13 s in. */
 var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Christmas Bells" (Mike Franklyn); xmas2: "Christmas Celebration" (PW), levelled to -16.5 LUFS */
 function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
+var XMX={annie:"145k is so much!"};   /* a few words for one person, beside "love, Eric x" */
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 /* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
 var xmWait=null;
@@ -58,7 +59,7 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
 
   var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
     var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
-  el.appendChild(ln("l1","Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));el.appendChild(ln("l3","love, Eric x",Ld+.35,.75));   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
+  el.appendChild(ln("l1","Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},Ld*1000+10000);}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
