@@ -32,12 +32,18 @@ function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);x
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{sessionStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
-  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);
+  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");if(xmVoiceFor(n))loadSnd("xmvoice");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);
   var nm=xmSong(),go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd[nm])xmasSong();};
   if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
 /* a bell-tree run, Eric's Epidemic "Musical, Chime, Christmas Bell Tree, Without Windchimes", cut to 5 s and levelled (Eric, 19 Dec 2026):
    it swells in over about .5 s, so started at 8.2 s it rises as the first baubles pop; and "Musical, Chime, Bright, Chimes 06", cut to 4.5 s, as the
    tinsel winds on; four cardboard thumps cut from "Objects, Container, Item Pick Up, Cardboard Box, Large, Gameplay" (xmbox1 to 4), quiet, as the presents land; through the interface echo like every sound */
+/* Eric's voice recording (xmvoice.mp3, from his "New Recording 4", 19 Dec 2026): plays once as the dancing elf fades in, for everyone with a face except those in XNOV; the echo is in the file
+   (two soft repeats, .19 and .38 s, highs rolled off), levelled to -18.5 LUFS and played at .5, a little under the Christmas song ("not too loud"). A click that sends the elf away fades it out with it */
+var XNOV=["hannah","peter","paloma","vivian","robben","kate"],xmVo=null;
+function xmVoiceFor(n){return XFACE.indexOf(n)>=0&&XNOV.indexOf(n)<0;}
+function xmVoice(){var b=snd.xmvoice;if(!AC||!b||AC.state!=="running"||vidOn||!XM||!xmVoiceFor(XM.n))return;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=.5;src.connect(gn);gn.connect(master);src.start();xmVo={s:src,g:gn};src.onended=function(){if(xmVo&&xmVo.s===src)xmVo=null;};}
+function xmVoiceStop(){if(!xmVo)return;var v=xmVo;xmVo=null;v.g.gain.setTargetAtTime(0,AC.currentTime,.2);try{v.s.stop(AC.currentTime+1.2);}catch(_){}}
 function xmChime(nm,lv){var b=snd[nm];if(!AC||!b||AC.state!=="running"||vidOn)return;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=lv||.45;src.connect(gn);gn.connect(uiBus);src.start();}
 /* the Christmas song takes the session song's place in its own gain (sgGain), so the speaker, the films and the disco keep working on it */
 function xmasSong(){var n=AC.currentTime,lv=musicOff||pOn||vidOn?0:.34;
@@ -109,7 +115,7 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
   var fit=function(){var w=Math.round(d.clientWidth*Math.min(devicePixelRatio||1,2));if(w&&cv.width!==w){cv.width=cv.height=w;}};
   var draw=function(now){if(!d.isConnected)return;requestAnimationFrame(draw);fit();var W=cv.width;if(!W||!sh.complete||!sh.naturalWidth)return;
     /* it fades in smoothly just after the "x" of the signature has been written (Eric, 19 Dec 2026), and never before the elf and the face have both loaded, so its first frame is already the picture */
-    if(!shown){if(now-t0<Ld*1000+150||!fm||!fc.complete||!fc.naturalWidth)return;shown=true;d.classList.add("on");}
+    if(!shown){if(now-t0<Ld*1000+150||!fm||!fc.complete||!fc.naturalWidth)return;shown=true;d.classList.add("on");xmVoice();}
     var k=Math.floor((now-t0)/1000*30000/1001)%46,N=sh.naturalWidth/8;g.drawImage(sh,(k%8)*N,Math.floor(k/8)*N,N,N,0,0,W,W);
     if(fm&&fc.complete&&fc.naturalWidth){var m=fm[k];g.save();g.scale(W/480,W/480);g.transform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(fc,0,0);g.restore();}};
   requestAnimationFrame(draw);document.body.appendChild(d);
@@ -130,7 +136,7 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
       if(mode===2){x=Math.max(l.right+gp,c.right-w,n.left+n.width*.55);y=Math.max(y,n.bottom+gN*.45);}
       d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
-  var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
+  var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");xmVoiceStop();setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
   return d;}
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */
