@@ -51,6 +51,25 @@ function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
   if(XM.c0!==XRED){var k=sm(0,1.6,e),a=XM.c0.split(","),b=XRED.split(",");RED=a.map(function(v,i){return Math.round(+v+(b[i]-v)*k);}).join(",");document.documentElement.style.setProperty("--acc",RED);if(k>=1)XM.c0=XRED;}
   if(e>=13&&!XM.tx){XM.tx=1;xmasText();}
   if(DS===null){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;var dx=p.x-XT.x,dy=p.y-XT.y,d=Math.hypot(dx,dy),R0=p.kid?2.4:2.5;if(d<R0&&d>1e-3){p.x=XT.x+dx/d*R0;p.y=XT.y+dy/d*R0;}}}}
+/* children and the tree (Eric, 19 Dec 2026: "a little bit more interested in the christmas tree, they walk up to it and look at the
+   presents"). Once the tree is decorated, a child whose parent is within 7.5 of it now and then (a look every 5 to 12 s; nine times in ten
+   if the parent has come to see the tree, else four in ten) runs off to a spot by one of the presents in front, stands there facing the tree
+   for 3.5 to 7 s, and walks back to the parent. Never in the collapse; called from the children's step in people.js */
+function xmKid(k,p,dt){if(!XM||XM.t0===null)return false;var e=T-XM.t0,m=k.xm,i;
+  if(m){if(p.state==="leaving"||p.state==="rideOut"||p.state==="gone"||p.state==="rideIn"){k.xm=null;return false;}
+    if(m.ph==="look"){k.vx=k.vy=0;k.dir=((XT.x-k.x)-(XT.y-k.y))>=0?1:-1;if(T>m.t1){k.xm={ph:"back",path:findPath(k.x,k.y,p.x,p.y),i:0};}return true;}
+    if(m.ph==="back"&&Math.hypot(p.x-k.x,p.y-k.y)<1.1){k.xm=null;return false;}
+    var tg=m.path[m.i];if(!tg){if(m.ph==="go"){m.ph="look";m.t1=T+R(3.5,7);k.vx=k.vy=0;}else k.xm=null;return true;}
+    if(m.ph==="back"&&m.i===m.path.length-1){tg=[p.x,p.y];}
+    var dx=tg[0]-k.x,dy=tg[1]-k.y,d=Math.hypot(dx,dy),sp=m.ph==="go"?1.75:1.6,st2=Math.min(d,sp*dt);
+    if(d<.08){m.i++;return true;}k.vx=dx/d*sp;k.vy=dy/d*sp;k.x+=dx/d*st2;k.y+=dy/d*st2;k.dist+=st2;return true;}
+  if(e<11.5||(k.xmN||0)>T||!(p.state==="walk"||p.state==="act")||Math.hypot(p.x-XT.x,p.y-XT.y)>7.5)return false;
+  k.xmN=T+R(5,12);if(RND()>(p.goal&&p.goal.kind==="tree"?.9:.4))return false;
+  var cand=[];for(i=0;i<XPRES.length;i++){var b=XPRES[i],cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;if(cx+cy>-.3)cand.push(Math.atan2(cy,cx));}
+  for(var n=0;n<cand.length*2;n++){var a=cand[(RND()*cand.length)|0]+(RND()-.5)*.35,sx=XT.x+2.75*Math.cos(a),sy=XT.y+2.75*Math.sin(a);   /* just outside the tree's footprint in the depth sort, so the child is drawn in front of the presents */if(!wk(sx,sy))continue;
+    var busy=false;for(i=0;i<kids.length;i++){var o=kids[i];if(o!==k&&o.xm&&o.xm.sx!==undefined&&Math.hypot(o.xm.sx-sx,o.xm.sy-sy)<.5)busy=true;}if(busy)continue;
+    var pa=findPath(k.x,k.y,sx,sy);if(pa&&pa.length){k.xm={ph:"go",path:pa,i:0,sx:sx,sy:sy};return true;}}
+  return false;}
 /* "Merry Christmas <Name>!" (Eric, 19 Dec 2026: nicer animated, nicer font, stays 10 s). From 13 s, where the song gets going, each line is
    written on left to right like a pen stroke (a soft-edged mask sweeping across) with a gold spark at the pen's tip, rising a little and coming into
    focus: "Merry Christmas" in 1.2 s, the name from .9 s, finishing on the beat at 14.75 s. Then a glow blooms, a gleam runs across the words, and

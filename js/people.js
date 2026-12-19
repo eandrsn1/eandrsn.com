@@ -223,6 +223,7 @@ function step(dt){var wantA=sbOff||DS!==null?0:1;if(sbOff&&sbOffAt<0)sbOffAt=T;i
   for(i=0;i<kids.length;i++){var k=kids[i],p=k.parent;k.alpha=p.alpha;if(p.state==="gone")continue;
     if(p.state==="rideIn"&&p.side&&k===p.kids[0]){k.x=p.x+.48;k.y=p.y+.04;k.vx=k.vy=0;continue;}
     if(DS!==null&&(p.dsS==="jump"||p.dsS==="lunge"||p.dsS==="ledge"||p.dsS==="legs"||p.dsS==="climb"||p.dsS==="loose")){k.x=p.x-.28;k.y=p.y+.22;k.vx=k.vy=0;continue;}   // a child goes with the parent, held on to
+    if(DS===null&&XM&&xmKid(k,p,dt))continue;   /* at Christmas a child may run off to look at the presents under the tree (xmas.js) */
     if(k.stun>T||(DS!==null&&p.dsS!=="flee"&&p.dsS!=="escape"&&p.dsS!=="dodge"&&p.dsS!=="crawl")){k.vx=k.vy=0;continue;}
     var px=p.x,py=p.y,tx=px,ty=py,acc=0;for(j=p.trail.length-1;j>=0;j--){var t2=p.trail[j];acc+=Math.hypot(t2[0]-px,t2[1]-py);px=t2[0];py=t2[1];tx=px;ty=py;if(acc>=k.gap)break;}
     var kx=tx-k.x,ky=ty-k.y,kd=Math.hypot(kx,ky);

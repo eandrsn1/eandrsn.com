@@ -278,7 +278,7 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
      people, else along the axis they overlap least. A big thing sorted by its middle alone got this wrong near its ends. A topological sort,
      ties to the nearer-the-back, so the order holds even when the rules cannot all be met (then it falls back on depth) */
   function fpr(o){var hx=.18,hy=.18;if(o.spk){hx=SPK.fx/2;hy=SPK.fy/2;}else if(o.tvset){hx=.2;hy=1.18;}else if(o.couch){hx=COU.w/2;hy=COU.d/2;}else if(o.bkcase){hx=BKC.w/2;hy=BKC.d/2;}
-    else if(o.ctable){hx=TBL.w/2;hy=TBL.d/2;}else if(o.desk){hx=1.825;hy=.55;}else if(o.pane){hx=.02;hy=2.325;}else if(o.prop){hx=o.hx;hy=o.hy;}else if(o.xmtree){hx=hy=2.6;}return [o.x-hx,o.y-hy,o.x+hx,o.y+hy];}
+    else if(o.ctable){hx=TBL.w/2;hy=TBL.d/2;}else if(o.desk){hx=1.825;hy=.55;}else if(o.pane){hx=.02;hy=2.325;}else if(o.prop){hx=o.hx;hy=o.hy;}else if(o.xmtree){hx=hy=2.45;}return [o.x-hx,o.y-hy,o.x+hx,o.y+hy];}
   if(XM&&XM.t0!==null)ppl.push({xmtree:1,x:XT.x,y:XT.y});
   function dsort(L){var n=L.length,Bx=L.map(fpr),K=L.map(function(o){return o.x+o.y;}),pt=L.map(function(o){return !(o.spk||o.tvset||o.couch||o.bkcase||o.ctable||o.desk||o.pane||o.prop||o.xmtree);}),ind=[],adj=[],i2,j2,out=[],dn2=[];
     for(i2=0;i2<n;i2++){ind.push(0);adj.push([]);dn2.push(false);}
