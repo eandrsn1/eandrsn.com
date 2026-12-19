@@ -116,10 +116,18 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
   /* placed under "Christmas", to the right of the name and of the "x" of the signature, its right edge lined up with the "s" where the name leaves room, its top just under the line (Eric, 19 Dec 2026:
      "neatly under christmas, to the right of x, not blocking anything or wasting space"); it follows the words as they float and dodge
      the star, and stays where it was once they have gone; kept on screen */
-  var R=function(q){var e=at.querySelector(q);return e?e.getBoundingClientRect():null;};
+  var R=function(q){var e=at.querySelector(q);return e?e.getBoundingClientRect():null;};var mode=0;
   var fol=function(){if(!d.isConnected)return;if(!at.isConnected||d.classList.contains("out"))return;requestAnimationFrame(fol);
       var C=at.querySelectorAll(".l1 .tx"),c=C.length?C[C.length-1].getBoundingClientRect():null,n=R(".l2 .tx"),l=R(".l3 .tx");if(!c||!n||!l)return;
-      var w=d.offsetWidth,gp=Math.max(12,l.height*.3),x=Math.max(Math.max(n.right,l.right)+gp,c.right-w),y=c.bottom+gp*.4;
+      /* never close to the "!" after the name (Eric, 19 Dec 2026: "Diddler!" nearly touched it): at least half the name's height clear of it, glow included. Until it shows, it picks
+         the place, beside the name or below it next to the signature, where it can be largest without coming that close, and shrinks to fit where the screen is short of room;
+         once it shows, its place and size stay as they are (it still floats with the words) */
+      var gp=Math.max(12,l.height*.3),gN=Math.max(32,n.height*.5),H=6;
+      if(!d.classList.contains("on")){var base=Math.max(220,Math.min(460,.34*Math.min(innerWidth,innerHeight))),y1=c.bottom+gp*.4,x1=Math.max(n.right+gN,l.right+gp),
+          y2=Math.max(y1,n.bottom+gN*.45),x2=Math.max(l.right+gp,n.left+n.width*.55),a1=Math.min(base,innerWidth-8-H-x1,innerHeight-8-H-y1),a2=Math.min(base,innerWidth-8-H-x2,innerHeight-8-H-y2);
+        mode=a1>=a2-20?1:2;d.style.width=Math.max(150,Math.floor((mode===1?a1:a2)/4)*4)+"px";}
+      var w=d.offsetWidth,x=Math.max(n.right+gN,l.right+gp,c.right-w),y=c.bottom+gp*.4;
+      if(mode===2){x=Math.max(l.right+gp,c.right-w,n.left+n.width*.55);y=Math.max(y,n.bottom+gN*.45);}
       d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
   var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
