@@ -270,5 +270,5 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 .xmdance.on{animation:xmPop .5s cubic-bezier(.3,1.5,.5,1) var(--land) both}
 .xmdance.out{opacity:0;transform:translateY(-4vh);filter:blur(5px);transition:opacity 1.5s ease-in,transform 1.6s ease-in,filter 1.5s ease-in;animation:none}
 .xmdance video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.xmdance .face{position:absolute;transform:translate(-50%,-50%);background:center/cover no-repeat;border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 78%,transparent 100%);mask:radial-gradient(closest-side,#000 78%,transparent 100%)}
+.xmdance .face{position:absolute;transform:translate(-50%,-50%);background:center/cover no-repeat}
 @keyframes xmPop{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}

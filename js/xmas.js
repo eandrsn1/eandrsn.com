@@ -8,7 +8,7 @@
      grows, and is still by 7.4 s; the lights come on from 7.8 s, baubles pop onto the branch tips from 8.4 s and swing to rest,
      presents drop in and squash from 10.4 s, the star spins on at 12 s;
    - at 13 s, where the song gets going, the star starts to shine and "Merry Christmas <Name>!" rises over the whole site (Alex Brush, loaded only then; chosen
-     19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays 7 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
+     19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays 10 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
    The tree is drawn with the people (sorted by depth), blocked in the walk grid, and visitors come to look at it. In the collapse it rides its piece
    of floor; it is not a solid body there. */
 var XT={x:7.0,y:14.2},XS=1.45,XGOLD="255,190,60",XRED="255,38,38",XROT=1.25*TAU,xmBuf="";
@@ -96,17 +96,17 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
   el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"Love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});var dn=XFACE.indexOf(XM.n)>=0?xmDance(Ld):null;   /* only for people whose face we have (Eric, 19 Dec 2026) */
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
-  setTimeout(function(){el.classList.add("out");if(dn)dn.classList.add("out");setTimeout(function(){el.remove();if(dn)dn.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+7000);}   /* held 7 s after the name lands (Eric, 19 Dec 2026; was 10) */
+  setTimeout(function(){el.classList.add("out");if(dn)dn.classList.add("out");setTimeout(function(){el.remove();if(dn)dn.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}   /* held 10 s after the name lands (Eric, 19 Dec 2026: back from 7) */
 /* the dancing elf (Eric, 19 Dec 2026: "a funny christmas dancing gif, we will add the face of each person to its body during the text"):
    Tinopolis Cymru's "Happy Dance" GIF from Giphy (a presenter in an elf costume), as a 1.5 s looping film, xmelf.mp4, in a card bottom right,
-   popping in as the name lands and leaving with the words. The person's face, xmface/<name>.jpg (a square crop, the face filling about
-   70% of it), rides on his: XFT is his face in each of the 46 frames (centre x, centre y, size, as shares of the 480 px frame), found by
+   popping in as the name lands and leaving with the words. The person's face, xmface/<name>.webp (a square crop, the face filling about
+   70% of it, cut to a soft oval from brow to chin so no background comes with it), rides on his: XFT is his face in each of the 46 frames (centre x, centre y, size, as shares of the 480 px frame), found by
    OpenCV's face detector and smoothed; the photo follows the frame the film is actually showing. Names without a photo (not in XFACE) get
    no dancer at all */
 var XFT=[[.5182,.2411,.1729],[.5169,.2352,.1745],[.5107,.2305,.1755],[.4992,.2237,.1776],[.4867,.2185,.1797],[.4797,.2188,.1792],[.4776,.2245,.1771],[.4792,.2323,.175],[.4831,.2378,.1734],[.4898,.2398,.1724],[.5003,.2378,.1714],[.5104,.2323,.1708],[.518,.2273,.1714],[.5245,.2245,.1719],[.5286,.224,.1708],[.5292,.2271,.1698],[.5268,.2326,.1703],[.5234,.2365,.1708],[.5203,.2354,.1698],[.5159,.2284,.1682],[.5104,.2188,.1677],[.507,.2107,.1682],[.5065,.2065,.1703],[.5077,.209,.1721],[.5099,.2172,.1719],[.5126,.2275,.1706],[.5146,.2365,.1698],[.5156,.2411,.1708],[.5161,.2396,.1708],[.5148,.2331,.1693],[.512,.2255,.1698],[.5091,.2195,.1714],[.5068,.2182,.1719],[.5044,.2227,.1714],[.5029,.231,.1703],[.5021,.2391,.1698],[.5008,.2424,.1703],[.5005,.2396,.1698],[.5016,.2318,.1677],[.5031,.2224,.1677],[.5052,.2151,.1698],[.5065,.2133,.1703],[.5078,.2188,.1698],[.5094,.2302,.1698],[.5099,.2417,.1698],[.5135,.2458,.1708]];
 var XFACE=[];
 function xmDance(Ld){var d=document.createElement("div");d.className="xmdance";d.style.setProperty("--land",Ld+"s");var v=document.createElement("video");v.src="xmelf.mp4";v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.setAttribute("playsinline","");d.appendChild(v);
-  {var f=document.createElement("i");f.className="face";f.style.backgroundImage="url(xmface/"+encodeURIComponent(XM.n)+".jpg)";d.appendChild(f);
+  {var f=document.createElement("i");f.className="face";f.style.backgroundImage="url(xmface/"+encodeURIComponent(XM.n)+".webp)";d.appendChild(f);
     var put=function(t){var q=XFT[Math.floor(t*30000/1001+.5)%XFT.length];f.style.left=q[0]*100+"%";f.style.top=q[1]*100+"%";f.style.width=f.style.height=q[2]*145+"%";};put(0);
     if(v.requestVideoFrameCallback){var cb=function(_,m){put(m.mediaTime);if(d.isConnected)v.requestVideoFrameCallback(cb);};v.requestVideoFrameCallback(cb);}
     else{var ra=function(){put(v.currentTime);if(d.isConnected)requestAnimationFrame(ra);};requestAnimationFrame(ra);}}
