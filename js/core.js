@@ -29,7 +29,13 @@ RED=IRI?iriAt(0):sess.c;
 /* Christmas (xmas.js): the names that start it, and whether it is on in this session (it lasts the rest of the session, through a refresh) */
 var XMN=["katarina","olof","filippa","robben","jack","joe","ruth","chester","george","aileen","semaj","aoife","sally","rachel","sandy","will","giovanni","ray","ollie","billy","tom","jane","bill","nisse","alice","kobey","lucas","dylan","kiran","isabelle","wänglöv","wanglov","edsmyr","jonathan","megan","kate","adam","amelie","david","paloma","vivian","elin","alva","isabel","emma","chris","peter","hannah","laoise","ciara","harry","ella","andrew","hanna","annie","william","amélie","ross","lily","stevie","diarmuid","yosef","samuel","ben","ricardo"],XMD={diarmuid:"Diddler",wanglov:"Wänglöv",amelie:"Amélie","amélie":"Amélie"},XM=null;   /* XMD: how a name is written when it differs from the plain capital (wanglov is for keyboards without å, ä, ö) */
 /* kept only in this tab (sessionStorage), so a new visit always opens without Christmas until a name is typed (Eric, 19 Dec 2026); a refresh in the same tab keeps it */
-try{localStorage.removeItem("ea-xmas");var xmo=JSON.parse(sessionStorage.getItem("ea-xmas"));if(xmo&&xmo.s===sess.start&&XMN.indexOf(xmo.n)>=0)XM={n:xmo.n,t0:-1e4,c0:"255,38,38",tx:1};}catch(_){}
+/* only a refresh keeps it (Eric, 19 Dec 2026: closing the tab and coming back still showed Christmas, since browsers hand a reopened tab its
+   sessionStorage back): it must be a reload, and the page must have been left under 20 s before (stamped as it goes, "ea-xmas-out").
+   A page brought back from the back/forward cache with Christmas on is reloaded without it */
+try{localStorage.removeItem("ea-xmas");var xmo=JSON.parse(sessionStorage.getItem("ea-xmas")),xnv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],xout=+sessionStorage.getItem("ea-xmas-out")||0;
+  if(xmo&&xmo.s===sess.start&&XMN.indexOf(xmo.n)>=0&&xnv&&xnv.type==="reload"&&Date.now()-xout<20000)XM={n:xmo.n,t0:-1e4,c0:"255,38,38",tx:1};else sessionStorage.removeItem("ea-xmas");}catch(_){}
+addEventListener("pagehide",function(){try{if(sessionStorage.getItem("ea-xmas"))sessionStorage.setItem("ea-xmas-out",String(Date.now()));}catch(_){}});
+addEventListener("pageshow",function(e){if(e.persisted&&XM){try{sessionStorage.removeItem("ea-xmas");}catch(_){}location.reload();}});
 if(XM)RED="255,38,38";document.documentElement.style.setProperty("--acc",RED);
 // other things rolled once per session, independently of the colour:
 // the act being filmed (1 of 7), the thing on the desk (1 of 7), a moose (1 session in 100), and, 1 session in 1000, a whale in the sky. Balloons are separate: about 1 in 20 of the people who come up the escalator carries one.
