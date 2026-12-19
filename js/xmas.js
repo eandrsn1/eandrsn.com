@@ -94,7 +94,7 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
     else{var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);l.appendChild(tx);}
     l.appendChild(pen);return l;};
   el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"Love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
-  requestAnimationFrame(function(){el.classList.add("on");});var dn=XFACE.indexOf(XM.n)>=0?xmDance(Ld+.35+(xx?1.5:.75),l3.querySelector(".tx")):null;   /* right after "Love, Eric x", popping in once it is written (Eric, 19 Dec 2026) */   /* only for people whose face we have (Eric, 19 Dec 2026) */
+  requestAnimationFrame(function(){el.classList.add("on");});var dn=XFACE.indexOf(XM.n)>=0?xmDance(Ld+.35+(xx?1.5:.75),el):null;   /* right after "Love, Eric x", popping in once it is written (Eric, 19 Dec 2026) */   /* only for people whose face we have (Eric, 19 Dec 2026) */
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}   /* the elf stays on after the words, until a click (xmDance) */   /* held 10 s after the name lands (Eric, 19 Dec 2026: back from 7) */
 /* the dancing elf (Eric, 19 Dec 2026: "a funny christmas dancing gif, we will add the face of each person to its body during the text"):
@@ -113,10 +113,14 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
     var k=Math.floor((now-t0)/1000*30000/1001)%46,N=sh.naturalWidth/8,q=XFT[k];g.drawImage(sh,(k%8)*N,Math.floor(k/8)*N,N,N,0,0,W,W);
     if(fc.complete&&fc.naturalWidth){var fw=.1729*1.45*q[2]*W;g.save();g.translate(q[0]*W,q[1]*W);g.rotate(q[3]*Math.PI/180);g.drawImage(fc,-fw/2,-fw/2,fw,fw);g.restore();}};
   requestAnimationFrame(draw);document.body.appendChild(d);
-  /* it stands just right of the signature, centred on its line, and follows it as the words float and dodge the star; where the screen
-     has no room to the right it sits under the signature's end instead */
-  var fol=function(){if(!d.isConnected)return;if(!at.isConnected||d.classList.contains("out"))return;var b=at.getBoundingClientRect(),w=d.offsetWidth,gp=Math.max(10,b.height*.35),x=b.right+gp,y=b.top+b.height/2-w/2;
-      if(x+w>innerWidth-8){x=Math.min(innerWidth-8-w,b.right-w);y=b.bottom+gp;}d.style.left=Math.round(Math.max(8,x))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";requestAnimationFrame(fol);};fol();
+  /* placed under "Christmas", to the right of the name and of the "x" of the signature, its right edge lined up with the "s" where the name leaves room, its top just under the line (Eric, 19 Dec 2026:
+     "neatly under christmas, to the right of x, not blocking anything or wasting space"); it follows the words as they float and dodge
+     the star, and stays where it was once they have gone; kept on screen */
+  var R=function(q){var e=at.querySelector(q);return e?e.getBoundingClientRect():null;};
+  var fol=function(){if(!d.isConnected)return;if(!at.isConnected||d.classList.contains("out"))return;requestAnimationFrame(fol);
+      var C=at.querySelectorAll(".l1 .tx"),c=C.length?C[C.length-1].getBoundingClientRect():null,n=R(".l2 .tx"),l=R(".l3 .tx");if(!c||!n||!l)return;
+      var w=d.offsetWidth,gp=Math.max(12,l.height*.3),x=Math.max(Math.max(n.right,l.right)+gp,c.right-w),y=c.bottom+gp*.4;
+      d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
   var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},1700);};document.addEventListener("pointerdown",bye,true);
   requestAnimationFrame(function(){d.classList.add("on");});return d;}
