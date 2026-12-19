@@ -18,6 +18,8 @@ var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.
    the song really gets going (its big hit), where the name lands and the star is fully lit. Both get going properly about 13 s in. */
 var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Christmas Bells" (Mike Franklyn); xmas2: "Christmas Celebration" (PW), levelled to -16.5 LUFS */
 function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
+/* each floating word: period, sideways drift, rise, tilt, start offset */
+var XFL=[[4.1,.025,-.07,-.9,0],[5.3,-.03,-.055,.8,.6],[3.6,.02,-.08,-1.1,.3],[4.7,-.025,-.06,.7,.9]];
 var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays"};   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 /* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
@@ -76,8 +78,14 @@ function xmKid(k,p,dt){if(!XM||XM.t0===null)return false;var e=T-XM.t0,m=k.xm,i;
    they float gently for 10 s before rising away and fading. Underneath, small and written on after the name: "Love, Eric x". */
 function xmasText(){var el=document.createElement("div");el.className="xm";var Ld=XSONG[xmSong()].hit-13;el.style.setProperty("--land",Ld+"s");   /* the name lands on the song's hit */
 
-  var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
-    var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
+  var nw=0,ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
+    var pen=document.createElement("i");pen.className="pen";
+    /* in the big lines each word floats on its own (Eric, 19 Dec 2026: "Merry", "Christmas" and the name drifting a little independently):
+       its own slow drift up and sideways and a slight tilt, each on its own period and starting as the name lands */
+    if(cls==="l1"||cls==="l2"){str.split(" ").forEach(function(wd,i){if(i)l.appendChild(document.createTextNode(" "));var w=document.createElement("span"),q=XFL[nw++%XFL.length];w.className="w";
+        w.style.cssText="--fd:"+q[0]+"s;--fx:"+q[1]+"em;--fy:"+q[2]+"em;--fr:"+q[3]+"deg;--fl:"+(Ld+.2+q[4])+"s";var tx=document.createElement("span");tx.className="tx";tx.textContent=wd;tx.setAttribute("data-t",wd);w.appendChild(tx);l.appendChild(w);});}
+    else{var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);l.appendChild(tx);}
+    l.appendChild(pen);return l;};
   el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"Love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
@@ -199,17 +207,18 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
   /* the bud at the leader's tip while it climbs */
   if(e>.3&&e<7.2){var bud=Q(0,0,H),bk=sm(.3,.8,e)*(1-sm(6.4,7.2,e));g.save();g.globalCompositeOperation="lighter";xmGlowDot(bud,s*XS*.16,LINE,.7*bk);g.restore();fl(.95*bk,false);g.beginPath();g.arc(bud[0],bud[1],Math.max(1.2,s*XS*.03),0,TAU);g.fill();}
   /* the tinsel (Eric, 19 Dec 2026, after his reference): one long silver garland wound round the whole tree from the foot to near the top,
-     lying on the branches in gentle swags. It is a thick fuzzy rope of fine silver strands, each strand its own length, direction and shine,
+     lying on the branches in gentle swags; it starts at the back and finishes on the front, near the top, where it can be seen (Eric, 19 Dec
+     2026: it stopped on the side), its end tapering. It is a thick fuzzy rope of fine silver strands, each strand its own length, direction and shine,
      catching the light slowly; it winds itself on from the bottom up once the tree is still (7.7 to 9.3 s), and fades round the back */
-  var tk2=xmSS(7.7,9.3,e);if(tk2>0){var NT=520,TT=3.4,th2=th+1.9,sl=s*XS,pts2=[];
-    for(k=0;k<=NT;k++){var u=k/NT;if(u>tk2)break;var an=th2+u*TAU*TT,sw=Math.abs(Math.sin(an*2.5)),z=.5+u*3.7-.07*sw,rr=xmEnv(z)*1.05+.02,dx=rr*Math.cos(an),dy=rr*Math.sin(an),f=(Math.cos(an)+Math.sin(an))*.7071;
+  var tk2=xmSS(7.7,9.3,e);if(tk2>0){var NT=520,TT=3.4,th2=th+Math.PI/4-XROT-TT*TAU,sl=s*XS,pts2=[];
+    for(k=0;k<=NT;k++){var u=k/NT;if(u>tk2)break;var an=th2+u*TAU*TT,sw=Math.abs(Math.sin(an*2.5)),z=.5+u*3.8-.07*sw,rr=xmEnv(z)*1.05+.02,dx=rr*Math.cos(an),dy=rr*Math.sin(an),f=(Math.cos(an)+Math.sin(an))*.7071;
       pts2.push({p:Q(dx,dy,z),w:xmSS(-.2,.25,f)*Math.min(1,(tk2-u)*30+.2),k:k});}
     /* the rope's body: a soft silver band under the strands */
     g.save();g.lineCap="round";for(k=1;k<pts2.length;k++){var A2=pts2[k-1],B2=pts2[k],w2=Math.min(A2.w,B2.w);if(w2<=0)continue;g.strokeStyle="rgba(150,156,170,"+(.55*w2)+")";g.lineWidth=sl*.065;g.beginPath();g.moveTo(A2.p[0],A2.p[1]);g.lineTo(B2.p[0],B2.p[1]);g.stroke();}
     /* the strands, in three shades so they are drawn as three paths */
     var SH=["165,170,182","210,214,224","245,247,252"],L2=sl*.058;for(var b2=0;b2<3;b2++){g.lineWidth=Math.max(.6,sl*.008);for(var al=0;al<2;al++){g.beginPath();var any=false;
       for(k=0;k<pts2.length;k++){var q3=pts2[k];if(q3.w<=.5)continue;for(var m=0;m<4;m++){var id=q3.k*4+m;if(Math.floor(rnd(id*1.37+.11)*3)!==b2)continue;var ga=.6+.4*Math.sin(t*.9+id*.77);if((ga>.8)!==(al===1))continue;
-        var dir=rnd(id*2.13+.5)*TAU,ln4=L2*(.5+.7*rnd(id*.91+.3));g.moveTo(q3.p[0],q3.p[1]);g.lineTo(q3.p[0]+Math.cos(dir)*ln4,q3.p[1]+Math.sin(dir)*ln4*.9);any=true;}}
+        var dir=rnd(id*2.13+.5)*TAU,ln4=L2*(.5+.7*rnd(id*.91+.3))*Math.min(1,(NT-q3.k)/14+.35);g.moveTo(q3.p[0],q3.p[1]);g.lineTo(q3.p[0]+Math.cos(dir)*ln4,q3.p[1]+Math.sin(dir)*ln4*.9);any=true;}}
       if(any){g.strokeStyle="rgba("+SH[b2]+","+(al?.95:.6)+")";g.stroke();}}}
     /* a few glints that come and go slowly along it */
     g.globalCompositeOperation="lighter";for(k=0;k<pts2.length;k+=9){var q4=pts2[k];if(q4.w<=.3)continue;var gl2=Math.pow(Math.max(0,Math.sin(t*.8+q4.k*1.91)),6)*q4.w;if(gl2<.05)continue;xmGlow(q4.p,sl*.07,"240,244,255",.55*gl2);}
