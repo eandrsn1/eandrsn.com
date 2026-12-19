@@ -5,15 +5,13 @@
      it is the session's song from then on, so the speaker, films and disco treat it like any other;
    - the accent colour eases to red over 1.6 s (unless it is red already);
    - a big Christmas tree (about 7 m with its star, XS scales it) grows out of the floor at the front left from a stump (see xmTiers), turning as it
-     grows, and comes to rest at 11.4 s; garland lights wind up it from 7.6 s, baubles pop onto the settled branch tips from 8.4 s and swing to rest,
+     grows, and is still by 7.4 s; the lights come on from 7.8 s, baubles pop onto the branch tips from 8.4 s and swing to rest,
      presents drop in and squash from 10.4 s, the star spins on at 12 s;
    - at 13 s, where the song gets going, the star starts to shine and "Merry Christmas <Name>!" rises over the whole site (Alex Brush, loaded only then; chosen
      19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays a full 10 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
    The tree is drawn with the people (sorted by depth), blocked in the walk grid, and visitors come to look at it. In the collapse it rides its piece
    of floor; it is not a solid body there. */
 var XT={x:7.0,y:14.2},XS=1.45,XGOLD="255,190,60",XRED="255,38,38",XROT=2.75*TAU,xmBuf="";
-/* the five tiers, bottom to top: base height, apex height, radius, branch tips */
-var XTIER=[[.45,1.85,1.32,9],[1.15,2.55,1.1,8],[1.85,3.25,.88,7],[2.55,3.95,.66,6],[3.25,4.62,.44,5]];
 /* presents round the foot of the tree: x, y offset of a corner, width, depth, height */
 var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.05,-1.05,.36,.36,.5],[-1.6,-.35,.42,.42,.34]];
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
@@ -51,11 +49,11 @@ function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
 /* "Merry Christmas <Name>!" (Eric, 19 Dec 2026: nicer animated, nicer font, stays 10 s). From 13 s, where the song gets going, each line is
    written on left to right like a pen stroke (a soft-edged mask sweeping across) with a gold spark at the pen's tip, rising a little and coming into
    focus: "Merry Christmas" in 1.2 s, the name from .9 s, finishing on the beat at 14.75 s. Then a glow blooms, a gleam runs across the words, and
-   they float gently for 10 s before rising away and fading. */
+   they float gently for 10 s before rising away and fading. Underneath, small and written on after the name: "love, Eric x". */
 function xmasText(){var el=document.createElement("div");el.className="xm";
   var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
     var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
-  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",.9,.85));document.body.appendChild(el);
+  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",.9,.85));el.appendChild(ln("l3","love, Eric x",2.1,.75));   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},1750+10000);}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
@@ -65,31 +63,32 @@ function xmHull(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];})
   for(i=p.length-1;i>=0;i--){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p[i])<=0)up.pop();up.push(p[i]);}
   up.pop();lo.pop();return lo.concat(up);}
 function xmGlowDot(q,r,col,a){var gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],r);gr.addColorStop(0,"rgba("+col+","+a+")");gr.addColorStop(1,"rgba("+col+",0)");g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],r,0,TAU);g.fill();}
-/* growth curves: smootherstep, and a branch that springs open and settles (about 8% past, then back) */
+/* growth curves */
 function xmSS(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*x*(x*(x*6-15)+10);}
-function xmSpring(u){if(u<=0)return 0;if(u>=1)return 1;return 1-Math.exp(-6*u)*Math.cos(7.5*u)*(1-u*u*u)-(u*u*u)*0;}
-/* how it grows (Eric, 19 Dec 2026: "start as a little stump and grow very beautifully"):
-   0 to .9 s   a stump pushes up out of the floor;
-   .5 to 4 s   a slender stem shoots up from it;
-   from 1 s    the five tiers of branches unfurl round the stem one after another from the bottom, each springing open from pointing up,
-               spreading past its size and settling (3 s each), while the whole tree swells from a sapling to full size and turns,
-               easing in and out, coming to rest at 11.4 s */
-var XTS=[];function xmTiers(e){var sc=.3+.7*xmSS(.6,10.8,e);XTS.length=0;for(var i=0;i<XTIER.length;i++){var q=XTIER[i],u=(e-1-i*1.5)/3,f=xmSpring(u),o=clamp(u*4,0,1);
-  XTS.push({zb:q[0]*sc,za:q[1]*sc,r:q[2]*sc*f,n:q[3],f:f,o:o,end:1+i*1.5+3,R:q[2]*sc});}return sc;}
+/* how it grows (Eric, 19 Dec 2026: "start as a little stump", then "the tree is growing in a cheap way, i want real nice growth"), the way a
+   fir grows rather than a cone being scaled up:
+   0 to .9 s     a stump pushes up out of the floor through a ring of broken earth;
+   .4 to 6.4 s   the leader (the top shoot) climbs from the stump to full height, slow, quick, slow, a bright bud at its tip;
+   as it climbs  each whorl of branches buds where the leader has just passed and grows outwards for 2.2 s, its tips first pointing up
+                 like new shoots and bowing down under their own length as they reach it, glinting while new; the tips are of uneven length,
+                 needles sprouting along the branches as they lengthen; lower whorls start first, so the tree fills out from the bottom up;
+   .3 to 7.4 s   it turns 2.75 times, easing in and out, and is still before any decoration goes on (they used to ride the turn round it) */
+var XTIER=[[.45,1.85,1.32,12],[1.15,2.55,1.1,11],[1.85,3.25,.88,9],[2.55,3.95,.66,8],[3.25,4.62,.44,6]];
+var XTS=[];function xmLead(e){return .55+(4.62-.55)*xmSS(.4,6.4,e);}
+function xmTiers(e){var H=xmLead(e);XTS.length=0;for(var i=0;i<XTIER.length;i++){var q=XTIER[i],bt=.4+6*xmInv((q[0]+.55*(q[1]-q[0])-.55)/(4.62-.55)),u=(e-bt)/2.2,gr=outCubic(clamp(u,0,1)),o=clamp(u*5,0,1);
+  XTS.push({zb:q[0],za:Math.min(q[1],H),r:q[2]*gr,R:q[2],n:q[3],g:gr,u:u,o:o,end:bt+2.2});}return H;}
+/* when the leader passes a height (fraction of its climb): the inverse of smootherstep, found by bisection */
+function xmInv(f){f=clamp(f,0,1);var a=0,b=1;for(var k=0;k<24;k++){var m=(a+b)/2,v=m*m*m*(m*(m*6-15)+10);if(v<f)a=m;else b=m;}return (a+b)/2;}
 /* the outermost surface of the tree at a height, as it is now, for the lights */
 function xmEnv(z){var r=0;for(var i=0;i<XTS.length;i++){var q=XTS[i];if(q.o>0&&z>=q.zb&&z<=q.za)r=Math.max(r,q.r*(q.za-z)/(q.za-q.zb));}return r;}
 function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
   unclip();pf=-1;if(DS!==null){var pi=PCS.indexOf(pcAt(XT.x,XT.y));if(pi>=0)PS(pi);}
-  var sc=xmTiers(e),th=XROT*xmSS(.3,11.4,e),stump=xmBack(clamp(e/.9,0,1)),stem=xmSS(.5,4,e);if(e<0)return;
+  if(e<0)return;var H=xmTiers(e),sc=1,th=XROT*xmSS(.3,7.4,e),stump=xmBack(clamp(e/.9,0,1));
   var Q=function(dx,dy,z){return P(XT.x+dx*XS,XT.y+dy*XS,z*XS);},dep=function(dx,dy){return dx+dy;};
   g.save();g.lineJoin="round";g.lineCap="round";
   /* the floor under it: a glow where it breaks through, then the lights' soft red pool */
-  var fg=.13+.35*(1-sm(6,12,e))*sm(0,.6,e),C0=P(XT.x,XT.y,0);g.save();g.globalCompositeOperation="lighter";g.setTransform(dpr,0,0,dpr*.58,0,C0[1]*dpr*.42);xmGlowDot(C0,s*XS*(.5+1.9*sc*xmSS(0,6,e)),RED,fg);g.restore();
-  /* a ring of earth breaking as the stump comes up */
+  var fg=.13+.35*(1-sm(5,10,e))*sm(0,.6,e),C0=P(XT.x,XT.y,0);g.save();g.globalCompositeOperation="lighter";g.setTransform(dpr,0,0,dpr*.58,0,C0[1]*dpr*.42);xmGlowDot(C0,s*XS*(.5+1.9*xmSS(0,7,e)),RED,fg);g.restore();
   if(e<2.2){var ru=e/2.2;st(.7*(1-ru),false,1);g.beginPath();for(k=0;k<=24;k++){var ak=k/24*TAU,rr0=(.2+.55*Math.sqrt(ru))*(1+.12*Math.sin(k*2.7)),pq=Q(rr0*Math.cos(ak),rr0*Math.sin(ak),0);if(k)g.lineTo(pq[0],pq[1]);else g.moveTo(pq[0],pq[1]);}g.stroke();}
-  /* sparkles spiralling up while it grows: those behind first */
-  var spk=function(front){if(e>12.5)return;for(var q=0;q<40;q++){var b0=.6+q/40*9.6,u=(e-b0)/2.3;if(u<0||u>1)continue;var z=u*4.9*sc,a=th*1.15+q*2.4+u*3.2,rr=xmEnv(z)+.22,dx=rr*Math.cos(a),dy=rr*Math.sin(a);
-    if((dep(dx,dy)>0)!==front)continue;var p=Q(dx,dy,z),al=Math.sin(Math.PI*u)*.9;fl(al,q%3===0);g.beginPath();g.arc(p[0],p[1],(.8+rnd(q*7.1)*1.1)*Math.max(1,s*XS/40),0,TAU);g.fill();}};
   /* presents: each drops in, lands, squashes and springs back, and settles */
   var pres=function(front){for(var q=0;q<XPRES.length;q++){var b=XPRES[q],cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;if((dep(cx,cy)>-.3)!==front)continue;var t0=10.4+q*.32,u=(e-t0)/.42;if(u<=0)continue;
     var z=u<1?(1-u*u)*1.3:0,la=e-t0-.42,sq=u<1?-.08*u:.22*Math.exp(-7*la)*Math.cos(16*la),W0=b[2]*XS,D0=b[3]*XS,H0=b[4]*XS,w=W0*(1+sq*.5),d=D0*(1+sq*.5),h=H0*(1-sq);
@@ -97,35 +96,43 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
     st(.95,true,1.6);line(P(x0+w/2,y0,z+h),P(x0+w/2,y0+d,z+h));line(P(x0,y0+d/2,z+h),P(x0+w,y0+d/2,z+h));
     line(P(x0+w/2,y0+d,z),P(x0+w/2,y0+d,z+h));line(P(x0+w,y0+d/2,z),P(x0+w,y0+d/2,z+h));
     var tc=P(x0+w/2,y0+d/2,z+h),bw=s*XS*.09*xmBack(clamp((u-.6)/.8,0,1));if(bw>0){g.beginPath();g.ellipse(tc[0]-bw*.9,tc[1]-bw*.45,bw,bw*.5,-.4,0,TAU);g.ellipse(tc[0]+bw*.9,tc[1]-bw*.45,bw,bw*.5,.4,0,TAU);g.stroke();}g.globalAlpha=1;}};
-  pres(false);spk(false);
-  /* the stump, then the stem shooting up from it */
-  var tk=.16*(.55+.45*sc)/1.414,tz=.55*stump*(.7+.3*sc),a1=Q(-tk,tk,0),a2=Q(tk,-tk,0),b1=Q(-tk,tk,tz),b2=Q(tk,-tk,tz);g.fillStyle="#050506";path([a1,a2,b2,b1],true);g.fill();st(.9,false,1.1);line(a1,b1);line(a2,b2);
+  pres(false);
+  /* the stump, then the leader climbing from it with a bright bud at its tip */
+  var tk=.16/1.414*(.6+.4*xmSS(.4,6.4,e)),tz=.55*stump,a1=Q(-tk,tk,0),a2=Q(tk,-tk,0),b1=Q(-tk,tk,tz),b2=Q(tk,-tk,tz);g.fillStyle="#050506";path([a1,a2,b2,b1],true);g.fill();st(.9,false,1.1);line(a1,b1);line(a2,b2);
   var cap=[];for(k=0;k<16;k++){var ac=k/16*TAU;cap.push(Q(tk*1.414*Math.cos(ac),tk*1.414*Math.sin(ac),tz));}path(cap,true);g.fill();st(.6,false,.9);g.stroke();
-  if(stem>0){var stT=Math.min(XTIER[4][1]*sc,.55+(XTIER[4][1]*sc-.55)*stem);st(.9,false,1.3);line(Q(0,0,tz),Q(0,0,stT));}
-  /* the tiers, bottom to top, each filled so the one above hides what it covers; baubles hang from the front tips of each, pop on once the tier has
-     settled, swing on their hooks and come to rest */
+  if(e>.4){st(.9,false,1.3);line(Q(0,0,tz),Q(0,0,H));}
+  /* the whorls, bottom to top, each filled so the one above hides what it covers. Baubles hang from the front tips of each and pop on once it
+     has grown, swing a little on their hooks and come to rest */
   var bi=0;
-  for(i=0;i<XTS.length;i++){var TS=XTS[i];if(TS.o<=0){bi+=Math.ceil(TS.n/2);continue;}var zb=TS.zb,za=TS.za,r=Math.max(.02,TS.r),n=TS.n,rot=th+i*.37,ring=[],A=Q(0,0,za),up=1-Math.min(1,TS.f);
-    for(j=0;j<n;j++){var a=rot+j/n*TAU,a2b=a+Math.PI/n;ring.push([r*Math.cos(a),r*Math.sin(a),zb-.14*r+(za-zb)*.6*up]);ring.push([.8*r*Math.cos(a2b),.8*r*Math.sin(a2b),zb+.06*sc+(za-zb)*.6*up]);}
+  for(i=0;i<XTS.length;i++){var TS=XTS[i],nb=Math.ceil(TS.n/2);if(TS.o<=0){bi+=nb;continue;}var zb=TS.zb,za=TS.za,R=TS.R,gr=TS.g,n=TS.n,rot=th+i*.37,ring=[],len=[],A=Q(0,0,za),up=1-gr;
+    for(j=0;j<n;j++){var a=rot+(j+.25*(rnd(i*17+j*3.1)-.5))/n*TAU,a2b=rot+(j+.5)/n*TAU,ln2=.86+.26*rnd(i*31+j*7.7),rr=R*gr*ln2,ln3=(ln2+.86+.26*rnd(i*31+((j+1)%n)*7.7))/2;
+      len.push(ln2);ring.push([rr*Math.cos(a),rr*Math.sin(a),zb+(za-zb)*.75*up-.16*R*ln2*gr*gr]);ring.push([.76*R*gr*ln3*Math.cos(a2b),.76*R*gr*ln3*Math.sin(a2b),zb+.05+(za-zb)*.75*up]);}
     var pr=ring.map(function(q){return Q(q[0],q[1],q[2]);}),hl=xmHull(pr.concat([A]));
     g.globalAlpha=TS.o;g.fillStyle="#050506";path(hl,true);g.fill();
     var ai=hl.indexOf(A);st(.95,false,1.15);if(ai>=0){line(A,hl[(ai+1)%hl.length]);line(A,hl[(ai+hl.length-1)%hl.length]);}
-    for(k=0;k<ring.length;k++){var q1=ring[k],q2=ring[(k+1)%ring.length];if(dep(q1[0]+q2[0],q1[1]+q2[1])>-.1*r)line(pr[k],pr[(k+1)%ring.length]);}
-    st(.4,false,.85);for(k=0;k<ring.length;k+=2)if(dep(ring[k][0],ring[k][1])>.15*r){var m=Q(ring[k][0]*.55,ring[k][1]*.55,zb+(za-zb)*.45);line(A,pr[k]);line(m,Q(ring[k][0]*.62+ring[(k+1)%ring.length][0]*.2,ring[k][1]*.62+ring[(k+1)%ring.length][1]*.2,zb+(za-zb)*.3));}
+    for(k=0;k<ring.length;k++){var q1=ring[k],q2=ring[(k+1)%ring.length];if(dep(q1[0]+q2[0],q1[1]+q2[1])>-.1*R*gr)line(pr[k],pr[(k+1)%ring.length]);}
+    /* the branches, and needles along them that sprout as they lengthen */
+    for(k=0;k<ring.length;k+=2){var tq=ring[k];if(dep(tq[0],tq[1])<=.12*R*gr)continue;st(.42,false,.85);line(A,pr[k]);
+      var hx=-tq[1],hy=tq[0],hl2=Math.hypot(hx,hy)||1,nd=Math.min(1,gr*1.25);hx/=hl2;hy/=hl2;st(.32*nd,false,.75);
+      for(var f2=.34;f2<.95;f2+=.16){var px=tq[0]*f2,py=tq[1]*f2,pz=za+(tq[2]-za)*f2,nl=.11*R*nd*(1.1-f2*.4),P0=Q(px,py,pz);
+        line(P0,Q(px+tq[0]/(R*gr+1e-6)*nl*.7+hx*nl,py+tq[1]/(R*gr+1e-6)*nl*.7+hy*nl,pz-nl*.35));line(P0,Q(px+tq[0]/(R*gr+1e-6)*nl*.7-hx*nl,py+tq[1]/(R*gr+1e-6)*nl*.7-hy*nl,pz-nl*.35));}
+      if(TS.u>0&&TS.u<1.6){var gl=(1-clamp((TS.u-.6)/1,0,1))*.8;g.save();g.globalCompositeOperation="lighter";xmGlowDot(pr[k],s*XS*.07,LINE,gl);g.restore();}}
     g.globalAlpha=1;
-    for(k=0;k<ring.length;k+=2){if((i+k/2)%2)continue;var my=bi++,q=ring[k];if(dep(q[0],q[1])<-.25*r)continue;var ta=Math.max(8.4+my*.16,TS.end-.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
-      var bs=xmBack(u2),br=(.085+.025*rnd(my*3.3))*s*XS*sc*bs,tp2=pr[k],L=s*XS*.13*sc,ph=.55*Math.exp(-3.2*la2)*Math.sin(9*la2+.3)+.035*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
+    for(k=0;k<ring.length;k+=2){if((i+k/2)%2)continue;var my=bi++,q=ring[k];if(dep(q[0],q[1])<-.25*R*gr)continue;var ta=Math.max(8.4+my*.15,TS.end+.6),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
+      var bs=xmBack(u2),br=(.085+.025*rnd(my*3.3))*s*XS*bs,tp2=pr[k],L=s*XS*.13,ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
       st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br,bc[1]-Math.cos(ph)*br]);g.fillStyle="rgba("+(my%3===2?LINE:RED)+",1)";g.beginPath();g.arc(bc[0],bc[1],br,0,TAU);g.fill();st(.9,false,.8);g.stroke();
       fl(.85,false);g.beginPath();g.arc(bc[0]-br*.35,bc[1]-br*.35,br*.22,0,TAU);g.fill();
       if(la2<.55){var fk=la2/.55;for(var sp=0;sp<6;sp++){var sa=sp/6*TAU+my,sd=br*(1.2+2.8*fk);fl(.9*(1-fk),sp%2===0);g.beginPath();g.arc(bc[0]+Math.cos(sa)*sd,bc[1]+Math.sin(sa)*sd,Math.max(.8,s*XS*.012),0,TAU);g.fill();}}}}
-  /* the garland: a red string winds up it from 7.6 s and each light pops on as the string reaches it, with a flash, then twinkles */
-  var gk=sm(7.6,10.6,e);if(gk>0){var NB=36,prev=null;st(.55,true,1);g.beginPath();
-    for(k=0;k<=160;k++){var u=k/160;if(u>gk)break;var z0=(.6+u*3.75)*sc,rr2=xmEnv(z0)*1.02,an=th+u*TAU*3.2,dx2=rr2*Math.cos(an),dy2=rr2*Math.sin(an),p3=Q(dx2,dy2,z0-.04*sc);
+  /* the bud at the leader's tip while it climbs */
+  if(e>.3&&e<7.2){var bud=Q(0,0,H),bk=sm(.3,.8,e)*(1-sm(6.4,7.2,e));g.save();g.globalCompositeOperation="lighter";xmGlowDot(bud,s*XS*.16,LINE,.7*bk);g.restore();fl(.95*bk,false);g.beginPath();g.arc(bud[0],bud[1],Math.max(1.2,s*XS*.03),0,TAU);g.fill();}
+  /* the lights: once the tree is still, a faint red string fades in round it and the lights come on one by one from the bottom up with a flash,
+     then twinkle (Eric, 19 Dec 2026: the decorations swirled round it as it turned) */
+  var gk=sm(7.8,8.6,e);if(gk>0){var NB=36,prev=null;st(.5*gk,true,1);g.beginPath();
+    for(k=0;k<=160;k++){var u=k/160,z0=.6+u*3.75,rr2=xmEnv(z0)*1.02,an=th+u*TAU*3.2,dx2=rr2*Math.cos(an),dy2=rr2*Math.sin(an),p3=Q(dx2,dy2,z0-.04);
       if(rr2>0&&dep(dx2,dy2)>.05*rr2){if(prev)g.lineTo(p3[0],p3[1]);else g.moveTo(p3[0],p3[1]);prev=p3;}else prev=null;}g.stroke();
-    g.save();g.globalCompositeOperation="lighter";for(k=0;k<NB;k++){var u3=(k+.5)/NB;if(u3>gk)break;var z1=(.6+u3*3.75)*sc,rr3=xmEnv(z1)*1.02,an3=th+u3*TAU*3.2,dx3=rr3*Math.cos(an3),dy3=rr3*Math.sin(an3);if(rr3<=0||dep(dx3,dy3)<=.05*rr3)continue;
-      var lb=e-(7.6+3*u3*.98),pop=xmBack(clamp(lb/.3,0,1)),fls=Math.exp(-Math.max(0,lb)*5),p4=Q(dx3,dy3,z1-.04*sc),tw=.55+.45*Math.sin(t*2.6+k*1.7),col=k%2?LINE:RED;
+    g.save();g.globalCompositeOperation="lighter";for(k=0;k<NB;k++){var u3=(k+.5)/NB,lb=e-(8.2+2.2*u3);if(lb<=0)continue;var z1=.6+u3*3.75,rr3=xmEnv(z1)*1.02,an3=th+u3*TAU*3.2,dx3=rr3*Math.cos(an3),dy3=rr3*Math.sin(an3);if(rr3<=0||dep(dx3,dy3)<=.05*rr3)continue;
+      var pop=xmBack(clamp(lb/.3,0,1)),fls=Math.exp(-lb*5),p4=Q(dx3,dy3,z1-.04),tw=.55+.45*Math.sin(t*2.6+k*1.7),col=k%2?LINE:RED;
       xmGlowDot(p4,s*XS*.11*(1+1.6*fls)*pop,col,(.5*tw+.4*fls)*Math.min(1,pop));fl(Math.min(1,.6+.4*tw+fls),!!(k%2===0));g.beginPath();g.arc(p4[0],p4[1],Math.max(1.1,s*XS*.028)*pop,0,TAU);g.fill();}g.restore();}
-  spk(true);
   /* the star (Eric, 19 Dec 2026: better modelled, gold, not the accent): a bevelled five-pointed star of gold, each point two facets, lit and
      shaded, the light moving across them as it turns, on a little gold cap on the tip of the tree. It pops on at 12 s spinning a turn as it grows,
      settles, and starts to shine at 13 s, with the song */
