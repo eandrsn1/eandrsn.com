@@ -105,12 +105,17 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
    no dancer at all */
 var XFT=[[.5182,.2411,.1729],[.5169,.2352,.1745],[.5107,.2305,.1755],[.4992,.2237,.1776],[.4867,.2185,.1797],[.4797,.2188,.1792],[.4776,.2245,.1771],[.4792,.2323,.175],[.4831,.2378,.1734],[.4898,.2398,.1724],[.5003,.2378,.1714],[.5104,.2323,.1708],[.518,.2273,.1714],[.5245,.2245,.1719],[.5286,.224,.1708],[.5292,.2271,.1698],[.5268,.2326,.1703],[.5234,.2365,.1708],[.5203,.2354,.1698],[.5159,.2284,.1682],[.5104,.2188,.1677],[.507,.2107,.1682],[.5065,.2065,.1703],[.5077,.209,.1721],[.5099,.2172,.1719],[.5126,.2275,.1706],[.5146,.2365,.1698],[.5156,.2411,.1708],[.5161,.2396,.1708],[.5148,.2331,.1693],[.512,.2255,.1698],[.5091,.2195,.1714],[.5068,.2182,.1719],[.5044,.2227,.1714],[.5029,.231,.1703],[.5021,.2391,.1698],[.5008,.2424,.1703],[.5005,.2396,.1698],[.5016,.2318,.1677],[.5031,.2224,.1677],[.5052,.2151,.1698],[.5065,.2133,.1703],[.5078,.2188,.1698],[.5094,.2302,.1698],[.5099,.2417,.1698],[.5135,.2458,.1708]];
 var XFACE=["yosef","aoife","kiran","kate","lily","semaj","sandy","aileen"];   /* names with a face photo in xmface/ (Eric, 19 Dec 2026) */
-function xmDance(Ld){var d=document.createElement("div");d.className="xmdance";d.style.setProperty("--land",Ld+"s");var v=document.createElement("video");v.src="xmelf.mp4";v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.setAttribute("playsinline","");d.appendChild(v);
+function xmDance(Ld){var d=document.createElement("div");d.className="xmdance";d.style.setProperty("--land",Ld+"s");var v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload="auto";["muted","playsinline","autoplay","loop"].forEach(function(k){v.setAttribute(k,"");});v.src="xmelf.mp4";d.appendChild(v);
   {var f=document.createElement("i");f.className="face";f.style.backgroundImage="url(xmface/"+encodeURIComponent(XM.n)+".webp)";d.appendChild(f);
     var put=function(t){var q=XFT[Math.floor(t*30000/1001+.5)%XFT.length];f.style.left=q[0]*100+"%";f.style.top=q[1]*100+"%";f.style.width=f.style.height=q[2]*145+"%";};put(0);
     if(v.requestVideoFrameCallback){var cb=function(_,m){put(m.mediaTime);if(d.isConnected)v.requestVideoFrameCallback(cb);};v.requestVideoFrameCallback(cb);}
     else{var ra=function(){put(v.currentTime);if(d.isConnected)requestAnimationFrame(ra);};requestAnimationFrame(ra);}}
-  document.body.appendChild(d);v.play().catch(function(){});requestAnimationFrame(function(){d.classList.add("on");});return d;}
+  document.body.appendChild(d);
+  /* browsers hold back a film that is not on screen yet (the card is see-through until the name lands), and did not start it again when it
+     showed (Eric, 19 Dec 2026: "not playing, you can't even press play"): kept playing by a check every half second while the card is up */
+  var go=function(){if(v.paused||v.ended){var p=v.play();if(p&&p.catch)p.catch(function(){});}};v.addEventListener("canplay",go);d.addEventListener("animationstart",go);
+  var kp=setInterval(function(){if(!d.isConnected){clearInterval(kp);return;}go();},500);go();
+  requestAnimationFrame(function(){d.classList.add("on");});return d;}
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */
 function xmDodge(el){el.style.translate="";var cv=document.getElementById("c").getBoundingClientRect(),sp=P(XT.x,XT.y,4.92*XS),r=s*XS*.42*1.6+10,
