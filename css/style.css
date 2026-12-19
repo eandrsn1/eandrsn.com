@@ -228,3 +228,16 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 @media (hover:none){.cheats{display:none!important}}
 .touch .cheats li.kb{display:none}   /* keyboard-only lines never listed on a touch device */
 @media (prefers-reduced-motion:reduce){.cheats,.cheats li{transition:none}}
+/* Christmas (xmas.js): "Merry Christmas <Name>!" rises over the whole site at 13 s, letter by letter, stays 10 s and fades */
+.xm{position:fixed;inset:0;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  font-family:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;color:#fff;text-align:center;line-height:1;
+  background:radial-gradient(ellipse 60% 45% at 50% 50%,rgba(5,5,6,.62),rgba(5,5,6,0) 75%);opacity:0;transform:translateY(7vh);
+  transition:opacity .9s ease-out,transform 1.8s cubic-bezier(.16,1,.3,1),filter 1.4s}
+.xm.on{opacity:1;transform:none}
+.xm.out{opacity:0;transform:translateY(-5vh);filter:blur(6px);transition:opacity 1.4s ease-in,transform 1.5s ease-in,filter 1.4s}
+.xm .l1{font-size:min(10.5vw,16vh)}
+.xm .l2{font-size:min(13vw,20vh);margin-top:-.08em}
+.xm span{display:inline-block;opacity:0;transform:translateY(.55em) scale(.55) rotate(-9deg);filter:blur(5px);
+  text-shadow:0 0 .1em rgba(var(--acc),.95),0 0 .45em rgba(var(--acc),.6),0 .03em .02em rgba(0,0,0,.7);
+  animation:xmUp .95s cubic-bezier(.2,1.45,.4,1) forwards}
+@keyframes xmUp{to{opacity:1;transform:none;filter:none}}

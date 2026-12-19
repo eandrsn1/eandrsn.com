@@ -25,7 +25,10 @@ var sess=(function(){var now=Date.now(),o=null;try{o=JSON.parse(localStorage.get
 /* the rare eighth colour is iridescent: it drifts through cyan, violet, pink, gold and mint, like oil on water */
 var IRI=sess.c==="iri",IRIS=[[120,230,255],[170,125,255],[255,110,200],[255,200,120],[140,255,190]];
 function iriAt(u){u=((u%1)+1)%1*5;var i=Math.floor(u),f=u-i,a=IRIS[i%5],b=IRIS[(i+1)%5];f=f*f*(3-2*f);return Math.round(a[0]+(b[0]-a[0])*f)+","+Math.round(a[1]+(b[1]-a[1])*f)+","+Math.round(a[2]+(b[2]-a[2])*f);}
-RED=IRI?iriAt(0):sess.c;document.documentElement.style.setProperty("--acc",RED);
+RED=IRI?iriAt(0):sess.c;
+/* Christmas (xmas.js): the names that start it, and whether it is on in this session (it lasts the rest of the session, through a refresh) */
+var XMN=["aileen"],XM=null;try{var xmo=JSON.parse(localStorage.getItem("ea-xmas"));if(xmo&&xmo.s===sess.start&&XMN.indexOf(xmo.n)>=0)XM={n:xmo.n,t0:-1e4,c0:"255,38,38",tx:1};}catch(_){}
+if(XM)RED="255,38,38";document.documentElement.style.setProperty("--acc",RED);
 // other things rolled once per session, independently of the colour:
 // the act being filmed (1 of 7), the thing on the desk (1 of 7), a moose (1 session in 100), and, 1 session in 1000, a whale in the sky. Balloons are separate: about 1 in 20 of the people who come up the escalator carries one.
 function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -85,7 +88,7 @@ function ease(u){return u*u*(3-2*u);}
 function sm(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 function outCubic(u){u=1-u;return 1-u*u*u;}
 function back(u){var c=1.70158*1.4;return u<.5?(Math.pow(2*u,2)*((c+1)*2*u-c))/2:(Math.pow(2*u-2,2)*((c+1)*(u*2-2)+c)+2)/2;}
-function G(i){unclip();g.globalAlpha=1;zo=0;reveal=1;gx=gy=0;pfo=null;pf=DS===null?-1:PF[i];tp=null;if(DS!==null&&pf>=0&&PCS[pf].st===2&&PCS[pf].z<-.5)holeClip();if(IRI&&!reduce)RED=iriAt(T*.11+i*.055);}
+function G(i){unclip();g.globalAlpha=1;zo=0;reveal=1;gx=gy=0;pfo=null;pf=DS===null?-1:PF[i];tp=null;if(DS!==null&&pf>=0&&PCS[pf].st===2&&PCS[pf].z<-.5)holeClip();if(IRI&&!reduce&&!XM)RED=iriAt(T*.11+i*.055);}
 /* touch devices (phone, iPad: no hover, a finger for a pointer) say "tap" where the site says "click". A laptop with a touch screen still has a trackpad, so it keeps "click". */
 /* visitor counts: an event for Umami (cloud.umami.is, Events; Eric, 6 Dec 2026). Nothing personal is sent; it only counts on eandrsn.com
    (the script's data-domains), and does nothing when the script has not loaded or is blocked */

@@ -96,10 +96,10 @@ function comet(t,part,top){
     var OFF=mx+W+400,sxs=g.getTransform?g.getTransform().a:dpr;g.save();g.translate(-OFF,0);g.shadowOffsetX=OFF*sxs;g.shadowOffsetY=0;g.shadowBlur=14;
     for(i=0;i<segs.length;){if(segs[i][2]<=.6){i++;continue;}var n=0,sa=0,sw=0,sk=0;g.beginPath();
       for(gi=i;gi<segs.length&&n<3&&segs[gi][2]>.6;gi++,n++){sg=segs[gi];g.moveTo(sg[0][0],sg[0][1]);g.lineTo(sg[1][0],sg[1][1]);sa+=sg[3];sw+=1.1+1.7*sg[2];sk+=sg[4];}
-      if(IRI)RED=iriAt(T*.11+sk/n*.012);g.shadowColor="rgba("+RED+","+sa/n+")";g.strokeStyle="rgba("+RED+",1)";g.lineWidth=sw/n;g.stroke();i=gi;}
+      if(IRI&&!XM)RED=iriAt(T*.11+sk/n*.012);g.shadowColor="rgba("+RED+","+sa/n+")";g.strokeStyle="rgba("+RED+",1)";g.lineWidth=sw/n;g.stroke();i=gi;}
     g.restore();}
-  glow(0);for(i=0;i<segs.length;i++){sg=segs[i];if(IRI)RED=iriAt(T*.11+sg[4]*.012);st(sg[3],true,1.1+1.7*sg[2]);line(sg[0],sg[1]);}
-  if(IRI)RED=iriAt(T*.11);
+  glow(0);for(i=0;i<segs.length;i++){sg=segs[i];if(IRI&&!XM)RED=iriAt(T*.11+sg[4]*.012);st(sg[3],true,1.1+1.7*sg[2]);line(sg[0],sg[1]);}
+  if(IRI&&!XM)RED=iriAt(T*.11);
   // the tip itself: the brightest point
   if(hp[3]===part&&hp[2]>.02){g.globalAlpha=hp[2];g.shadowColor="rgba("+RED+",1)";g.shadowBlur=lite?0:18;fl(1,true);g.beginPath();g.arc(hp[0],hp[1],2.6,0,TAU);g.fill();g.fill();g.shadowBlur=0;g.fillStyle="rgba(255,255,255,.9)";g.beginPath();g.arc(hp[0],hp[1],1.3,0,TAU);g.fill();g.globalAlpha=1;}
   glow(0);g.lineCap="round";

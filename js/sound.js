@@ -30,8 +30,8 @@ function startSound(){
   /* eight songs (song9 is "Abortion Part I" from the Jesus Camp soundtrack, added 13 Dec 2026: the whole piece, silence to silence, so it loops by fading back in), each cut as a seamless loop (L = loop length in seconds); every visit gets one at random, whatever its colour, and never the one played last time. The rare iridescent session has its own eighth song. */
   var SONGS=[["song1",63.879],["song2",176.684],["song3",30.57],["song4",62.088],["song5",26.833],["song6",88.811],["song7",56.611],["song9",49.95]],sgLast=-1,sgI;try{sgLast=parseInt(localStorage.getItem("ea-song"),10);}catch(_){}
   do{sgI=(RND()*SONGS.length)|0;}while(sgI===sgLast);if(!IRI)try{localStorage.setItem("ea-song",sgI);}catch(_){}
-  var sgNow=IRI?["song8",63.788]:SONGS[sgI];
-  loadSnd(sgNow[0]).then(function(){var b=snd[sgNow[0]];if(!b)return;var sg=AC.createGain(),src=AC.createBufferSource();sgGain=sg;sgSrc=src;sg.gain.value=0;sg.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,1.2);src.buffer=b;src.loop=true;src.loopStart=.15;src.loopEnd=.15+sgNow[1];src.connect(sg);sg.connect(master);src.start(0,.15);});
+  var sgNow=XM?["xmas",110.5]:IRI?["song8",63.788]:SONGS[sgI];
+  loadSnd(sgNow[0]).then(function(){var b=snd[sgNow[0]];if(!b||sgSrc)return;var sg=AC.createGain(),src=AC.createBufferSource();sgGain=sg;sgSrc=src;sg.gain.value=0;sg.gain.setTargetAtTime(musicOff?0:.34,AC.currentTime,1.2);src.buffer=b;src.loop=true;src.loopStart=.15;src.loopEnd=.15+sgNow[1];src.connect(sg);sg.connect(master);src.start(0,.15);});
   loadSnd("ding");[1,2,3,4,5,6].forEach(function(n){loadSnd("confirm"+n);});loadSnd("spin3");loadSnd("spinv");["sw1","sw2","spkon","spkoff","re1","re2","pop","ding2","open1","open2","open3","open4","open5","close2","tvhover"].forEach(loadSnd);
 }
 function setGain(name,v){var gg=gains[name];if(!gg||Math.abs(gg.v-v)<.002)return;gg.v=v;gg.node.gain.setTargetAtTime(v,AC.currentTime,1.1);}
