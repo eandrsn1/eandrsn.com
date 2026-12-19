@@ -32,9 +32,13 @@ function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);x
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{sessionStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
-  trk("christmas",{name:n});xmFont();xmasBlock();xmSnow(false);
+  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);
   var nm=xmSong(),go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd[nm])xmasSong();};
   if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
+/* a bell-tree run, Eric's Epidemic "Musical, Chime, Christmas Bell Tree, Without Windchimes", cut to 5 s and levelled (Eric, 19 Dec 2026):
+   it swells in over about .5 s, so started at 8.2 s it rises as the first baubles pop; and "Musical, Chime, Bright, Chimes 06", cut to 4.5 s, as the
+   tinsel winds on; four cardboard thumps cut from "Objects, Container, Item Pick Up, Cardboard Box, Large, Gameplay" (xmbox1 to 4), quiet, as the presents land; through the interface echo like every sound */
+function xmChime(nm,lv){var b=snd[nm];if(!AC||!b||AC.state!=="running"||vidOn)return;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=lv||.45;src.connect(gn);gn.connect(uiBus);src.start();}
 /* the Christmas song takes the session song's place in its own gain (sgGain), so the speaker, the films and the disco keep working on it */
 function xmasSong(){var n=AC.currentTime,lv=musicOff||pOn||vidOn?0:.34;
   if(!sgGain){sgGain=AC.createGain();sgGain.connect(master);}
@@ -52,6 +56,9 @@ function xmSnow(now){var had=!now&&skyNow.fade>0&&skyNow.kind!=="clear"&&skyNow.
 function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
   if(XM.c0!==XRED){var k=sm(0,1.6,e),a=XM.c0.split(","),b=XRED.split(",");RED=a.map(function(v,i){return Math.round(+v+(b[i]-v)*k);}).join(",");document.documentElement.style.setProperty("--acc",RED);if(k>=1)XM.c0=XRED;}
   if(e>=13&&!XM.tx){XM.tx=1;xmasText();}
+  if(e>=7.6&&!XM.cg){XM.cg=1;if(e<8.1)xmChime("xmtinsel");}   /* a bright chime as the tinsel winds on (7.7 to 9.3 s) */
+  if(e>=8.2&&!XM.ch){XM.ch=1;if(e<8.7)xmChime("xmchime");}
+  for(var q=0;q<XPRES.length;q++){var ld=10.82+q*.32;if(e>=ld-.03&&!((XM.pb||0)&1<<q)){XM.pb=(XM.pb||0)|1<<q;if(e<ld+.25)xmChime("xmbox"+(1+q%4),.2);}}   /* each present lands (10.4 s + .32 s each + .42 s fall) with a quiet cardboard thump, a different one each (the sound files start .03 s before the hit) */   /* the bell tree as the baubles go on (from 8.4 s); not after a refresh, when the tree is already dressed */
   if(DS===null){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;var dx=p.x-XT.x,dy=p.y-XT.y,d=Math.hypot(dx,dy),R0=p.kid?2.4:2.5;if(d<R0&&d>1e-3){p.x=XT.x+dx/d*R0;p.y=XT.y+dy/d*R0;}}}}
 /* children and the tree (Eric, 19 Dec 2026: "a little bit more interested in the christmas tree, they walk up to it and look at the
    presents"). Once the tree is decorated, a child whose parent is within 7.5 of it now and then (a look every 5 to 12 s; nine times in ten
