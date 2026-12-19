@@ -77,6 +77,24 @@ function xmHull(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];})
   for(i=0;i<p.length;i++){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p[i])<=0)lo.pop();lo.push(p[i]);}
   for(i=p.length-1;i>=0;i--){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p[i])<=0)up.pop();up.push(p[i]);}
   up.pop();lo.pop();return lo.concat(up);}
+/* a bauble, after Eric's reference (19 Dec 2026): glass balls in red, green and white, glossy, shaded round, a metal cap with its loop, a bright
+   window highlight, and on some a pattern in a contrasting colour: a glittery snowflake, a swirl, or bands. Each bauble keeps its colour and
+   pattern (by its number); patterns only where the ball is big enough on screen to read */
+var XBC=[["225,32,42","255,120,110","120,8,16"],["22,150,72","110,220,140","6,70,30"],["238,238,242","255,255,255","150,152,165"]];
+function xmBauble(c,r,ph,my){var col=XBC[(my*7+Math.floor(rnd(my*5.1)*3))%3],pat=Math.floor(rnd(my*2.7+.3)*4),x=c[0],y=c[1];
+  var gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.05,x,y,r);gr.addColorStop(0,"rgb("+col[1]+")");gr.addColorStop(.45,"rgb("+col[0]+")");gr.addColorStop(1,"rgb("+col[2]+")");
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  if(r>3.2&&pat){var pc=col[0]==="238,238,242"?"rgba(225,32,42,.9)":"rgba(255,245,235,.85)";g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.strokeStyle=pc;g.lineWidth=Math.max(.6,r*.09);
+    if(pat===1){for(var a=0;a<6;a++){var aa=a*Math.PI/3+.2,cx2=x+r*.1,cy2=y+r*.05,l=r*.5;g.beginPath();g.moveTo(cx2,cy2);g.lineTo(cx2+Math.cos(aa)*l,cy2+Math.sin(aa)*l*.9);g.stroke();
+      g.beginPath();g.moveTo(cx2+Math.cos(aa)*l*.55,cy2+Math.sin(aa)*l*.5);g.lineTo(cx2+Math.cos(aa+.5)*l*.75,cy2+Math.sin(aa+.5)*l*.68);g.stroke();}}
+    else if(pat===2){g.beginPath();g.arc(x-r*.15,y+r*.1,r*.42,Math.PI*.2,Math.PI*1.7);g.stroke();g.beginPath();g.arc(x+r*.38,y-r*.2,r*.26,Math.PI*1.1,Math.PI*2.4);g.stroke();}
+    else{for(var b=-1;b<=1;b++){g.beginPath();g.ellipse(x,y+b*r*.42,r*1.05,r*.22,-.25,0,Math.PI);g.stroke();}}g.restore();}
+  /* rim shade, the window highlight and a small glint */
+  var rg2=g.createRadialGradient(x,y,r*.65,x,y,r);rg2.addColorStop(0,"rgba(0,0,0,0)");rg2.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=rg2;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.fillStyle="rgba(255,255,255,.75)";g.beginPath();g.ellipse(x-r*.38,y-r*.42,r*.26,r*.15,-.7,0,TAU);g.fill();g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.arc(x+r*.42,y+r*.38,r*.08,0,TAU);g.fill();
+  /* the cap: a little metal collar turned with the swing, and its loop */
+  var cw=r*.42,ch=r*.26,ux=-Math.sin(ph),uy=-Math.cos(ph),cx3=x+ux*r*.98,cy3=y+uy*r*.98;g.save();g.translate(cx3,cy3);g.rotate(-ph);var cg=g.createLinearGradient(-cw/2,0,cw/2,0);cg.addColorStop(0,"#8a8f99");cg.addColorStop(.4,"#f2f4f8");cg.addColorStop(1,"#6d727c");
+  g.fillStyle=cg;g.fillRect(-cw/2,-ch,cw,ch);g.strokeStyle="rgba(230,232,238,.9)";g.lineWidth=Math.max(.5,r*.06);g.beginPath();g.arc(0,-ch-r*.1,r*.11,0,TAU);g.stroke();g.restore();}
 /* a soft glow whose brightness falls away smoothly, like light rather than a disc */
 function xmGlow(q,r,col,a){if(a<=0||r<=0)return;var gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],r),c="rgba("+col+",";gr.addColorStop(0,c+a+")");gr.addColorStop(.2,c+(a*.6)+")");gr.addColorStop(.45,c+(a*.22)+")");gr.addColorStop(.7,c+(a*.06)+")");gr.addColorStop(1,c+"0)");g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],r,0,TAU);g.fill();}
 function xmGlowDot(q,r,col,a){var gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],r);gr.addColorStop(0,"rgba("+col+","+a+")");gr.addColorStop(1,"rgba("+col+",0)");g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],r,0,TAU);g.fill();}
@@ -151,12 +169,27 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
       if(TS.u>0&&TS.u<1.4){var gl=(1-xmSS(.4,1.4,TS.u))*xmSS(0,.3,TS.u)*.7;g.save();g.globalCompositeOperation="lighter";xmGlow(pl[j],s*XS*.08,LINE,gl);g.restore();}}
     g.globalAlpha=1;
     for(k=0;k<n;k++){if((i+k)%2)continue;var my=bi++,q=tl[k];if(dep(q[0],q[1])<-.25*rg)continue;var ta=Math.max(8.4+my*.15,TS.end+.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
-      var bs=xmBack(u2),br=(.08+.025*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*.12,ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
-      st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br,bc[1]-Math.cos(ph)*br]);g.fillStyle="rgba("+(my%3===2?LINE:RED)+",1)";g.beginPath();g.arc(bc[0],bc[1],br,0,TAU);g.fill();st(.9,false,.8);g.stroke();
-      fl(.85,false);g.beginPath();g.arc(bc[0]-br*.35,bc[1]-br*.35,br*.22,0,TAU);g.fill();
+      var bs=xmBack(u2),br=(.085+.05*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*.12,ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
+      st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br*1.15,bc[1]-Math.cos(ph)*br*1.15]);xmBauble(bc,br,ph,my);
       if(la2<.55){var fk=la2/.55;for(var sp=0;sp<6;sp++){var sa=sp/6*TAU+my,sdd=br*(1.2+2.8*fk);fl(.9*(1-fk),sp%2===0);g.beginPath();g.arc(bc[0]+Math.cos(sa)*sdd,bc[1]+Math.sin(sa)*sdd,Math.max(.8,s*XS*.012),0,TAU);g.fill();}}}}
   /* the bud at the leader's tip while it climbs */
   if(e>.3&&e<7.2){var bud=Q(0,0,H),bk=sm(.3,.8,e)*(1-sm(6.4,7.2,e));g.save();g.globalCompositeOperation="lighter";xmGlowDot(bud,s*XS*.16,LINE,.7*bk);g.restore();fl(.95*bk,false);g.beginPath();g.arc(bud[0],bud[1],Math.max(1.2,s*XS*.03),0,TAU);g.fill();}
+  /* the tinsel (Eric, 19 Dec 2026, after his reference): one long silver garland wound round the whole tree from the foot to near the top,
+     lying on the branches in gentle swags. It is a thick fuzzy rope of fine silver strands, each strand its own length, direction and shine,
+     catching the light slowly; it winds itself on from the bottom up once the tree is still (7.7 to 9.3 s), and fades round the back */
+  var tk2=xmSS(7.7,9.3,e);if(tk2>0){var NT=520,TT=3.4,th2=th+1.9,sl=s*XS,pts2=[];
+    for(k=0;k<=NT;k++){var u=k/NT;if(u>tk2)break;var an=th2+u*TAU*TT,sw=Math.abs(Math.sin(an*2.5)),z=.5+u*3.7-.07*sw,rr=xmEnv(z)*1.05+.02,dx=rr*Math.cos(an),dy=rr*Math.sin(an),f=(Math.cos(an)+Math.sin(an))*.7071;
+      pts2.push({p:Q(dx,dy,z),w:xmSS(-.2,.25,f)*Math.min(1,(tk2-u)*30+.2),k:k});}
+    /* the rope's body: a soft silver band under the strands */
+    g.save();g.lineCap="round";for(k=1;k<pts2.length;k++){var A2=pts2[k-1],B2=pts2[k],w2=Math.min(A2.w,B2.w);if(w2<=0)continue;g.strokeStyle="rgba(150,156,170,"+(.55*w2)+")";g.lineWidth=sl*.065;g.beginPath();g.moveTo(A2.p[0],A2.p[1]);g.lineTo(B2.p[0],B2.p[1]);g.stroke();}
+    /* the strands, in three shades so they are drawn as three paths */
+    var SH=["165,170,182","210,214,224","245,247,252"],L2=sl*.058;for(var b2=0;b2<3;b2++){g.lineWidth=Math.max(.6,sl*.008);for(var al=0;al<2;al++){g.beginPath();var any=false;
+      for(k=0;k<pts2.length;k++){var q3=pts2[k];if(q3.w<=.5)continue;for(var m=0;m<4;m++){var id=q3.k*4+m;if(Math.floor(rnd(id*1.37+.11)*3)!==b2)continue;var ga=.6+.4*Math.sin(t*.9+id*.77);if((ga>.8)!==(al===1))continue;
+        var dir=rnd(id*2.13+.5)*TAU,ln4=L2*(.5+.7*rnd(id*.91+.3));g.moveTo(q3.p[0],q3.p[1]);g.lineTo(q3.p[0]+Math.cos(dir)*ln4,q3.p[1]+Math.sin(dir)*ln4*.9);any=true;}}
+      if(any){g.strokeStyle="rgba("+SH[b2]+","+(al?.95:.6)+")";g.stroke();}}}
+    /* a few glints that come and go slowly along it */
+    g.globalCompositeOperation="lighter";for(k=0;k<pts2.length;k+=9){var q4=pts2[k];if(q4.w<=.3)continue;var gl2=Math.pow(Math.max(0,Math.sin(t*.8+q4.k*1.91)),6)*q4.w;if(gl2<.05)continue;xmGlow(q4.p,sl*.07,"240,244,255",.55*gl2);}
+    g.restore();}
   /* the lights: once the tree is still, a faint red string fades in round it and the lights come on one by one from the bottom up with a flash,
      then twinkle (Eric, 19 Dec 2026: the decorations swirled round it as it turned) */
   var gk=sm(7.8,8.6,e);if(gk>0){var NB=36,prev=null;st(.5*gk,true,1);g.beginPath();
