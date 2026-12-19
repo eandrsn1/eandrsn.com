@@ -268,6 +268,7 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 /* the dancing elf card (xmDance in xmas.js): bottom right, the player's look, pops in as the name lands */
 .xmdance{position:fixed;z-index:31;left:0;top:0;width:clamp(220px,34vmin,460px);aspect-ratio:1;border:1px solid rgba(var(--acc),.5);border-radius:8px;overflow:hidden;background:#000;box-shadow:0 0 40px rgba(0,0,0,.8),0 0 24px rgba(var(--acc),.2);pointer-events:none;opacity:0;transform:translateY(14px) scale(.9)}
 .xmdance.on{animation:xmPop .5s cubic-bezier(.3,1.5,.5,1) var(--land) both}
-.xmdance.out{opacity:0;transform:translateY(-4vh);filter:blur(5px);transition:opacity 1.5s ease-in,transform 1.6s ease-in,filter 1.5s ease-in;animation:none}
+.xmdance.out{animation:xmFade .7s ease-out both}   /* a click fades it out (Eric, 19 Dec 2026); a transition did nothing here, since dropping the pop-in animation made it vanish at once */
 .xmdance canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes xmFade{from{opacity:1}to{opacity:0}}
 @keyframes xmPop{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}

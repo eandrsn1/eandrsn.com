@@ -122,7 +122,7 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
       var w=d.offsetWidth,gp=Math.max(12,l.height*.3),x=Math.max(Math.max(n.right,l.right)+gp,c.right-w),y=c.bottom+gp*.4;
       d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
-  var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},1700);};document.addEventListener("pointerdown",bye,true);
+  var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
   requestAnimationFrame(function(){d.classList.add("on");});return d;}
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */
