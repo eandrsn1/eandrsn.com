@@ -1,6 +1,6 @@
 "use strict";
 /* Christmas (Eric, 19 Dec 2026). Typing one of the names in XMN (core.js) on a desktop keyboard starts it, once a session, and it lasts for the rest
-   of the session (kept through a refresh: localStorage "ea-xmas", tied to the session's start):
+   of the session (kept through a refresh in the same tab: sessionStorage "ea-xmas", tied to the session's start; a new visit opens without it):
    - the session's song fades out and his Christmas song plays (xmas.mp3, "Christmas Bells" by Mike Franklyn, levelled to -16.5 LUFS like the others);
      it is the session's song from then on, so the speaker, films and disco treat it like any other;
    - the accent colour eases to red over 1.6 s (unless it is red already);
@@ -28,7 +28,7 @@ function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);x
   if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
-  XM={n:n,t0:null,c0:RED,tx:0};try{localStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
+  XM={n:n,t0:null,c0:RED,tx:0};try{sessionStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
   trk("christmas",{name:n});xmFont();xmasBlock();xmSnow(false);
   var nm=xmSong(),go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd[nm])xmasSong();};
   if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
