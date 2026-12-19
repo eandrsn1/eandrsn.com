@@ -103,11 +103,13 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
    xmface/<name>.json holds, for each of the 46 frames, the affine matrix [a,b,c,d,e,f] (canvas transform order) taking that cut onto the elf's face in a 480 px frame: fitted to his landmarks in that frame (so it turns, tilts and scales with him), then grown just enough that it covers all of his skin in every frame ("the faces must fully cover the presenters face").
    Names without a photo (not in XFACE) get no dancer at all */
 var XFACE=["yosef","aoife","kiran","kate","lily","semaj","sandy","aileen","chester","george","robben","isabel","sally","ollie","emma","chris","hannah","peter","paloma","vivian","ben","ricardo","jack","alva","luke","olof","katarina","diarmuid"];   /* names with a face photo in xmface/ (Eric, 19 Dec 2026) */
-function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance";d.style.setProperty("--land",Ld+"s");
-  var cv=document.createElement("canvas"),g=cv.getContext("2d"),sh=new Image(),fc=new Image(),fm=null,t0=performance.now();d.appendChild(cv);fetch("xmface/"+encodeURIComponent(XM.n)+".json").then(function(r){return r.json();}).then(function(m){fm=m;}).catch(function(){});sh.src="xmelf.webp";fc.src="xmface/"+encodeURIComponent(XM.n)+".webp";
+function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance";
+  var cv=document.createElement("canvas"),g=cv.getContext("2d"),sh=new Image(),fc=new Image(),fm=null,shown=false,t0=performance.now();d.appendChild(cv);fetch("xmface/"+encodeURIComponent(XM.n)+".json").then(function(r){return r.json();}).then(function(m){fm=m;}).catch(function(){});sh.src="xmelf.webp";fc.src="xmface/"+encodeURIComponent(XM.n)+".webp";
   /* each frame: the elf's frame from the sheet, then the face with that frame's matrix, drawn together so they never part */
   var fit=function(){var w=Math.round(d.clientWidth*Math.min(devicePixelRatio||1,2));if(w&&cv.width!==w){cv.width=cv.height=w;}};
   var draw=function(now){if(!d.isConnected)return;requestAnimationFrame(draw);fit();var W=cv.width;if(!W||!sh.complete||!sh.naturalWidth)return;
+    /* it fades in smoothly just after the "x" of the signature has been written (Eric, 19 Dec 2026), and never before the elf and the face have both loaded, so its first frame is already the picture */
+    if(!shown){if(now-t0<Ld*1000+150||!fm||!fc.complete||!fc.naturalWidth)return;shown=true;d.classList.add("on");}
     var k=Math.floor((now-t0)/1000*30000/1001)%46,N=sh.naturalWidth/8;g.drawImage(sh,(k%8)*N,Math.floor(k/8)*N,N,N,0,0,W,W);
     if(fm&&fc.complete&&fc.naturalWidth){var m=fm[k];g.save();g.scale(W/480,W/480);g.transform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(fc,0,0);g.restore();}};
   requestAnimationFrame(draw);document.body.appendChild(d);
@@ -121,7 +123,7 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
       d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
   var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
-  requestAnimationFrame(function(){d.classList.add("on");});return d;}
+  return d;}
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */
 function xmDodge(el){el.style.translate="";var cv=document.getElementById("c").getBoundingClientRect(),sp=P(XT.x,XT.y,4.92*XS),r=s*XS*.42*1.6+10,
