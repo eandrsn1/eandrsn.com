@@ -49,11 +49,11 @@ cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"&&panMoved
 
 /* the destroy button: the refresh button's twin, bottom right, there from the moment you enter. One click starts the collapse (as typing destroy
    does) and it fades away quickly; it comes back with the page, when refresh is pressed. Never shown to someone who has asked for reduced motion. */
-(function(){var b=document.getElementById("dz");if(!b)return;if(!reduce)b.classList.add("on");
+(function(){var b=document.getElementById("dz");if(!b)return;if(!reduce&&!XM)b.classList.add("on");   /* Christmas is on (xmas.js): no destroy button for the rest of the session, "we dont wanna destroy christmas" (Eric, 19 Dec 2026) */
   function go(){b.classList.add("gone");setTimeout(function(){b.classList.remove("on");},350);}
   b.addEventListener("pointerenter",function(){dsLoad();});   /* the collapse sounds start loading as the pointer reaches the button (typing destroy was removed, Eric 3 Dec 2026: the button is the only way in) */
-  b.addEventListener("click",function(){go();destroy();});
-  setInterval(function(){if(DS!==null&&b.classList.contains("on")&&!b.classList.contains("gone"))go();},250);})();   /* the room is going by other means (typed): it goes too */
+  b.addEventListener("click",function(){go();if(!XM)destroy();});
+  setInterval(function(){if((DS!==null||XM)&&b.classList.contains("on")&&!b.classList.contains("gone"))go();},250);})();   /* the room is going by other means (typed): it goes too */
 
 /* every link to another site opens in a new tab, the site stays open behind it. The links already say so (target="_blank"); this makes sure
    of it where a browser or a click passed on from the canvas (the phone, the pins) would not. Only if the browser blocks the new tab does the link work as normal. */
