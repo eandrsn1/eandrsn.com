@@ -22,7 +22,7 @@ var xmWait=null;
 function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);xmWait=null;}var hit=null,i,n;
   for(i=0;i<XMN.length;i++){n=XMN[i];if(xmBuf.slice(-n.length)===n&&(!hit||n.length>hit.length))hit=n;
     if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need("xmas");xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
-  if(!hit)return;var longer=XMN.some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});
+  if(!hit)return;var longer=XMN.concat(["christmas"]).some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});   /* "chris" also waits: typing christmas is not Chris */
   if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
@@ -55,7 +55,7 @@ function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
 function xmasText(){var el=document.createElement("div");el.className="xm";
   var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
     var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
-  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",xmCap(XM.n)+"!",.9,.85));document.body.appendChild(el);
+  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",.9,.85));document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},1750+10000);}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
