@@ -7,8 +7,8 @@
    - a big Christmas tree (about 7 m with its star, XS scales it) grows out of the floor at the front left from a stump (see xmTiers), turning as it
      grows, and comes to rest at 11.4 s; garland lights wind up it from 7.6 s, baubles pop onto the settled branch tips from 8.4 s and swing to rest,
      presents drop in and squash from 10.4 s, the star spins on at 12 s;
-   - at 13 s, where the song gets going, the star starts to shine and "Merry Christmas <Name>!" rises over the whole site (Dancing Script bold, loaded only
-     then; Great Vibes made the A of Aileen read as a C), lands on the beat at about 14.8 s, stays 10 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
+   - at 13 s, where the song gets going, the star starts to shine and "Merry Christmas <Name>!" rises over the whole site (Alex Brush, loaded only then; chosen
+     19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays a full 10 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
    The tree is drawn with the people (sorted by depth), blocked in the walk grid, and visitors come to look at it. In the collapse it rides its piece
    of floor; it is not a solid body there. */
 var XT={x:7.0,y:14.2},XS=1.45,XGOLD="255,190,60",XRED="255,38,38",XROT=2.75*TAU,xmBuf="";
@@ -24,7 +24,7 @@ function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);x
     if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need("xmas");xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
   if(!hit)return;var longer=XMN.some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});
   if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
-function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap";document.head.appendChild(l);}
+function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{localStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
   trk("christmas",{name:n});xmFont();xmasBlock();xmSnow(false);
@@ -48,12 +48,16 @@ function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
   if(XM.c0!==XRED){var k=sm(0,1.6,e),a=XM.c0.split(","),b=XRED.split(",");RED=a.map(function(v,i){return Math.round(+v+(b[i]-v)*k);}).join(",");document.documentElement.style.setProperty("--acc",RED);if(k>=1)XM.c0=XRED;}
   if(e>=13&&!XM.tx){XM.tx=1;xmasText();}
   if(DS===null){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;var dx=p.x-XT.x,dy=p.y-XT.y,d=Math.hypot(dx,dy),R0=p.kid?2.4:2.5;if(d<R0&&d>1e-3){p.x=XT.x+dx/d*R0;p.y=XT.y+dy/d*R0;}}}}
-/* "Merry Christmas <Name>!" rises over the whole site letter by letter, the name landing on the beat at about 14.8 s */
-function xmasText(){var el=document.createElement("div");el.className="xm";var l1=document.createElement("div"),l2=document.createElement("div");l1.className="l1";l2.className="l2";
-  var put=function(box,str,d0){for(var i=0;i<str.length;i++){var sp=document.createElement("span");sp.textContent=str[i]===" "?"\u00a0":str[i];sp.style.animationDelay=(d0+i*.045).toFixed(3)+"s";box.appendChild(sp);}};
-  put(l1,"Merry Christmas",0);put(l2,xmCap(XM.n)+"!",.8);el.appendChild(l1);el.appendChild(l2);document.body.appendChild(el);
+/* "Merry Christmas <Name>!" (Eric, 19 Dec 2026: nicer animated, nicer font, stays 10 s). From 13 s, where the song gets going, each line is
+   written on left to right like a pen stroke (a soft-edged mask sweeping across) with a gold spark at the pen's tip, rising a little and coming into
+   focus: "Merry Christmas" in 1.2 s, the name from .9 s, finishing on the beat at 14.75 s. Then a glow blooms, a gleam runs across the words, and
+   they float gently for 10 s before rising away and fading. */
+function xmasText(){var el=document.createElement("div");el.className="xm";
+  var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
+    var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
+  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",xmCap(XM.n)+"!",.9,.85));document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
-  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1600);},11000);}
+  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},1750+10000);}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
 function xmBack(u){var c1=1.9,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);}
 function xmHull(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);},lo=[],up=[],i;
