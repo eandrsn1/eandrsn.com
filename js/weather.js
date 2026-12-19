@@ -21,6 +21,7 @@ function kindAt(k){
 var WXHOLD=600;
 (function(){try{var o=JSON.parse(localStorage.getItem("ea-wx"));if(!o)return;var gone=(Date.now()-o.at)/1000;
   if(gone>=0&&gone<WXHOLD&&["rain","storm","snow","aurora","clear"].indexOf(o.k)>=0)wxOv={kind:o.k,amt:+o.a||0,t0:-gone,dur:WXHOLD,auto:false,from:null};else localStorage.removeItem("ea-wx");}catch(_){}})();
+if(XM)xmSnow(true);   /* Christmas (xmas.js): snow for the rest of the session */
 function weather(t){
   var w=Math.max(0,(Date.now()-sess.start)/1000),k=Math.floor(w/PHASE),u=w-k*PHASE,i,p,forced=PREVIEW[location.hash.slice(1)]||roll.sky;
   var ph=forced?[forced,1]:kindAt(k),fade=forced||reduce?1:clamp(Math.min(u,PHASE-u)/8,0,1),amt=ph[1],kind=ph[0];bolt=0;
