@@ -239,10 +239,10 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
   /* the bud at the leader's tip while it climbs */
   if(e>.3&&e<7.2){var bud=Q(0,0,H),bk=sm(.3,.8,e)*(1-sm(6.4,7.2,e));g.save();g.globalCompositeOperation="lighter";xmGlowDot(bud,s*XS*.16,LINE,.7*bk);g.restore();fl(.95*bk,false);g.beginPath();g.arc(bud[0],bud[1],Math.max(1.2,s*XS*.03),0,TAU);g.fill();}
   /* the tinsel (Eric, 19 Dec 2026, after his reference): one long silver garland wound round the whole tree from the foot to near the top,
-     lying on the branches in gentle swags; it starts at the back and finishes on the front, near the top, where it can be seen (Eric, 19 Dec
-     2026: it stopped on the side), its end tapering. It is a thick fuzzy rope of fine silver strands, each strand its own length, direction and shine,
+     lying on the branches in gentle swags; it finishes near the top, round the back of the tree, out of sight (Eric, 19 Dec 2026: first
+     it stopped on the side, then it ended on the front; now he wants the end hidden behind the tree at the top), its end tapering. It is a thick fuzzy rope of fine silver strands, each strand its own length, direction and shine,
      catching the light slowly; it winds itself on from the bottom up once the tree is still (7.7 to 9.3 s), and fades round the back */
-  var tk2=xmSS(7.7,9.3,e);if(tk2>0){var NT=520,TT=3.4,th2=th+Math.PI/4-XROT-TT*TAU,sl=s*XS,pts2=[];
+  var tk2=xmSS(7.7,9.3,e);if(tk2>0){var NT=520,TT=3.4,th2=th+Math.PI*1.25-XROT-TT*TAU,sl=s*XS,pts2=[];
     for(k=0;k<=NT;k++){var u=k/NT;if(u>tk2)break;var an=th2+u*TAU*TT,sw=Math.abs(Math.sin(an*2.5)),z=.5+u*3.8-.07*sw,rr=xmEnv(z)*1.05+.02,dx=rr*Math.cos(an),dy=rr*Math.sin(an),f=(Math.cos(an)+Math.sin(an))*.7071;
       pts2.push({p:Q(dx,dy,z),w:xmSS(-.2,.25,f)*Math.min(1,(tk2-u)*30+.2),k:k});}
     /* the rope's body: a soft silver band under the strands */
