@@ -20,7 +20,7 @@ var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Chri
 function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
 /* each floating word: period, sideways drift, rise, tilt, start offset */
 var XFL=[[4.1,.025,-.07,-.9,0],[5.3,-.03,-.055,.8,.6],[3.6,.02,-.08,-1.1,.3],[4.7,-.025,-.06,.7,.9]];
-var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays",katarina:"God jul",olof:"God jul"};   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
+var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays",katarina:"God jul",olof:"God jul"};var XMS={katarina:"Önskar Eric x",olof:"Önskar Eric x"};   /* XMS: a different signature for one person (Eric, 19 Dec 2026: his mum and dad get it in Swedish) */   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 /* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
 var xmWait=null;
@@ -93,7 +93,7 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
         w.style.cssText="--fd:"+q[0]+"s;--fx:"+q[1]+"em;--fy:"+q[2]+"em;--fr:"+q[3]+"deg;--fl:"+(Ld+.2+q[4])+"s";var tx=document.createElement("span");tx.className="tx";tx.textContent=wd;tx.setAttribute("data-t",wd);w.appendChild(tx);l.appendChild(w);});}
     else{var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);l.appendChild(tx);}
     l.appendChild(pen);return l;};
-  el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"Love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
+  el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),(XMS[XM.n]||"Love, Eric x")+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});var dn=XFACE.indexOf(XM.n)>=0?xmDance(Ld+.35+(xx?1.5:.75),el):null;   /* right after "Love, Eric x", popping in once it is written (Eric, 19 Dec 2026) */   /* only for people whose face we have (Eric, 19 Dec 2026) */
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}   /* the elf stays on after the words, until a click (xmDance) */   /* held 10 s after the name lands (Eric, 19 Dec 2026: back from 7) */
