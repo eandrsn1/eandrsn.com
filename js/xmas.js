@@ -32,9 +32,15 @@ function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);x
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{sessionStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
-  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");if(xmVoiceFor(n))loadSnd("xmvoice");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);
-  var nm=xmSong(),go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd[nm])xmasSong();};
+  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");if(xmVoiceFor(n))loadSnd("xmvoice");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);XM.g0=T;xmClear();
+  var nm=xmSong(),go=function(){XM.rdy=1;};
   if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
+/* before the tree grows, anyone where it will stand walks off it first (Eric, 19 Dec 2026: they used to be shoved out as it appeared, which
+   looked like a jump). Its floor is blocked at once, so every walker is given a new route round it (someone inside walks to the nearest
+   open spot first); the tree and the song wait until nobody is within reach of it, at most 8 s */
+function xmClear(){adults.forEach(function(a){if(!a||a.state==="gone"||a.state==="rideIn"||a.sit)return;var inn=Math.hypot(a.x-XT.x,a.y-XT.y)<2.75;
+  if(a.state==="walk"&&a.goal)a.path=findPath(a.x,a.y,a.goal.x,a.goal.y);else if(inn)next(a);});}
+function xmFree(){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;if(Math.hypot(p.x-XT.x,p.y-XT.y)<(p.kid?2.45:2.55))return false;}return true;}
 /* a bell-tree run, Eric's Epidemic "Musical, Chime, Christmas Bell Tree, Without Windchimes", cut to 5 s and levelled (Eric, 19 Dec 2026):
    it swells in over about .5 s, so started at 8.2 s it rises as the first baubles pop; and "Musical, Chime, Bright, Chimes 06", cut to 4.5 s, as the
    tinsel winds on; four cardboard thumps cut from "Objects, Container, Item Pick Up, Cardboard Box, Large, Gameplay" (xmbox1 to 4), quiet, as the presents land; through the interface echo like every sound */
@@ -59,7 +65,7 @@ if(XM)xmasBlock();
 /* it snows for the rest of the session (Eric, 19 Dec 2026): a held weather (weather.js) that does not end; what was there fades out first */
 function xmSnow(now){var had=!now&&skyNow.fade>0&&skyNow.kind!=="clear"&&skyNow.kind!=="snow";wxOv={kind:"snow",amt:.8,t0:now?-100:T+(had?3:0),dur:1e9,auto:false,from:now?null:[skyNow.kind,skyNow.amt,skyNow.fade]};try{localStorage.removeItem("ea-wx");}catch(_){}}
 /* every frame, before drawing: the colour, the words, and nobody standing inside the tree */
-function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
+function xmasTick(){if(!XM)return;if(XM.t0===null){if(XM.rdy&&(DS!==null||xmFree()||T-XM.g0>8)){XM.t0=T;if(AC&&snd[xmSong()])xmasSong();}return;}var e=T-XM.t0;
   if(XM.c0!==XRED){var k=sm(0,1.6,e),a=XM.c0.split(","),b=XRED.split(",");RED=a.map(function(v,i){return Math.round(+v+(b[i]-v)*k);}).join(",");document.documentElement.style.setProperty("--acc",RED);if(k>=1)XM.c0=XRED;}
   if(e>=13&&!XM.tx){XM.tx=1;xmasText();}
   if(e>=7.6&&!XM.cg){XM.cg=1;if(e<8.1)xmChime("xmtinsel");}   /* a bright chime as the tinsel winds on (7.7 to 9.3 s) */
