@@ -27,7 +27,7 @@ var IRI=sess.c==="iri",IRIS=[[120,230,255],[170,125,255],[255,110,200],[255,200,
 function iriAt(u){u=((u%1)+1)%1*5;var i=Math.floor(u),f=u-i,a=IRIS[i%5],b=IRIS[(i+1)%5];f=f*f*(3-2*f);return Math.round(a[0]+(b[0]-a[0])*f)+","+Math.round(a[1]+(b[1]-a[1])*f)+","+Math.round(a[2]+(b[2]-a[2])*f);}
 RED=IRI?iriAt(0):sess.c;
 /* Christmas (xmas.js): the names that start it, and whether it is on in this session (it lasts the rest of the session, through a refresh) */
-var XMN=["katarina","olof","filippa","robben","jack","joe","ruth","chester","george","aileen","semaj","aoife","sally","rachel","sandy","will","giovanni"],XM=null;try{var xmo=JSON.parse(localStorage.getItem("ea-xmas"));if(xmo&&xmo.s===sess.start&&XMN.indexOf(xmo.n)>=0)XM={n:xmo.n,t0:-1e4,c0:"255,38,38",tx:1};}catch(_){}
+var XMN=["katarina","olof","filippa","robben","jack","joe","ruth","chester","george","aileen","semaj","aoife","sally","rachel","sandy","will","giovanni","ray","ollie","billy","tom","jane","bill","nisse","alice","kobey","lucas","dylan"],XM=null;try{var xmo=JSON.parse(localStorage.getItem("ea-xmas"));if(xmo&&xmo.s===sess.start&&XMN.indexOf(xmo.n)>=0)XM={n:xmo.n,t0:-1e4,c0:"255,38,38",tx:1};}catch(_){}
 if(XM)RED="255,38,38";document.documentElement.style.setProperty("--acc",RED);
 // other things rolled once per session, independently of the colour:
 // the act being filmed (1 of 7), the thing on the desk (1 of 7), a moose (1 session in 100), and, 1 session in 1000, a whale in the sky. Balloons are separate: about 1 in 20 of the people who come up the escalator carries one.

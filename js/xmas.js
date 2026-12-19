@@ -16,9 +16,13 @@ var XTIER=[[.45,1.85,1.32,9],[1.15,2.55,1.1,8],[1.85,3.25,.88,7],[2.55,3.95,.66,
 /* presents round the foot of the tree: x, y offset of a corner, width, depth, height */
 var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.05,-1.05,.36,.36,.5],[-1.6,-.35,.42,.42,.34]];
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
-function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);
-  for(var i=0;i<XMN.length;i++){var n=XMN[i];if(xmBuf.slice(-n.length)===n){xmasGo(n);return;}
-    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need("xmas");xmFont();}}}   /* the first three letters of a name: fetch the song and the font early */
+/* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
+var xmWait=null;
+function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);xmWait=null;}var hit=null,i,n;
+  for(i=0;i<XMN.length;i++){n=XMN[i];if(xmBuf.slice(-n.length)===n&&(!hit||n.length>hit.length))hit=n;
+    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need("xmas");xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
+  if(!hit)return;var longer=XMN.some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});
+  if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{localStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
