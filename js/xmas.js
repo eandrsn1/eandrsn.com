@@ -20,7 +20,7 @@ var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Chri
 function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
 /* each floating word: period, sideways drift, rise, tilt, start offset */
 var XFL=[[4.1,.025,-.07,-.9,0],[5.3,-.03,-.055,.8,.6],[3.6,.02,-.08,-1.1,.3],[4.7,-.025,-.06,.7,.9]];
-var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays"};   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
+var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays",katarina:"God jul",olof:"God jul"};   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 /* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
 var xmWait=null;
