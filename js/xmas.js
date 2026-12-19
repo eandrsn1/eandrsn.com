@@ -8,7 +8,7 @@
      grows, and is still by 7.4 s; the lights come on from 7.8 s, baubles pop onto the branch tips from 8.4 s and swing to rest,
      presents drop in and squash from 10.4 s, the star spins on at 12 s;
    - at 13 s, where the song gets going, the star starts to shine and "Merry Christmas <Name>!" rises over the whole site (Alex Brush, loaded only then; chosen
-     19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays a full 10 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
+     19 Dec 2026 from twelve scripts for a clear capital: Great Vibes made the A of Aileen read as a C), written on stroke by stroke, lands on the beat at about 14.75 s, stays 7 s and fades. After a refresh the tree, star, red and song are there at once; the words are not.
    The tree is drawn with the people (sorted by depth), blocked in the walk grid, and visitors come to look at it. In the collapse it rides its piece
    of floor; it is not a solid body there. */
 var XT={x:7.0,y:14.2},XS=1.45,XGOLD="255,190,60",XRED="255,38,38",XROT=1.25*TAU,xmBuf="";
@@ -96,7 +96,7 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
   el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"Love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
-  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}
+  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+7000);}   /* held 7 s after the name lands (Eric, 19 Dec 2026; was 10) */
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */
 function xmDodge(el){el.style.translate="";var cv=document.getElementById("c").getBoundingClientRect(),sp=P(XT.x,XT.y,4.92*XS),r=s*XS*.42*1.6+10,
