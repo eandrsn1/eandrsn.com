@@ -40,7 +40,7 @@ function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("
    tinsel winds on; four cardboard thumps cut from "Objects, Container, Item Pick Up, Cardboard Box, Large, Gameplay" (xmbox1 to 4), quiet, as the presents land; through the interface echo like every sound */
 /* Eric's voice recording (xmvoice.mp3, from his "New Recording 4", 19 Dec 2026): plays once as the dancing elf fades in, for everyone with a face except those in XNOV; the echo is in the file
    (two soft repeats, .19 and .38 s, highs rolled off), levelled to -18.5 LUFS and played at .5, a little under the Christmas song ("not too loud"). A click that sends the elf away fades it out with it */
-var XNOV=["hannah","peter","paloma","vivian","robben","kate"],xmVo=null;
+var XNOV=["hannah","peter","paloma","vivian","robben","kate","kiran","isabelle"],xmVo=null;
 function xmVoiceFor(n){return XFACE.indexOf(n)>=0&&XNOV.indexOf(n)<0;}
 function xmVoice(){var b=snd.xmvoice;if(!AC||!b||AC.state!=="running"||vidOn||!XM||!xmVoiceFor(XM.n))return;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=.5;src.connect(gn);gn.connect(master);src.start();xmVo={s:src,g:gn};src.onended=function(){if(xmVo&&xmVo.s===src)xmVo=null;};}
 function xmVoiceStop(){if(!xmVo)return;var v=xmVo;xmVo=null;v.g.gain.setTargetAtTime(0,AC.currentTime,.2);try{v.s.stop(AC.currentTime+1.2);}catch(_){}}

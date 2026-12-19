@@ -4,14 +4,14 @@
 /* act 8: two people in armchairs facing each other across a low table, each with a mic on a boom, mid-conversation */
 /* a closed solid drawn the way the set camera's pieces are (draw.js): a prism, its cross-section sec (points counter-clockwise in u,v) swept
    along w from o; only the faces turned to us are filled (opaque) and only its outline and the rims of its end faces are stroked, so a
-   rounded section reads as a smooth roll. Faces are oriented from the vectors, so a mirrored chair (d<0) still culls the right way */
-function prism(o,u,v,w,sec,a,red){
+   rounded section reads as a smooth roll (sharp: every edge between two faces turned to us is stroked too, for hard-cornered things). Faces are oriented from the vectors, so a mirrored chair (d<0) still culls the right way */
+function prism(o,u,v,w,sec,a,red,sharp){
   var n=sec.length,f0=[],f1=[],k,sv=[];if((u[1]*v[2]-u[2]*v[1])*w[0]+(u[2]*v[0]-u[0]*v[2])*w[1]+(u[0]*v[1]-u[1]*v[0])*w[2]>0)sec=sec.slice().reverse();
   for(k=0;k<n;k++){var X=o[0]+sec[k][0]*u[0]+sec[k][1]*v[0],Y=o[1]+sec[k][0]*u[1]+sec[k][1]*v[1],Z=o[2]+sec[k][0]*u[2]+sec[k][1]*v[2];f0.push(P(X,Y,Z));f1.push(P(X+w[0],Y+w[1],Z+w[2]));}
   function vis(q){var A=0,i2;for(i2=0;i2<q.length;i2++){var p1=q[i2],p2=q[(i2+1)%q.length];A+=p1[0]*p2[1]-p2[0]*p1[1];}return A>0;}
   g.fillStyle="rgb(5,5,6)";st(a,red);var cv0=vis(f0),cv1=vis(f1.slice().reverse());
   g.beginPath();for(k=0;k<n;k++){var k2=(k+1)%n,q=[f0[k],f1[k],f1[k2],f0[k2]];sv.push(vis(q));if(sv[k]){g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.lineTo(q[2][0],q[2][1]);g.lineTo(q[3][0],q[3][1]);g.closePath();}}g.fill();   /* one fill for all the facets: filled one by one their shared edges showed as faint seams */
-  for(k=0;k<n;k++){var k3=(k+1)%n;if(sv[k]!==sv[(k+n-1)%n])line(f0[k],f1[k]);if(sv[k]&&!cv0)line(f0[k],f0[k3]);if(sv[k]&&!cv1)line(f1[k],f1[k3]);}
+  for(k=0;k<n;k++){var k3=(k+1)%n;if(sv[k]!==sv[(k+n-1)%n]||(sharp&&sv[k]))line(f0[k],f1[k]);if(sv[k]&&!cv0)line(f0[k],f0[k3]);if(sv[k]&&!cv1)line(f1[k],f1[k3]);}
   if(cv0){path(f0,true);g.fill();g.stroke();}if(cv1){path(f1,true);g.fill();g.stroke();}
 }
 function rrect(w,h,r,m){var o=[],c=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,1],[-w/2+r,-h/2+r,2],[w/2-r,-h/2+r,3]],i,j;m=m||4;for(i=0;i<4;i++)for(j=0;j<=m;j++){var th=(c[i][2]+j/m)*Math.PI/2;o.push([c[i][0]+r*Math.cos(th),c[i][1]+r*Math.sin(th)]);}return o;}   /* a rounded rectangle, counter-clockwise */
@@ -71,7 +71,7 @@ function actProps(t,w){
   st(.8,false,1.2);
   if(a===0){   /* singer: a mic on a round-based stand, and a wedge monitor at their feet */
     if(w==="mic"){pbOn("mic");p=P(4.15,2.85,0);q=P(4.15,2.85,1.36);g.beginPath();g.ellipse(p[0],p[1],.17*CX*k,.17*SY*k,0,0,TAU);g.stroke();line(p,q);var mc=[q[0]-.2*k,q[1]-.12*k];line(q,mc);st(.95,false,3);line(mc,[mc[0]-.09*k,mc[1]-.03*k]);st(.8,false,1.2);}
-    if(w==="wdg"){pbOn("wdg");box(2.75,3.5,0,.6,.4,.12,.05);path([P(2.75,3.5,.12),P(3.35,3.5,.12),P(3.35,3.75,.34),P(2.75,3.75,.34)],true);g.stroke();line(P(2.75,3.9,.12),P(2.75,3.75,.34));line(P(3.35,3.9,.12),P(3.35,3.75,.34));}pfN();}
+    if(w==="wdg"){pbOn("wdg");st(.8,false,1.2);prism([2.75,3.5,0],[0,1,0],[0,0,1],[.6,0,0],[[0,0],[.4,0],[.4,.12],[.25,.34],[0,.12]],.8,false,true);st(.8,false,1.2);   /* one solid piece, base and sloping top, only the faces turned to us drawn (Eric, 19 Dec 2026: it looked see-through) */}pfN();}
   else if(a===1){if(w!=="kit")return;   /* drum kit: hi-hat, snare, rack tom, floor tom, kick and a crash */
     var bt=DS!==null?0:Math.max(0,Math.sin(t*9));
     pbOn("hh");p=P(2.95,3.05,0);q=P(2.95,3.05,1.02);line(p,q);[[-.14,.06],[.14,.06],[0,-.1]].forEach(function(e){line(p,[p[0]+e[0]*k,p[1]+e[1]*k]);});

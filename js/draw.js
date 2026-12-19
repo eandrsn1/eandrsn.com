@@ -78,12 +78,18 @@ function draw(t){unclip();if(gf&&gfUsed){gf.setTransform(1,0,0,1,0,0);gf.clearRe
   st(.6);var base=P(sbFoot[0],sbFoot[1],.55);[[.1,.55],[-.5,-.2],[.45,-.3]].forEach(function(q){line(base,P(sbFoot[0]+q[0],sbFoot[1]+q[1],0));line(P(sbFoot[0],sbFoot[1],.2),P(sbFoot[0]+q[0]*.55,sbFoot[1]+q[1]*.55,.25));});
   st(.7,false,1.3);line(P(sbFoot[0],sbFoot[1],.2),P(sbFoot[0],sbFoot[1],2.45));
   if(DS!==null&&PB.sbh){pbOn("sbh");sbF=[sbP(-SBh,-SBh,0),sbP(SBh,-SBh,0),sbP(SBh,SBh,0),sbP(-SBh,SBh,0)];sbB=[sbP(-.14,-.14,-.6),sbP(.14,-.14,-.6),sbP(.14,.14,-.6),sbP(-.14,.14,-.6)];}   // the head has parted from the stand
-  if(sbDark){st(.5,false,1.2);path(sbF,true);g.stroke();fl(.04);g.fill();}else{glow(.9);st(1,false,2.2);path(sbF,true);g.stroke();fl(.5);g.fill();glow(0);}
+  /* the head is a closed solid (Eric, 19 Dec 2026: it looked see-through): only the faces turned to us are drawn, culled by their winding on
+     screen as prism() does (each face listed counter-clockwise seen from outside: the lit front as sbF, the back as sbB reversed, side i as
+     B i, B i+1, F i+1, F i); the hidden edges and ribs are no longer drawn */
+  var sbV=function(q){var A=0,i2;for(i2=0;i2<q.length;i2++){var p1=q[i2],p2=q[(i2+1)%q.length];A+=p1[0]*p2[1]-p2[0]*p1[1];}return A>0;},sbS=[],sbFv=sbV(sbF),sbBv=sbV(sbB.slice().reverse());
+  for(i=0;i<4;i++)sbS.push(sbV([sbB[i],sbB[(i+1)%4],sbF[(i+1)%4],sbF[i]]));
+  if(sbFv){if(sbDark){st(.5,false,1.2);path(sbF,true);g.stroke();g.fillStyle=INK;g.fill();fl(.04);g.fill();}else{glow(.9);st(1,false,2.2);path(sbF,true);g.stroke();g.fillStyle=INK;g.fill();fl(.5);g.fill();glow(0);}}
   sbHit=[(sbF[0][0]+sbF[2][0])/2,(sbF[0][1]+sbF[2][1])/2,Math.hypot(sbF[0][0]-sbF[2][0],sbF[0][1]-sbF[2][1])*.5+.5*s];
-  g.fillStyle=INK;for(i=0;i<4;i++){path([sbB[i],sbB[(i+1)%4],sbF[(i+1)%4],sbF[i]],true);g.fill();}
-  st(.65);for(i=0;i<4;i++){line(sbB[i],sbF[i]);line(sbF[i],sbF[(i+1)%4]);}path(sbB,true);g.fillStyle=INK;g.fill();g.stroke();
-  st(.35);for(i=0;i<4;i++){var mb=[(sbB[i][0]+sbB[(i+1)%4][0])/2,(sbB[i][1]+sbB[(i+1)%4][1])/2],mf=[(sbF[i][0]+sbF[(i+1)%4][0])/2,(sbF[i][1]+sbF[(i+1)%4][1])/2];line(mb,mf);}
-  if(!sbDark){glow(.8);st(.95,false,1.2);line(sbF[0],sbF[3]);line(sbF[2],sbF[3]);glow(0);}pfN();
+  g.fillStyle=INK;g.beginPath();for(i=0;i<4;i++)if(sbS[i]){var sq=[sbB[i],sbB[(i+1)%4],sbF[(i+1)%4],sbF[i]];g.moveTo(sq[0][0],sq[0][1]);for(var j2=1;j2<4;j2++)g.lineTo(sq[j2][0],sq[j2][1]);g.closePath();}g.fill();
+  if(sbBv){path(sbB,true);g.fill();}
+  st(.65);for(i=0;i<4;i++)if(sbS[i]){line(sbB[i],sbF[i]);line(sbB[(i+1)%4],sbF[(i+1)%4]);line(sbF[i],sbF[(i+1)%4]);line(sbB[i],sbB[(i+1)%4]);}if(sbBv){path(sbB,true);g.stroke();}
+  st(.35);for(i=0;i<4;i++)if(sbS[i]){var mb=[(sbB[i][0]+sbB[(i+1)%4][0])/2,(sbB[i][1]+sbB[(i+1)%4][1])/2],mf=[(sbF[i][0]+sbF[(i+1)%4][0])/2,(sbF[i][1]+sbF[(i+1)%4][1])/2];line(mb,mf);}
+  if(!sbDark){glow(.8);st(.95,false,1.2);for(i=0;i<4;i++)if(sbS[i]||sbFv)line(sbF[i],sbF[(i+1)%4]);glow(0);}pfN();
 
   /* the speaker is drawn with the people, sorted by depth like them (below), so nobody walking behind it shows through it */
   // big screen (WORK)
