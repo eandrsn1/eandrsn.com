@@ -174,19 +174,20 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
     /* the sides are where the whorl's rim turns away from us, worked out from its mean size, not from whichever branch happens to stick out
        furthest (that jumped from branch to branch as it turned and made the lines flash; Eric, 19 Dec 2026); each lobe of the edge and
        each branch fades in and out smoothly as it turns towards or away from us instead of switching on and off */
-    var rm=0,zr=0;for(j=0;j<n;j++){rm+=Math.hypot(tl[j][0],tl[j][1]);zr+=tl[j][2];}rm/=n;zr/=n;st(.95,false,1.15);line(A,Q(rm*.7071,-rm*.7071,zr));line(A,Q(-rm*.7071,rm*.7071,zr));
+    var sil=[A];for(j=0;j<n;j++){var c0=pv[(j+n-1)%n],c1=pt[j],c2=pv[j];for(var sq=0;sq<6;sq++){var uq=sq/6,a0=(1-uq)*(1-uq),a1=2*uq*(1-uq),a2=uq*uq;sil.push([a0*c0[0]+a1*c1[0]+a2*c2[0],a0*c0[1]+a1*c1[1]+a2*c2[1]]);}}
+    var hl=xmHull(sil),ai=hl.indexOf(A);st(.95,false,1.15);if(ai>=0){line(A,hl[(ai+1)%hl.length]);line(A,hl[(ai+hl.length-1)%hl.length]);}   /* the hull of the edge sampled finely along every lobe, so the sides slide smoothly as it turns and meet the edge exactly (Eric, 19 Dec 2026: lines stuck out past it) */
     for(j=0;j<n;j++){var wv=xmSS(-.6,-.15,dep(tl[j][0],tl[j][1])/(rg+1e-6));if(wv<=0)continue;g.globalAlpha=TS.o*wv;g.beginPath();QC(pv[(j+n-1)%n],pt[j],pv[j]);g.stroke();}g.globalAlpha=TS.o;
     /* branches on the front: arching out from the trunk and bowing to the tip, feathered with needles that sprout as they lengthen, a little
        fan of needles at each tip */
-    var nd=xmSS(.15,.9,gr);
+    var nd=xmSS(.15,.9,gr);g.save();path(hl,true);g.clip();   /* the branches and their needles stay inside the whorl's outline */
     for(j=0;j<n;j++){var tq=tl[j],wb=xmSS(.02,.42,dep(tq[0],tq[1])/(rg+1e-6));if(wb<=0)continue;g.globalAlpha=TS.o*wb;var B0=[0,0,za-.04],BC=[tq[0]*.55,tq[1]*.55,za-(za-tq[2])*.12+.04*R],pb=Q(B0[0],B0[1],B0[2]),pc=Q(BC[0],BC[1],BC[2]);
       st(.45,false,.85);g.beginPath();QC(pb,pc,pl[j]);g.stroke();
-      if(nd>0){var hx=-tq[1],hy=tq[0],hn=Math.hypot(hx,hy)||1,ox=tq[0]/(Math.hypot(tq[0],tq[1])||1),oy=tq[1]/(Math.hypot(tq[0],tq[1])||1);hx/=hn;hy/=hn;st(.3*nd,false,.7);g.beginPath();
+      if(nd>0){var hx=-tq[1],hy=tq[0],hn=Math.hypot(hx,hy)||1,ox=tq[0]/(Math.hypot(tq[0],tq[1])||1),oy=tq[1]/(Math.hypot(tq[0],tq[1])||1);hx/=hn;hy/=hn;st(.22*nd,false,1);   /* needles a touch wider and fainter: a hairline shimmers as it turns */g.beginPath();
         for(var f2=.28;f2<.97;f2+=.09){var w0=(1-f2)*(1-f2),w1=2*f2*(1-f2),w2=f2*f2,px=w0*B0[0]+w1*BC[0]+w2*tq[0],py=w0*B0[1]+w1*BC[1]+w2*tq[1],pz=w0*B0[2]+w1*BC[2]+w2*tq[2],nl=.085*R*nd*(1.15-f2*.5),P0=Q(px,py,pz);
           for(var sd=-1;sd<=1;sd+=2){var P1=Q(px+ox*nl*.75+hx*nl*sd,py+oy*nl*.75+hy*nl*sd,pz-nl*.45);g.moveTo(P0[0],P0[1]);g.lineTo(P1[0],P1[1]);}}g.stroke();
         st(.55*nd,false,.8);g.beginPath();for(var fa=-1;fa<=1;fa++){var fl3=.07*R*nd,P2=Q(tq[0]+ox*fl3+hx*fl3*.6*fa,tq[1]+oy*fl3+hy*fl3*.6*fa,tq[2]-fl3*.3);g.moveTo(pl[j][0],pl[j][1]);g.lineTo(P2[0],P2[1]);}g.stroke();}
       if(TS.u>0&&TS.u<1.4){var gl=(1-xmSS(.4,1.4,TS.u))*xmSS(0,.3,TS.u)*.7;g.save();g.globalCompositeOperation="lighter";xmGlow(pl[j],s*XS*.08,LINE,gl);g.restore();}}
-    g.globalAlpha=1;
+    g.restore();g.globalAlpha=1;
     for(k=0;k<n;k++){if((i+k)%2)continue;var my=bi++,q=tl[k];if(dep(q[0],q[1])<-.25*rg)continue;var ta=Math.max(8.4+my*.15,TS.end+.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
       var bs=xmBack(u2),br=(.085+.05*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*.12,ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
       st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br*1.15,bc[1]-Math.cos(ph)*br*1.15]);xmBauble(bc,br,ph,my);
