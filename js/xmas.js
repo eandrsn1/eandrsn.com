@@ -14,25 +14,29 @@
 var XT={x:7.0,y:14.2},XS=1.45,XGOLD="255,190,60",XRED="255,38,38",XROT=2.75*TAU,xmBuf="";
 /* presents round the foot of the tree: x, y offset of a corner, width, depth, height */
 var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.05,-1.05,.36,.36,.5],[-1.6,-.35,.42,.42,.34]];
+/* the two Christmas songs, half the sessions each, chosen by the session's seed so a refresh keeps it (Eric, 19 Dec 2026): loop length, and when
+   the song really gets going (its big hit), where the name lands and the star is fully lit. Both get going properly about 13 s in. */
+var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Christmas Bells" (Mike Franklyn); xmas2: "Christmas Celebration" (PW), levelled to -16.5 LUFS */
+function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
 function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 /* a name that begins a longer one (bill, billy) waits .8 s for the next key before it counts; the longest name typed wins */
 var xmWait=null;
 function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);xmWait=null;}var hit=null,i,n;
   for(i=0;i<XMN.length;i++){n=XMN[i];if(xmBuf.slice(-n.length)===n&&(!hit||n.length>hit.length))hit=n;
-    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need("xmas");xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
+    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need(xmSong());xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
   if(!hit)return;var longer=XMN.concat(["christmas"]).some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});   /* "chris" also waits: typing christmas is not Chris */
   if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{localStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
   trk("christmas",{name:n});xmFont();xmasBlock();xmSnow(false);
-  var go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd.xmas)xmasSong();};
-  if(AC){(snd.xmas?Promise.resolve():loadSnd("xmas")).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
+  var nm=xmSong(),go=function(){if(XM.t0!==null)return;XM.t0=T;if(AC&&snd[nm])xmasSong();};
+  if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
 /* the Christmas song takes the session song's place in its own gain (sgGain), so the speaker, the films and the disco keep working on it */
 function xmasSong(){var n=AC.currentTime,lv=musicOff||pOn||vidOn?0:.34;
   if(!sgGain){sgGain=AC.createGain();sgGain.connect(master);}
   if(sgSrc){var old=sgSrc,fo=AC.createGain();fo.gain.value=1;try{old.disconnect();}catch(_){}old.connect(fo);fo.connect(sgGain);fo.gain.setTargetAtTime(0,n,.18);try{old.stop(n+1.5);}catch(_){}}
-  var src=AC.createBufferSource();src.buffer=snd.xmas;src.loop=true;src.loopStart=.15;src.loopEnd=.15+110.5;src.connect(sgGain);src.start(n,.15);sgSrc=src;
+  var src=AC.createBufferSource();var nm=xmSong();src.buffer=snd[nm];src.loop=true;src.loopStart=.15;src.loopEnd=.15+XSONG[nm].L;src.connect(sgGain);src.start(n,.15);sgSrc=src;
   sgGain.gain.cancelScheduledValues(n);sgGain.gain.setValueAtTime(lv,n);}
 /* the tree's floor is blocked for walkers, and five places round it are a new exhibit */
 function xmasBlock(){var ix,iy;for(iy=0;iy<NY;iy++)for(ix=0;ix<NX;ix++){var x=(ix+.5)*c,y=(iy+.5)*c;if(Math.hypot(x-XT.x,y-XT.y)<2.6)walk[ix+iy*NX]=0;}
@@ -50,12 +54,13 @@ function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
    written on left to right like a pen stroke (a soft-edged mask sweeping across) with a gold spark at the pen's tip, rising a little and coming into
    focus: "Merry Christmas" in 1.2 s, the name from .9 s, finishing on the beat at 14.75 s. Then a glow blooms, a gleam runs across the words, and
    they float gently for 10 s before rising away and fading. Underneath, small and written on after the name: "love, Eric x". */
-function xmasText(){var el=document.createElement("div");el.className="xm";
+function xmasText(){var el=document.createElement("div");el.className="xm";var Ld=XSONG[xmSong()].hit-13;el.style.setProperty("--land",Ld+"s");   /* the name lands on the song's hit */
+
   var ln=function(cls,str,d0,dur){var l=document.createElement("div");l.className="ln "+cls;l.style.setProperty("--d0",d0+"s");l.style.setProperty("--dw",dur+"s");
     var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
-  el.appendChild(ln("l1","Merry Christmas",0,1.2));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",.9,.85));el.appendChild(ln("l3","love, Eric x",2.1,.75));   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
+  el.appendChild(ln("l1","Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));el.appendChild(ln("l3","love, Eric x",Ld+.35,.75));   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
-  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},1750+10000);}
+  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},Ld*1000+10000);}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
 function xmBack(u){var c1=1.9,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);}
 function xmHull(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);},lo=[],up=[],i;
@@ -136,7 +141,7 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
   /* the star (Eric, 19 Dec 2026: better modelled, gold, not the accent): a bevelled five-pointed star of gold, each point two facets, lit and
      shaded, the light moving across them as it turns, on a little gold cap on the tip of the tree. It pops on at 12 s spinning a turn as it grows,
      settles, and starts to shine at 13 s, with the song */
-  var su=clamp((e-12)/.6,0,1);if(su>0){var sz=(4.62+.3)*sc,SC=Q(0,0,sz),SR=s*XS*.42*sc*xmBack(su),sh=sm(13,14.6,e),pl=1+.05*Math.sin(t*3.1)*sh,spin=(1-outCubic(su))*TAU+.12*Math.sin(t*.7)*sh,cs=Math.cos(spin),pts=[],gd=function(c,a){return "rgba("+c+","+a+")";};
+  var su=clamp((e-12)/.6,0,1);if(su>0){var sz=(4.62+.3)*sc,SC=Q(0,0,sz),SR=s*XS*.42*sc*xmBack(su),sh=sm(13,XSONG[xmSong()].hit-.15,e),pl=1+.05*Math.sin(t*3.1)*sh,spin=(1-outCubic(su))*TAU+.12*Math.sin(t*.7)*sh,cs=Math.cos(spin),pts=[],gd=function(c,a){return "rgba("+c+","+a+")";};
     var Gl="255,236,170",Gm="244,190,60",Gd="170,112,16",Gk="110,70,10";
     if(sh>0){g.save();g.globalCompositeOperation="lighter";xmGlowDot(SC,SR*(3.4+.5*Math.sin(t*2.2))*sh,XGOLD,.42*sh);xmGlowDot(SC,SR*1.6*sh,"255,250,225",.4*sh);
       for(k=0;k<12;k++){var ra=t*.25+k*TAU/12,rl=SR*(1.4+.9*(k%2)+.35*Math.sin(t*3+k))*sh;g.strokeStyle=gd(k%2?XGOLD:"255,248,220",.55*sh*(k%2?.7:1));g.lineWidth=1.1;line([SC[0]+Math.cos(ra)*SR*.75,SC[1]+Math.sin(ra)*SR*.75],[SC[0]+Math.cos(ra)*(SR*.75+rl),SC[1]+Math.sin(ra)*(SR*.75+rl)]);}g.restore();}

@@ -242,11 +242,11 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 .xm .l3{font-size:min(4.2vw,6.4vh);margin-top:-.55em;margin-left:5em}
 .xm .l3 .tx{text-shadow:0 0 .1em rgba(var(--acc),.8),0 0 .35em rgba(var(--acc),.4),0 .03em .02em rgba(0,0,0,.7)}
 .xm .tx{display:inline-block;position:relative;text-shadow:0 0 .08em rgba(var(--acc),.9),0 0 .4em rgba(var(--acc),.5),0 .03em .02em rgba(0,0,0,.7)}
-.xm.on .tx{animation:xmBloom 1.6s ease-out 1.75s both}
+.xm.on .tx{animation:xmBloom 1.6s ease-out var(--land,1.75s) both}
 .xm .tx::after{content:attr(data-t);position:absolute;inset:0;color:transparent;text-shadow:none;
   background:linear-gradient(100deg,transparent 35%,rgba(255,236,170,.95) 48%,#fff 50%,rgba(255,236,170,.95) 52%,transparent 65%) no-repeat;background-size:300% 100%;background-position:120% 0;
   -webkit-background-clip:text;background-clip:text}
-.xm.on .tx::after{animation:xmGleam 1.3s ease-in-out 1.8s both}
+.xm.on .tx::after{animation:xmGleam 1.3s ease-in-out calc(var(--land,1.75s) + .05s) both}
 .xm .pen{position:absolute;top:56%;left:0;width:.16em;height:.16em;margin:-.08em 0 0 -.08em;border-radius:50%;opacity:0;
   background:radial-gradient(circle,#fff 0,rgba(255,226,150,.95) 30%,rgba(255,190,60,0) 70%);box-shadow:0 0 .25em .08em rgba(255,200,90,.8)}
 .xm.on .pen{animation:xmPen var(--dw) cubic-bezier(.45,.05,.4,1) var(--d0) forwards}
