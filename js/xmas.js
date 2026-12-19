@@ -61,7 +61,16 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
     var tx=document.createElement("span");tx.className="tx";tx.textContent=str;tx.setAttribute("data-t",str);var pen=document.createElement("i");pen.className="pen";l.appendChild(tx);l.appendChild(pen);return l;};
   el.appendChild(ln("l1","Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),"love, Eric x"+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});
-  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},1700);},Ld*1000+10000);}
+  xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
+  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}
+/* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
+   shortest way, sideways or down or up, that clears it and keeps them on screen */
+function xmDodge(el){el.style.translate="";var cv=document.getElementById("c").getBoundingClientRect(),sp=P(XT.x,XT.y,4.92*XS),r=s*XS*.42*1.6+10,
+    S={l:cv.left+sp[0]-r,r:cv.left+sp[0]+r,t:cv.top+sp[1]-r,b:cv.top+sp[1]+r},R=[].map.call(el.querySelectorAll(".tx"),function(x){var b=x.getBoundingClientRect(),f=parseFloat(getComputedStyle(x).fontSize)||0;return {left:b.left-.3*f,right:b.right+.15*f,top:b.top-.05*f,bottom:b.bottom};});   /* the script's swashes reach past the letters' box, the M's furthest */
+  var hit=function(dx,dy){return R.some(function(q){return q.left+dx<S.r&&q.right+dx>S.l&&q.top+dy<S.b&&q.bottom+dy>S.t;});};if(!hit(0,0))return;
+  var L=Math.min.apply(0,R.map(function(q){return q.left;})),Rt=Math.max.apply(0,R.map(function(q){return q.right;})),Tp=Math.min.apply(0,R.map(function(q){return q.top;})),Bt=Math.max.apply(0,R.map(function(q){return q.bottom;})),best=null;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){for(var k=4;k<=innerHeight;k+=4){var dx=d[0]*k,dy=d[1]*k;if(L+dx<4||Rt+dx>innerWidth-4||Tp+dy<4||Bt+dy>innerHeight-4)break;if(!hit(dx,dy)){if(!best||k<best[2])best=[dx,dy,k];break;}}});
+  if(best)el.style.translate=best[0]+"px "+best[1]+"px";}
 /* ---------- drawing: called from draw.js as an item of the depth-sorted list ---------- */
 function xmBack(u){var c1=1.9,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);}
 function xmHull(p){p=p.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);},lo=[],up=[],i;
@@ -122,15 +131,18 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
     /* the lowest point of each lobe, where the branch ends and a bauble hangs: halfway along the curve */
     for(j=0;j<n;j++){var v0=vals[(j+n-1)%n],v1=vals[j],tq0=tips[j];tl.push([.25*v0[0]+.5*tq0[0]+.25*v1[0],.25*v0[1]+.5*tq0[1]+.25*v1[1],.25*v0[2]+.5*tq0[2]+.25*v1[2]]);}
     var pl=tl.map(function(q){return Q(q[0],q[1],q[2]);});
-    g.globalAlpha=TS.o;g.fillStyle="#050506";
-    for(j=0;j<n;j++){var vp=pv[(j+n-1)%n];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(vp[0],vp[1]);g.quadraticCurveTo(pt[j][0],pt[j][1],pv[j][0],pv[j][1]);g.closePath();g.fill();}
+    g.globalAlpha=TS.o;g.fillStyle="#050506";g.strokeStyle="#050506";g.lineWidth=1.3;
+    for(j=0;j<n;j++){var vp=pv[(j+n-1)%n];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(vp[0],vp[1]);g.quadraticCurveTo(pt[j][0],pt[j][1],pv[j][0],pv[j][1]);g.closePath();g.fill();g.stroke();}   /* stroked in the same black so no hairline seam between pieces lets the lines behind flicker through */
     /* the outline: the two sides down from the top, then the scalloped front edge */
-    var hl=xmHull(pl.concat([A])),ai=hl.indexOf(A);st(.95,false,1.15);if(ai>=0){line(A,hl[(ai+1)%hl.length]);line(A,hl[(ai+hl.length-1)%hl.length]);}
-    g.beginPath();for(j=0;j<n;j++){var q1=tips[j];if(dep(q1[0],q1[1])>-.2*rg)QC(pv[(j+n-1)%n],pt[j],pv[j]);}g.stroke();
+    /* the sides are where the whorl's rim turns away from us, worked out from its mean size, not from whichever branch happens to stick out
+       furthest (that jumped from branch to branch as it turned and made the lines flash; Eric, 19 Dec 2026); each lobe of the edge and
+       each branch fades in and out smoothly as it turns towards or away from us instead of switching on and off */
+    var rm=0,zr=0;for(j=0;j<n;j++){rm+=Math.hypot(tl[j][0],tl[j][1]);zr+=tl[j][2];}rm/=n;zr/=n;st(.95,false,1.15);line(A,Q(rm*.7071,-rm*.7071,zr));line(A,Q(-rm*.7071,rm*.7071,zr));
+    for(j=0;j<n;j++){var wv=xmSS(-.6,-.15,dep(tl[j][0],tl[j][1])/(rg+1e-6));if(wv<=0)continue;g.globalAlpha=TS.o*wv;g.beginPath();QC(pv[(j+n-1)%n],pt[j],pv[j]);g.stroke();}g.globalAlpha=TS.o;
     /* branches on the front: arching out from the trunk and bowing to the tip, feathered with needles that sprout as they lengthen, a little
        fan of needles at each tip */
     var nd=xmSS(.15,.9,gr);
-    for(j=0;j<n;j++){var tq=tl[j];if(dep(tq[0],tq[1])<=.1*rg)continue;var B0=[0,0,za-.04],BC=[tq[0]*.55,tq[1]*.55,za-(za-tq[2])*.12+.04*R],pb=Q(B0[0],B0[1],B0[2]),pc=Q(BC[0],BC[1],BC[2]);
+    for(j=0;j<n;j++){var tq=tl[j],wb=xmSS(.02,.42,dep(tq[0],tq[1])/(rg+1e-6));if(wb<=0)continue;g.globalAlpha=TS.o*wb;var B0=[0,0,za-.04],BC=[tq[0]*.55,tq[1]*.55,za-(za-tq[2])*.12+.04*R],pb=Q(B0[0],B0[1],B0[2]),pc=Q(BC[0],BC[1],BC[2]);
       st(.45,false,.85);g.beginPath();QC(pb,pc,pl[j]);g.stroke();
       if(nd>0){var hx=-tq[1],hy=tq[0],hn=Math.hypot(hx,hy)||1,ox=tq[0]/(Math.hypot(tq[0],tq[1])||1),oy=tq[1]/(Math.hypot(tq[0],tq[1])||1);hx/=hn;hy/=hn;st(.3*nd,false,.7);g.beginPath();
         for(var f2=.28;f2<.97;f2+=.09){var w0=(1-f2)*(1-f2),w1=2*f2*(1-f2),w2=f2*f2,px=w0*B0[0]+w1*BC[0]+w2*tq[0],py=w0*B0[1]+w1*BC[1]+w2*tq[1],pz=w0*B0[2]+w1*BC[2]+w2*tq[2],nl=.085*R*nd*(1.15-f2*.5),P0=Q(px,py,pz);
