@@ -137,7 +137,7 @@ ol.work .opts button:hover,ol.work .opts button:focus-visible{background:var(--t
    automatic full screen on a phone held sideways */
 .player video:fullscreen,.player:fullscreen video{object-fit:contain}
 .player video:-webkit-full-screen,.player:-webkit-full-screen video{object-fit:contain}
-.player .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 15px/1 var(--mono);letter-spacing:.2em;color:var(--tally)}
+.player .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 max(12px,1.1vmin)/1 var(--mono);letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--tally)}
 .player.ready .pct{display:none}
 .player .ui{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 14px;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .25s;font:400 11px/1 var(--mono);color:#fff}
 .player .x{position:absolute;top:12px;right:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font:400 11px/1 var(--mono);letter-spacing:.12em;cursor:pointer;opacity:0;transition:opacity .25s}
