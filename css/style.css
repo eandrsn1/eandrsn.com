@@ -264,3 +264,11 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
   25%{text-shadow:0 0 .14em #fff,0 0 .7em rgba(var(--acc),.95),0 0 1.4em rgba(255,200,90,.45),0 .03em .02em rgba(0,0,0,.7)}
   100%{text-shadow:0 0 .08em rgba(var(--acc),.9),0 0 .4em rgba(var(--acc),.5),0 .03em .02em rgba(0,0,0,.7)}}
 @keyframes xmGleam{0%{background-position:120% 0}100%{background-position:-20% 0}}
+
+/* the dancing elf card (xmDance in xmas.js): bottom right, the player's look, pops in as the name lands */
+.xmdance{position:fixed;z-index:31;right:max(24px,3vmin);bottom:max(24px,3vmin);width:clamp(140px,24vmin,300px);aspect-ratio:1;border:1px solid rgba(var(--acc),.5);border-radius:8px;overflow:hidden;background:#000;box-shadow:0 0 40px rgba(0,0,0,.8),0 0 24px rgba(var(--acc),.2);pointer-events:none;opacity:0;transform:translateY(14px) scale(.9)}
+.xmdance.on{animation:xmPop .5s cubic-bezier(.3,1.5,.5,1) var(--land) both}
+.xmdance.out{opacity:0;transform:translateY(-4vh);filter:blur(5px);transition:opacity 1.5s ease-in,transform 1.6s ease-in,filter 1.5s ease-in;animation:none}
+.xmdance video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xmdance .face{position:absolute;transform:translate(-50%,-50%);background:center/cover no-repeat;border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 78%,transparent 100%);mask:radial-gradient(closest-side,#000 78%,transparent 100%)}
+@keyframes xmPop{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
