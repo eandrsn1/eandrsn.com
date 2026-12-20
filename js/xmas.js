@@ -17,7 +17,7 @@ var XPRES=[[.55,.75,.48,.48,.36],[1.2,-.05,.4,.55,.44],[-.55,1.25,.55,.4,.3],[1.
 /* the two Christmas songs, half the sessions each, chosen by the session's seed so a refresh keeps it (Eric, 19 Dec 2026): loop length, and when
    the song really gets going (its big hit), where the name lands and the star is fully lit. Both get going properly about 13 s in. */
 var XSONG={xmas:{L:110.5,hit:14.75},xmas2:{L:197.5,hit:14.26}};   /* xmas: "Christmas Bells" (Mike Franklyn); xmas2: "Christmas Celebration" (PW), levelled to -16.5 LUFS */
-function xmSong(){return rnd(sess.seed*.037+91)<.5?"xmas2":"xmas";}
+function xmSong(){return "xmas2";}   /* only "Christmas Celebration", the one with drums (Eric, 20 Dec 2026); xmas.mp3 is no longer played */
 /* each floating word: period, sideways drift, rise, tilt, start offset */
 var XFL=[[4.1,.025,-.07,-.9,0],[5.3,-.03,-.055,.8,.6],[3.6,.02,-.08,-1.1,.3],[4.7,-.025,-.06,.7,.9]];
 var XMX={annie:"145k is so much!"},XMG={yosef:"Happy Holidays",katarina:"God jul",olof:"God jul"};var XMS={katarina:"Önskar Eric x",olof:"Önskar Eric x"};   /* XMS: a different signature for one person (Eric, 19 Dec 2026: his mum and dad get it in Swedish) */   /* XMG: a different greeting for one person (Eric, 19 Dec 2026: Yosef is Muslim) */   /* a few words for one person, beside "Love, Eric x" */
