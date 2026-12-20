@@ -145,7 +145,12 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
       if(mode===2){x=Math.max(l.right+gp,c.right-w,n.left+n.width*.55);y=Math.max(y,n.bottom+gN*.45);}
       d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";if(d.classList.contains("on"))d._fx=1;};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
-  var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");xmVoiceStop();setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
+  /* it can be dragged anywhere on the screen, and clicking it does nothing else; a click anywhere but on it sends it away (Eric, 20 Dec 2026) */
+  var dg=null;d.addEventListener("pointerdown",function(ev){if(!d.classList.contains("on")||ev.button>0)return;ev.preventDefault();ev.stopPropagation();dg={x:ev.clientX,y:ev.clientY,l:parseFloat(d.style.left)||0,t:parseFloat(d.style.top)||0,id:ev.pointerId};try{d.setPointerCapture(ev.pointerId);}catch(_){}d.classList.add("drag");});
+  d.addEventListener("pointermove",function(ev){if(!dg||ev.pointerId!==dg.id)return;var w=d.offsetWidth;d.style.left=Math.round(Math.max(8-w*.5,Math.min(innerWidth-8-w*.5,dg.l+ev.clientX-dg.x)))+"px";d.style.top=Math.round(Math.max(8-w*.5,Math.min(innerHeight-8-w*.5,dg.t+ev.clientY-dg.y)))+"px";});
+  var dEnd=function(ev){if(!dg||ev.pointerId!==dg.id)return;dg=null;d.classList.remove("drag");};d.addEventListener("pointerup",dEnd);d.addEventListener("pointercancel",dEnd);
+  ["click","mousedown","mouseup"].forEach(function(n){d.addEventListener(n,function(ev){ev.stopPropagation();});});
+  var bye=function(ev){if(ev&&ev.target&&d.contains(ev.target))return;document.removeEventListener("pointerdown",bye,true);d.classList.add("out");xmVoiceStop();setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
   return d;}
 /* the words never cover the star (Eric, 19 Dec 2026: the M of Merry hid it): if a line's letters would sit over the star, the words move the
    shortest way, sideways or down or up, that clears it and keeps them on screen */

@@ -267,7 +267,7 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 
 /* the dancing elf card (xmDance in xmas.js): bottom right, the player's look, pops in as the name lands */
 .xmdance{position:fixed;z-index:31;left:0;top:0;width:clamp(220px,34vmin,460px);aspect-ratio:1;border:1px solid rgba(var(--acc),.5);border-radius:8px;overflow:hidden;background:#000;box-shadow:0 0 40px rgba(0,0,0,.8),0 0 24px rgba(var(--acc),.2);pointer-events:none;opacity:0;transform:scale(.97)}
-.xmdance.on{animation:xmIn .9s cubic-bezier(.25,.1,.25,1) both}   /* a smooth fade, no bounce (Eric, 19 Dec 2026) */
+.xmdance.on{animation:xmIn .9s cubic-bezier(.25,.1,.25,1) both;pointer-events:auto;cursor:grab;touch-action:none;user-select:none}.xmdance.on.drag{cursor:grabbing}.xmdance.out{pointer-events:none}   /* it can be dragged (Eric, 20 Dec 2026) */   /* a smooth fade, no bounce (Eric, 19 Dec 2026) */
 .xmdance.out{animation:xmFade .7s ease-out both}   /* a click fades it out (Eric, 19 Dec 2026); a transition did nothing here, since dropping the pop-in animation made it vanish at once */
 .xmdance canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes xmFade{from{opacity:1}to{opacity:0}}
