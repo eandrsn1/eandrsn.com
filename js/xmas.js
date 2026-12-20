@@ -258,8 +258,8 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
       if(TS.u>0&&TS.u<1.4){var gl=(1-xmSS(.4,1.4,TS.u))*xmSS(0,.3,TS.u)*.7;g.save();g.globalCompositeOperation="lighter";xmGlow(pl[j],s*XS*.08,LINE,gl);g.restore();}}
     g.restore();g.globalAlpha=1;
     for(k=0;k<n;k++){if((i+k)%2)continue;var my=bi++,q=tl[k];if(dep(q[0],q[1])<-.25*rg)continue;var ta=Math.max(8.4+my*.15,TS.end+.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
-      var bs=xmBack(u2),br=(.085+.05*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*.12,ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
-      st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br*1.15,bc[1]-Math.cos(ph)*br*1.15]);xmBauble(bc,br,ph,my);
+      var bs=xmBack(u2),br=(.085+.05*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*(i===0?.04:i===1?.08:.12),ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
+      /* shorter strings on the two lowest whorls (Eric, 20 Dec 2026: the lowest hung too low) */st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br*1.15,bc[1]-Math.cos(ph)*br*1.15]);xmBauble(bc,br,ph,my);
       if(la2<.55){var fk=la2/.55;for(var sp=0;sp<6;sp++){var sa=sp/6*TAU+my,sdd=br*(1.2+2.8*fk);fl(.9*(1-fk),sp%2===0);g.beginPath();g.arc(bc[0]+Math.cos(sa)*sdd,bc[1]+Math.sin(sa)*sdd,Math.max(.8,s*XS*.012),0,TAU);g.fill();}}}}
   /* the bud at the leader's tip while it climbs */
   if(e>.3&&e<7.2){var bud=Q(0,0,H),bk=sm(.3,.8,e)*(1-sm(6.4,7.2,e));g.save();g.globalCompositeOperation="lighter";xmGlowDot(bud,s*XS*.16,LINE,.7*bk);g.restore();fl(.95*bk,false);g.beginPath();g.arc(bud[0],bud[1],Math.max(1.2,s*XS*.03),0,TAU);g.fill();}
