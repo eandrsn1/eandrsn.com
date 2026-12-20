@@ -261,7 +261,7 @@ function xmasDraw(t){if(!XM||XM.t0===null)return;var e=T-XM.t0,i,j,k;
         st(.55*nd,false,.8);g.beginPath();for(var fa=-1;fa<=1;fa++){var fl3=.07*R*nd,P2=Q(tq[0]+ox*fl3+hx*fl3*.6*fa,tq[1]+oy*fl3+hy*fl3*.6*fa,tq[2]-fl3*.3);g.moveTo(pl[j][0],pl[j][1]);g.lineTo(P2[0],P2[1]);}g.stroke();}
       if(TS.u>0&&TS.u<1.4){var gl=(1-xmSS(.4,1.4,TS.u))*xmSS(0,.3,TS.u)*.7;g.save();g.globalCompositeOperation="lighter";xmGlow(pl[j],s*XS*.08,LINE,gl);g.restore();}}
     g.restore();g.globalAlpha=1;
-    for(k=0;k<n;k++){if((i+k)%2)continue;var my=bi++,q=tl[k];if(dep(q[0],q[1])<-.25*rg)continue;var ta=Math.max(8.4+my*.15,TS.end+.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
+    for(k=0;k<n;k++){if((i+k)%2)continue;var my=bi++,q=tl[k];if(i===0)continue;   /* no baubles on the lowest whorl (Eric, 20 Dec 2026) */if(dep(q[0],q[1])<-.25*rg)continue;var ta=Math.max(8.4+my*.15,TS.end+.4),la2=e-ta,u2=clamp(la2/.4,0,1);if(u2<=0)continue;
       var bs=xmBack(u2),br=(.085+.05*rnd(my*3.3))*s*XS*bs,tp2=pl[k],L=s*XS*(i===0?.04:i===1?.08:.12),ph=.3*Math.exp(-3.5*la2)*Math.sin(8*la2+.3)+.03*Math.sin(t*1.3+my),bc=[tp2[0]+Math.sin(ph)*(L+br),tp2[1]+Math.cos(ph)*(L+br)];
       /* shorter strings on the two lowest whorls (Eric, 20 Dec 2026: the lowest hung too low) */st(.6,false,.8);line(tp2,[bc[0]-Math.sin(ph)*br*1.15,bc[1]-Math.cos(ph)*br*1.15]);xmBauble(bc,br,ph,my);
       if(la2<.55){var fk=la2/.55;for(var sp=0;sp<6;sp++){var sa=sp/6*TAU+my,sdd=br*(1.2+2.8*fk);fl(.9*(1-fk),sp%2===0);g.beginPath();g.arc(bc[0]+Math.cos(sa)*sdd,bc[1]+Math.sin(sa)*sdd,Math.max(.8,s*XS*.012),0,TAU);g.fill();}}}}
