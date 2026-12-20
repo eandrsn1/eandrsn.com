@@ -108,7 +108,7 @@ function xmasText(){var el=document.createElement("div");el.className="xm";var L
   el.appendChild(ln("l1",XMG[XM.n]||"Merry Christmas",0,Ld*.69));el.appendChild(ln("l2",(XMD[XM.n]||xmCap(XM.n))+"!",Ld*.51,Ld*.49));var xx=XMX[XM.n],l3=ln("l3"+(xx?" wide":""),(XMS[XM.n]||"Love, Eric x")+(xx?"\u2003\u2003"+xx:""),Ld+.35,xx?1.5:.75);el.appendChild(l3);   /* a name in XMX gets its own line beside the signature (Eric, 19 Dec 2026) */   /* signed underneath, small, written on after the name (Eric, 19 Dec 2026) */document.body.appendChild(el);
   requestAnimationFrame(function(){el.classList.add("on");});var dn=XFACE.indexOf(XM.n)>=0?xmDance(Ld+.35+(xx?1.5:.75),el):null;   /* right after "Love, Eric x", popping in once it is written (Eric, 19 Dec 2026) */   /* only for people whose face we have (Eric, 19 Dec 2026) */
   xmDodge(el);var rz=function(){xmDodge(el);};window.addEventListener("resize",rz);if(document.fonts)document.fonts.ready.then(rz);   /* measured again once Alex Brush is in, if it was still loading */
-  setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);},Ld*1000+10000);}   /* the elf stays on after the words, until a click (xmDance) */   /* held 10 s after the name lands (Eric, 19 Dec 2026: back from 7) */
+  var bye=function(){if(xmVo){setTimeout(bye,150);return;}el.classList.add("out");setTimeout(function(){el.remove();window.removeEventListener("resize",rz);},1700);};setTimeout(bye,Ld*1000+10000);}   /* while Eric's voice recording plays the words stay up, and go as it ends (Eric, 20 Dec 2026) */   /* the elf stays on after the words, until a click (xmDance) */   /* held 10 s after the name lands (Eric, 19 Dec 2026: back from 7) */
 /* the dancing elf (Eric, 19 Dec 2026: "a funny christmas dancing gif, we will add the face of each person to its body during the text"):
    Tinopolis Cymru's "Happy Dance" GIF from Giphy (a presenter in an elf costume), as 46 frames in one sheet, xmelf.webp (8 across, 320 px each), drawn on a canvas at 29.97 fps (a film showed a play button and let the face slip; Eric, 19 Dec 2026), beside the signature.
    The person's face, xmface/<name>.webp, is just the face (Eric, 19 Dec 2026: "JUST FACE. no ears, no background"): cut along its outline from the brow to the chin, found with MediaPipe's face landmarks, with the photo's own pixels, nothing smoothed or filled.
@@ -126,10 +126,13 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
     if(fm&&fc.complete&&fc.naturalWidth){var m=fm[k];g.save();g.scale(W/480,W/480);g.transform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(fc,0,0);g.restore();}};
   requestAnimationFrame(draw);document.body.appendChild(d);
   /* placed under "Christmas", to the right of the name and of the "x" of the signature, its right edge lined up with the "s" where the name leaves room, its top just under the line (Eric, 19 Dec 2026:
-     "neatly under christmas, to the right of x, not blocking anything or wasting space"); it follows the words as they float and dodge
-     the star, and stays where it was once they have gone; kept on screen */
+     "neatly under christmas, to the right of x, not blocking anything or wasting space"); until it shows it follows the words as they dodge
+     the star; then it stays put, floating gently on the spot; kept on screen */
   var R=function(q){var e=at.querySelector(q);return e?e.getBoundingClientRect():null;};var mode=0;
-  var fol=function(){if(!d.isConnected)return;if(!at.isConnected||d.classList.contains("out"))return;requestAnimationFrame(fol);
+  var fol=function(){if(!d.isConnected||d.classList.contains("out"))return;requestAnimationFrame(fol);
+      /* once it shows, its place is fixed and it floats gently about it for as long as it is there, slowly and a few pixels each way (Eric, 20 Dec 2026: it used to follow the words, and rose with them as they left) */
+      if(d._fx){var q=performance.now()/1000;d.style.translate=(3*Math.sin(q*.61+.4)).toFixed(2)+"px "+(5*Math.sin(q*.83)).toFixed(2)+"px";d.style.rotate=(.6*Math.sin(q*.47+1.3)).toFixed(3)+"deg";return;}
+      if(!at.isConnected)return;
       var C=at.querySelectorAll(".l1 .tx"),c=C.length?C[C.length-1].getBoundingClientRect():null,n=R(".l2 .tx"),l=R(".l3 .tx");if(!c||!n||!l)return;
       /* never close to the "!" after the name (Eric, 19 Dec 2026: "Diddler!" nearly touched it): at least half the name's height clear of it, glow included. Until it shows, it picks
          the place, beside the name or below it next to the signature, where it can be largest without coming that close, and shrinks to fit where the screen is short of room;
@@ -140,7 +143,7 @@ function xmDance(Ld,at){var d=document.createElement("div");d.className="xmdance
         mode=a1>=a2-20?1:2;d.style.width=Math.max(150,Math.floor((mode===1?a1:a2)/4)*4)+"px";}
       var w=d.offsetWidth,x=Math.max(n.right+gN,l.right+gp,c.right-w),y=c.bottom+gp*.4;
       if(mode===2){x=Math.max(l.right+gp,c.right-w,n.left+n.width*.55);y=Math.max(y,n.bottom+gN*.45);}
-      d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";};fol();
+      d.style.left=Math.round(Math.max(8,Math.min(innerWidth-8-w,x)))+"px";d.style.top=Math.round(Math.max(8,Math.min(innerHeight-8-w,y)))+"px";if(d.classList.contains("on"))d._fx=1;};fol();
   /* it keeps dancing after the words have gone, staying where it was, until a click or tap anywhere (Eric, 19 Dec 2026) */
   var bye=function(){document.removeEventListener("pointerdown",bye,true);d.classList.add("out");xmVoiceStop();setTimeout(function(){d.remove();},800);};document.addEventListener("pointerdown",bye,true);
   return d;}
