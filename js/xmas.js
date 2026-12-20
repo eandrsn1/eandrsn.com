@@ -26,21 +26,19 @@ function xmCap(n){return n.charAt(0).toUpperCase()+n.slice(1);}
 var xmWait=null;
 function xmasKey(c){xmBuf=(xmBuf+c).slice(-24);if(xmWait){clearTimeout(xmWait);xmWait=null;}var hit=null,i,n;
   for(i=0;i<XMN.length;i++){n=XMN[i];if(xmBuf.slice(-n.length)===n&&(!hit||n.length>hit.length))hit=n;
-    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC)need(xmSong());xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
+    if(n.length>3&&xmBuf.slice(-3)===n.slice(0,3)&&!XM){if(AC){need(xmSong());if(!snd.xmtype)loadSnd("xmtype");}xmFont();}}   /* the first three letters of a name: fetch the song and the font early */
   if(!hit)return;var longer=XMN.concat(["christmas"]).some(function(m){return m.length>hit.length&&m.indexOf(hit)===0;});   /* "chris" also waits: typing christmas is not Chris */
   if(longer){var h=hit;xmWait=setTimeout(function(){xmWait=null;xmasGo(h);},800);}else xmasGo(hit);}
 function xmFont(){if(document.getElementById("xmf"))return;var l=document.createElement("link");l.id="xmf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap";document.head.appendChild(l);}
 function xmasGo(n){if(XM||DS!==null||reduce||!document.body.classList.contains("in"))return;
   XM={n:n,t0:null,c0:RED,tx:0};try{sessionStorage.setItem("ea-xmas",JSON.stringify({s:sess.start,n:n}));}catch(_){}
-  trk("christmas",{name:n});if(AC){loadSnd("xmchime");loadSnd("xmtinsel");if(xmVoiceFor(n))loadSnd("xmvoice");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);XM.g0=T;xmClear();
-  var nm=xmSong(),go=function(){XM.rdy=1;};
-  if(AC){(snd[nm]?Promise.resolve():loadSnd(nm)).then(go);setTimeout(go,3000);}else go();}   /* the tree starts with the song, so the 13 s line up; if the song cannot load it starts anyway */
-/* before the tree grows, anyone where it will stand walks off it first (Eric, 19 Dec 2026: they used to be shoved out as it appeared, which
-   looked like a jump). Its floor is blocked at once, so every walker is given a new route round it (someone inside walks to the nearest
-   open spot first); the tree and the song wait until nobody is within reach of it, at most 8 s */
+  trk("christmas",{name:n});if(AC){if(!snd.xmtype)loadSnd("xmtype");loadSnd("xmchime");loadSnd("xmtinsel");if(xmVoiceFor(n))loadSnd("xmvoice");for(var bq=1;bq<5;bq++)loadSnd("xmbox"+bq);}xmFont();xmasBlock();xmSnow(false);xmClear();XM.t0=T;xmChime("xmtype",.6);
+  var nm=xmSong();if(AC){if(snd[nm])xmasSong(0);else loadSnd(nm).then(function(){if(XM&&XM.t0!==null&&snd[nm])xmasSong(T-XM.t0);});}}   /* it all starts on the last letter of the name, with a little "select" sound (Eric's Epidemic "Games, Video, Menu UI, Select, Notification 24", xmtype.mp3; Eric, 20 Dec 2026); a song still loading joins in at the point it would have reached, so the 13 s still line up */
+/* anyone where the tree will stand walks off as it starts (Eric, 19 Dec 2026: they used to be shoved out as it appeared, which looked like a
+   jump). Its floor is blocked at once, so every walker is given a new route round it (someone inside walks to the nearest open spot first);
+   the room they must keep clear grows with the tree's lowest branches, over about 3 s, so anyone still in the way is eased out with it */
 function xmClear(){adults.forEach(function(a){if(!a||a.state==="gone"||a.state==="rideIn"||a.sit)return;var inn=Math.hypot(a.x-XT.x,a.y-XT.y)<2.75;
   if(a.state==="walk"&&a.goal)a.path=findPath(a.x,a.y,a.goal.x,a.goal.y);else if(inn)next(a);});}
-function xmFree(){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;if(Math.hypot(p.x-XT.x,p.y-XT.y)<(p.kid?2.45:2.55))return false;}return true;}
 /* a bell-tree run, Eric's Epidemic "Musical, Chime, Christmas Bell Tree, Without Windchimes", cut to 5 s and levelled (Eric, 19 Dec 2026):
    it swells in over about .5 s, so started at 8.2 s it rises as the first baubles pop; and "Musical, Chime, Bright, Chimes 06", cut to 4.5 s, as the
    tinsel winds on; four cardboard thumps cut from "Objects, Container, Item Pick Up, Cardboard Box, Large, Gameplay" (xmbox1 to 4), quiet, as the presents land; through the interface echo like every sound */
@@ -52,10 +50,10 @@ function xmVoice(){var b=snd.xmvoice;if(!AC||!b||AC.state!=="running"||vidOn||!X
 function xmVoiceStop(){if(!xmVo)return;var v=xmVo;xmVo=null;v.g.gain.setTargetAtTime(0,AC.currentTime,.2);try{v.s.stop(AC.currentTime+1.2);}catch(_){}}
 function xmChime(nm,lv){var b=snd[nm];if(!AC||!b||AC.state!=="running"||vidOn)return;var src=AC.createBufferSource(),gn=AC.createGain();src.buffer=b;gn.gain.value=lv||.45;src.connect(gn);gn.connect(uiBus);src.start();}
 /* the Christmas song takes the session song's place in its own gain (sgGain), so the speaker, the films and the disco keep working on it */
-function xmasSong(){var n=AC.currentTime,lv=musicOff||pOn||vidOn?0:.34;
+function xmasSong(off){var n=AC.currentTime,lv=musicOff||pOn||vidOn?0:.34;
   if(!sgGain){sgGain=AC.createGain();sgGain.connect(master);}
   if(sgSrc){var old=sgSrc,fo=AC.createGain();fo.gain.value=1;try{old.disconnect();}catch(_){}old.connect(fo);fo.connect(sgGain);fo.gain.setTargetAtTime(0,n,.18);try{old.stop(n+1.5);}catch(_){}}
-  var src=AC.createBufferSource();var nm=xmSong();src.buffer=snd[nm];src.loop=true;src.loopStart=.15;src.loopEnd=.15+XSONG[nm].L;src.connect(sgGain);src.start(n,.15);sgSrc=src;
+  var src=AC.createBufferSource();var nm=xmSong();src.buffer=snd[nm];src.loop=true;src.loopStart=.15;src.loopEnd=.15+XSONG[nm].L;src.connect(sgGain);src.start(n,.15+((off||0)%XSONG[nm].L));sgSrc=src;
   sgGain.gain.cancelScheduledValues(n);sgGain.gain.setValueAtTime(lv,n);}
 /* the tree's floor is blocked for walkers, and five places round it are a new exhibit */
 function xmasBlock(){var ix,iy;for(iy=0;iy<NY;iy++)for(ix=0;ix<NX;ix++){var x=(ix+.5)*c,y=(iy+.5)*c;if(Math.hypot(x-XT.x,y-XT.y)<2.6)walk[ix+iy*NX]=0;}
@@ -65,13 +63,13 @@ if(XM)xmasBlock();
 /* it snows for the rest of the session (Eric, 19 Dec 2026): a held weather (weather.js) that does not end; what was there fades out first */
 function xmSnow(now){var had=!now&&skyNow.fade>0&&skyNow.kind!=="clear"&&skyNow.kind!=="snow";wxOv={kind:"snow",amt:.8,t0:now?-100:T+(had?3:0),dur:1e9,auto:false,from:now?null:[skyNow.kind,skyNow.amt,skyNow.fade]};try{localStorage.removeItem("ea-wx");}catch(_){}}
 /* every frame, before drawing: the colour, the words, and nobody standing inside the tree */
-function xmasTick(){if(!XM)return;if(XM.t0===null){if(XM.rdy&&(DS!==null||xmFree()||T-XM.g0>8)){XM.t0=T;if(AC&&snd[xmSong()])xmasSong();}return;}var e=T-XM.t0;
+function xmasTick(){if(!XM||XM.t0===null)return;var e=T-XM.t0;
   if(XM.c0!==XRED){var k=sm(0,1.6,e),a=XM.c0.split(","),b=XRED.split(",");RED=a.map(function(v,i){return Math.round(+v+(b[i]-v)*k);}).join(",");document.documentElement.style.setProperty("--acc",RED);if(k>=1)XM.c0=XRED;}
   if(e>=13&&!XM.tx){XM.tx=1;xmasText();}
   if(e>=7.6&&!XM.cg){XM.cg=1;if(e<8.1)xmChime("xmtinsel");}   /* a bright chime as the tinsel winds on (7.7 to 9.3 s) */
   if(e>=8.2&&!XM.ch){XM.ch=1;if(e<8.7)xmChime("xmchime");}
   for(var q=0;q<XPRES.length;q++){var ld=10.82+q*.32;if(e>=ld-.03&&!((XM.pb||0)&1<<q)){XM.pb=(XM.pb||0)|1<<q;if(e<ld+.25)xmChime("xmbox"+(1+q%4),.2);}}   /* each present lands (10.4 s + .32 s each + .42 s fall) with a quiet cardboard thump, a different one each (the sound files start .03 s before the hit) */   /* the bell tree as the baubles go on (from 8.4 s); not after a refresh, when the tree is already dressed */
-  if(DS===null){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;var dx=p.x-XT.x,dy=p.y-XT.y,d=Math.hypot(dx,dy),R0=p.kid?2.4:2.5;if(d<R0&&d>1e-3){p.x=XT.x+dx/d*R0;p.y=XT.y+dy/d*R0;}}}}
+  if(DS===null){var L=adults.concat(kids);for(var i=0;i<L.length;i++){var p=L[i];if(!p||p.state==="gone"||p.state==="rideIn")continue;var dx=p.x-XT.x,dy=p.y-XT.y,d=Math.hypot(dx,dy),R0=(p.kid?2.4:2.5)*xmSS(.3,3.6,e);if(d<R0&&d>1e-3){p.x=XT.x+dx/d*R0;p.y=XT.y+dy/d*R0;}}}}
 /* children and the tree (Eric, 19 Dec 2026: "a little bit more interested in the christmas tree, they walk up to it and look at the
    presents"). Once the tree is decorated, a child whose parent is within 7.5 of it now and then (a look every 5 to 12 s; nine times in ten
    if the parent has come to see the tree, else four in ten) runs off to a spot by one of the presents in front, stands there facing the tree
