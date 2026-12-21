@@ -110,3 +110,22 @@ Array.prototype.forEach.call(document.querySelectorAll("ol.work li"),function(li
   var o=li.querySelector(".opts");function oh(){o.style.setProperty("--oh",o.scrollHeight+"px");}   /* the row's real height, so it opens and closes evenly */
   oh();window.addEventListener("resize",oh);
   li.addEventListener("mouseenter",function(){oh();follow();});li.addEventListener("focusin",function(){oh();follow();});});
+
+/* the section heading of the Work list stays pinned under "work" while you scroll, so you always see which part of the list you are in
+   (Eric, 21 Dec 2026). It is a copy of the headings (.group) laid over the top of the list: hidden while the section's own heading is
+   still in view, shown the moment that heading slides under it, so the hand-over is seamless. When the next section's heading reaches it,
+   the label flips over like a split-flap sign: the old name folds away and the new one folds in, downwards when you scroll down, upwards
+   when you scroll back up */
+(function(){var bd=document.querySelector("#work .body");if(!bd)return;var G=[].slice.call(bd.querySelectorAll(".group"));if(!G.length)return;
+  var sk=document.createElement("div");sk.className="stk";sk.setAttribute("aria-hidden","true");sk.innerHTML='<div class="group stk-g"><span class="stk-w"></span></div>';bd.insertBefore(sk,bd.firstChild);
+  var W=sk.querySelector(".stk-w"),cur=-1,lbl=null,red=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function fit(){var cs=getComputedStyle(bd),pl=cs.paddingLeft,pr=cs.paddingRight,pt=parseFloat(cs.paddingTop)||0;sk.style.marginLeft="-"+pl;sk.style.marginRight="-"+pr;sk.style.paddingLeft=pl;sk.style.paddingRight=pr;
+    sk.style.top=(-pt)+"px";sk.style.marginTop=(-pt)+"px";sk.style.paddingTop=(pt+8)+"px";sk.style.marginBottom=(-sk.offsetHeight+pt)+"px";}
+  function set(k,dir){var t=G[k].textContent,n=document.createElement("span");n.className="stk-l";n.textContent=t;
+    if(lbl&&dir&&!red){var o=lbl;o.className="stk-l out"+(dir>0?"-dn":"-up");n.className="stk-l in"+(dir>0?"-dn":"-up");setTimeout(function(){o.remove();},560);}else if(lbl)lbl.remove();
+    W.appendChild(n);lbl=n;}
+  function upd(){var line=W.getBoundingClientRect().top+1,k=-1;for(var i=0;i<G.length;i++)if(G[i].getBoundingClientRect().top<=line)k=i;
+    if(k===cur)return;var was=cur;cur=k;if(k<0){sk.classList.remove("on");return;}
+    set(k,was<0?0:(k>was?1:-1));sk.classList.add("on");}
+  bd.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",function(){fit();upd();});
+  fit();upd();new MutationObserver(function(){fit();upd();}).observe(document.getElementById("work"),{attributes:true,attributeFilter:["class"]});})();
