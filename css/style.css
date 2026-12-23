@@ -168,6 +168,7 @@ dd a:focus-visible{outline:none;color:color-mix(in srgb,var(--tally) 72%,#fff);t
 
 @media (max-width:700px){
   .mark h1{font-size:24px}
+  .mark p{font-size:min(12px,calc((100vw - 44px)/34.5));margin-top:1.25em;white-space:nowrap}   /* one line on a phone (Eric, 23 Dec 2026: "director" made it longer than the screen) */
   .pin{font-size:12px;padding:8px 10px 8px 9px}
   .sheet h2{font-size:44px}
   /* on a phone the panels come up from the bottom as a sheet, leaving a strip of the room showing above */
